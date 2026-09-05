@@ -1,4 +1,5 @@
 import Container from "@/components/common/Container";
+import MethodFlowDiagram from "@/components/marketing/MethodFlowDiagram";
 
 /* ─── Fases del método ─────────────────────────────────────────── */
 const STEPS = [
@@ -86,7 +87,7 @@ export default function Methodology() {
     <section
       id="metodologia"
       aria-labelledby="method-title"
-      className="scroll-mt-24 border-t border-[#E4E6EA] bg-white py-20 sm:py-24 md:py-28"
+      className="scroll-mt-24 border-y border-[#E4E6EA] bg-[#F5F6F8] py-20 sm:py-24 md:py-28"
     >
       <Container>
         {/* ── Section header ── */}
@@ -111,8 +112,10 @@ export default function Methodology() {
         </div>
 
         {/* ── Las cuatro fases, de un vistazo ── */}
+        <MethodFlowDiagram className="mb-12 hidden animate-fade-up delay-200 sm:block sm:mb-14" />
+
         {/* ── Fases ── */}
-        <ol className="divide-y divide-[#E4E6EA] border-y border-[#E4E6EA]">
+        <ol className="divide-y divide-[#C9CCD3] border-y border-[#C9CCD3]">
           {STEPS.map((step, i) => (
             <StepRow key={step.id} step={step} index={i} />
           ))}

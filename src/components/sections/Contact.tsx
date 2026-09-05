@@ -200,7 +200,7 @@ export default function Contact() {
       className="band-dark scroll-mt-24 py-20 sm:py-24 lg:py-28"
     >
       <Container>
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-20">
+        <div className="grid gap-12 [&>*]:min-w-0 lg:grid-cols-2 lg:gap-16 xl:gap-20">
           {/* ── Izquierda: titular y contexto ── */}
           <div className="animate-fade-up">
             <p className="section-tag mb-6">Contacto</p>

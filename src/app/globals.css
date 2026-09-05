@@ -120,6 +120,39 @@
 }
 
 /* ════════════════════════════════════════════════════════════════
+   TEXTURA — rejilla de plano técnico
+   Fondo sutil que evita el blanco muerto sin introducir ornamento.
+   Se desvanece hacia los bordes para no competir con el texto.
+   ════════════════════════════════════════════════════════════════ */
+
+.grid-paper {
+  position: relative;
+  isolation: isolate;
+}
+
+.grid-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 72px 72px;
+  opacity: 0.6;
+  mask-image: radial-gradient(ellipse 85% 75% at 65% 35%, #000 15%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 65% 35%, #000 15%, transparent 78%);
+}
+
+/* Filete de acento para abrir bloque */
+.rule-accent {
+  height: 2px;
+  width: 2.5rem;
+  background: var(--accent);
+}
+
+/* ════════════════════════════════════════════════════════════════
    BASE
    ════════════════════════════════════════════════════════════════ */
 

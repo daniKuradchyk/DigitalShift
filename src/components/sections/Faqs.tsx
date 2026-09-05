@@ -109,10 +109,10 @@ export default function Faqs() {
     <section
       id="faq"
       aria-labelledby="faqs-title"
-      className="scroll-mt-24 border-t border-[#E4E6EA] bg-[#F5F6F8] py-20 sm:py-24 md:py-28"
+      className="scroll-mt-24 border-t border-[#E4E6EA] bg-white py-20 sm:py-24 md:py-28"
     >
       <Container>
-        <div className="grid grid-cols-12 gap-8 lg:gap-12">
+        <div className="grid grid-cols-12 gap-x-0 gap-y-8 lg:gap-12">
           {/* ── Header ── */}
           <div className="col-span-12 lg:col-span-4">
             <div className="lg:sticky lg:top-28">

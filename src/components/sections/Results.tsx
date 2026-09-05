@@ -1,5 +1,6 @@
 import Container from "@/components/common/Container";
 import Button from "@/components/common/Button";
+import MetricSpark from "@/components/marketing/MetricSpark";
 
 /* ─── Case data ─────────────────────────────────────────────────── */
 const CASES = [
@@ -10,6 +11,7 @@ const CASES = [
     metricLabel: "auditoría trazada",
     oneLiner: "Software interno para centralizar datos y automatizar validaciones en procesos bancarios críticos.",
     sector: "Banca",
+    spark: { kind: "share" as const, value: 100, direction: "up" as const },
   },
   {
     client: "Unicaja Banco",
@@ -18,6 +20,7 @@ const CASES = [
     metricLabel: "tiempo de cierre",
     oneLiner: "Automatización de reporting, validación y consolidación de datos para reducir errores manuales.",
     sector: "Banca",
+    spark: { kind: "bars" as const, value: 70, direction: "down" as const },
   },
   {
     client: "Accenture",
@@ -26,6 +29,7 @@ const CASES = [
     metricLabel: "velocidad de entrega",
     oneLiner: "Software interno para coordinar equipos y estandarizar procesos de delivery técnico.",
     sector: "Consultoría",
+    spark: { kind: "bars" as const, value: 90, direction: "up" as const },
   },
   {
     client: "LF Studio",
@@ -34,6 +38,7 @@ const CASES = [
     metricLabel: "tráfico orgánico",
     oneLiner: "Estructura digital a medida para mejorar captación y seguimiento comercial.",
     sector: "Agencia",
+    spark: { kind: "trend" as const, value: 100, direction: "up" as const },
   },
 ];
 
@@ -45,7 +50,7 @@ export default function Results() {
     <section
       id="resultados"
       aria-labelledby="results-title"
-      className="scroll-mt-24 bg-white py-20 sm:py-24 md:py-28"
+      className="scroll-mt-24 border-y border-[#E4E6EA] bg-[#F5F6F8] py-20 sm:py-24 md:py-28"
     >
       <Container>
         {/* ── Header ── */}
@@ -73,6 +78,14 @@ export default function Results() {
               <span className="mt-3 block text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">
                 {c.metricLabel}
               </span>
+
+              {/* Micro-gráfico decorativo: refuerza la cifra, no la sustituye */}
+              <MetricSpark
+                kind={c.spark.kind}
+                value={c.spark.value}
+                direction={c.spark.direction}
+                className="mt-6"
+              />
 
               <p className="mt-6 border-t border-[#E4E6EA] pt-6 text-[15px] leading-relaxed text-[#3D4046]">
                 {c.oneLiner}

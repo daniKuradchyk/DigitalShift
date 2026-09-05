@@ -25,7 +25,7 @@ function ServiceRow({ slug, index, total }: { slug: string; index: number; total
           </div>
 
           {/* Bloque principal */}
-          <div className="col-span-12 sm:col-span-10 lg:col-span-7 order-2">
+          <div className="col-span-12 sm:col-span-10 lg:col-span-6 order-2">
             <span className="mb-2 sm:mb-3 inline-block text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">
               {s.eyebrow}
             </span>
@@ -50,6 +50,40 @@ function ServiceRow({ slug, index, total }: { slug: string; index: number; total
               ))}
             </ul>
 
+            {/* Encaje — dos columnas bajo el texto. Antes vivía en la columna
+                derecha y dejaba un hueco en blanco de ~220px bajo el titular. */}
+            <div className="mb-6 grid gap-5 border-t border-[#E4E6EA] pt-6 sm:mb-7 sm:grid-cols-2 sm:gap-8">
+              <div>
+                <div className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
+                  <span className="inline-block h-px w-3 bg-brand-600" />
+                  Cuándo sí encaja
+                </div>
+                <ul className="space-y-1.5">
+                  {s.homeFitYes.map((item) => (
+                    <li key={item} className="flex gap-2 text-[13px] sm:text-sm leading-snug text-[#3D4046]">
+                      <span aria-hidden className="text-brand-600">·</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <div className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                  <span className="inline-block h-px w-3 bg-[#C9CCD3]" />
+                  Cuándo no
+                </div>
+                <ul className="space-y-1.5">
+                  {s.homeFitNo.map((item) => (
+                    <li key={item} className="flex gap-2 text-[13px] sm:text-sm leading-snug text-[#63666D]">
+                      <span aria-hidden>·</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
             {/* CTA tipográfico */}
             <span className="inline-flex items-center gap-2 text-sm font-medium text-[#101014]">
               <span className="border-b border-[#C9CCD3] transition-colors duration-200 group-hover:border-brand-600 group-hover:text-brand-600">
@@ -65,43 +99,15 @@ function ServiceRow({ slug, index, total }: { slug: string; index: number; total
             </span>
           </div>
 
-          {/* Panel visual + encaje a la derecha */}
-          <div className="order-3 col-span-12 lg:col-span-4 lg:border-l lg:border-[#E4E6EA] lg:pl-8">
+          {/* Panel visual — lámina técnica. En escritorio estira a la altura de
+              la fila, así el dibujo queda montado sobre la plancha y no deja
+              aire muerto bajo él. */}
+          <div className="order-3 col-span-12 lg:col-span-5 lg:border-l lg:border-[#E4E6EA] lg:pl-8">
             <ServiceVisual
               slug={slug as ServiceSlug}
               accentRgb="44,75,196"
-              className="mb-6 aspect-[8/5]"
+              className="w-full aspect-[4/3] lg:aspect-auto lg:h-full"
             />
-
-            <div className="mb-5">
-              <div className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
-                <span className="inline-block h-px w-3 bg-brand-600" />
-                Cuándo sí encaja
-              </div>
-              <ul className="space-y-1.5">
-                {s.homeFitYes.map((item) => (
-                  <li key={item} className="flex gap-2 text-[13px] sm:text-sm leading-snug text-[#3D4046]">
-                    <span aria-hidden className="text-brand-600">·</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <div className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
-                <span className="inline-block h-px w-3 bg-[#C9CCD3]" />
-                Cuándo no
-              </div>
-              <ul className="space-y-1.5">
-                {s.homeFitNo.map((item) => (
-                  <li key={item} className="flex gap-2 text-[13px] sm:text-sm leading-snug text-[#63666D]">
-                    <span aria-hidden>·</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
         </div>
       </Link>
