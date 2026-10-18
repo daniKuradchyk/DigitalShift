@@ -17,7 +17,7 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { label: "Servicios", homeHref: "#servicios", innerHref: "/servicios" },
-  { label: "Método", homeHref: "#metodologia", innerHref: "/servicios#metodologia" },
+  { label: "Método", homeHref: "#metodologia", innerHref: "/#metodologia" },
   { label: "Casos", homeHref: "#resultados", innerHref: "/casos" },
   { label: "Blog", href: "/blog" },
   { label: "Labs", href: "/labs" },
