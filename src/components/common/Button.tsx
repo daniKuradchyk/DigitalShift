@@ -27,40 +27,23 @@ type ButtonProps = AnchorButton | NativeButton;
 type AnchorButtonProps = Omit<AnchorButton, "variant" | "size" | "className" | "children" | "as">;
 type NativeButtonProps = Omit<NativeButton, "variant" | "size" | "className" | "children" | "as">;
 
-const base =
-  "group inline-flex items-center justify-center gap-2 rounded-[2px] px-6 py-3 text-sm font-medium tracking-tight transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none";
-
+/* El aspecto vive en experience.css (.xp-btn): píldora con relleno que sube al
+   pasar el ratón. Aquí solo se elige tamaño y variante. */
 const sizes: Record<Sizes, string> = {
-  sm: "px-4 py-2 text-xs",
-  md: "px-6 py-3 text-sm",
-  lg: "px-7 py-3.5 text-[15px]",
+  sm: "xp-btn--sm",
+  md: "",
+  lg: "xp-btn--lg",
 };
 
 const variants: Record<Variants, string> = {
-  // Sólido tinta: la acción principal del sitio
-  primary: cn(
-    "text-white bg-[#101014]",
-    "hover:bg-brand-600",
-    "focus-visible:ring-2 focus-visible:ring-brand-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
-  ),
-  // Contorno fino: acción secundaria
-  ghost: cn(
-    "text-[#101014] bg-transparent",
-    "border border-[#C9CCD3]",
-    "hover:border-[#101014]",
-    "focus-visible:ring-2 focus-visible:ring-brand-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
-  ),
-  // Azul corporativo: CTA destacado
-  shine: cn(
-    "text-white bg-brand-600",
-    "hover:bg-brand-700",
-    "focus-visible:ring-2 focus-visible:ring-brand-600/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
-  ),
+  primary: "", // tinta: la acción principal
+  ghost: "xp-btn--ghost", // contorno: acción secundaria
+  shine: "xp-btn--blue", // azul de marca: llamada destacada
 };
 
 export default function Button(props: ButtonProps) {
   const { variant = "primary", size = "md", className, children, ...rest } = props;
-  const classes = cn(base, sizes[size], variants[variant], className);
+  const classes = cn("xp-btn", sizes[size], variants[variant], className);
 
   if (props.as === "a") {
     const { href, ...anchorProps } = rest as AnchorButtonProps & { href: string };

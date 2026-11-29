@@ -141,7 +141,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
       <Header />
       <main id="contenido" className="min-h-screen">
         {/* ── Cabecera del artículo ──────────────────────────────── */}
-        <div className="border-b border-[#E4E6EA] bg-white">
+        <div className="border-b border-line bg-page">
           <Container className="pt-14 pb-14 sm:pt-16 sm:pb-16">
             <Breadcrumbs
               items={[
@@ -154,7 +154,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
             <div className="max-w-4xl">
               <ul className="mb-6 flex flex-wrap gap-x-4 gap-y-1">
                 {post.tags.map((tag: string) => (
-                  <li key={tag} className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
+                  <li key={tag} className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
                     {tag}
                   </li>
                 ))}
@@ -162,9 +162,9 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
 
               <h1 className="text-h1">{post.h1}</h1>
 
-              <p className="mt-6 max-w-3xl text-lg leading-relaxed text-[#3D4046]">{post.intro}</p>
+              <p className="mt-6 max-w-3xl text-lg leading-relaxed text-soft">{post.intro}</p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#E4E6EA] pt-6 text-sm text-[#63666D]">
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-6 text-sm text-mute">
                 <time dateTime={post.date}>
                   {published.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}
                 </time>
@@ -180,19 +180,19 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
           <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-14">
             <article className="max-w-prose">
               {/* Índice para pantallas pequeñas (en escritorio vive en el aside) */}
-              <nav aria-label="Tabla de contenidos" className="mb-12 border-y border-[#E4E6EA] py-7 lg:hidden">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+              <nav aria-label="Tabla de contenidos" className="mb-12 border-y border-line py-7 lg:hidden">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">
                   Contenidos
                 </p>
                 <ol className="mt-5 space-y-3">
                   {post.sections.map((section, index) => (
                     <li key={section.title} className="flex items-start gap-3">
-                      <span className="flex-none pt-px text-xs font-medium tabular-nums text-[#9DA0A6]">
+                      <span className="flex-none pt-px text-xs font-medium tabular-nums text-faint">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <a
                         href={`#${sectionId(section.title)}`}
-                        className="text-sm leading-snug text-[#3D4046] transition-colors hover:text-brand-600"
+                        className="text-sm leading-snug text-soft transition-colors hover:text-brand"
                       >
                         {section.title}
                       </a>
@@ -202,16 +202,16 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
               </nav>
 
               {shouldLinkLanding ? (
-                <div className="mb-12 flex gap-3 border-l-2 border-brand-600 bg-[#F5F6F8] px-6 py-5">
-                  <span aria-hidden className="mt-0.5 flex-none text-brand-600">
+                <div className="mb-12 flex gap-3 border-l-2 border-brand bg-surface px-6 py-5">
+                  <span aria-hidden className="mt-0.5 flex-none text-brand">
                     <svg viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                     </svg>
                   </span>
-                  <p className="text-sm leading-relaxed text-[#3D4046]">
+                  <p className="text-sm leading-relaxed text-soft">
                     Consulta nuestra página de{" "}
                     <Link
-                      className="font-medium text-[#101014] underline decoration-[#C9CCD3] underline-offset-4 transition-colors hover:decoration-brand-600"
+                      className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-brand"
                       href="/servicios/software-a-medida"
                     >
                       software a medida
@@ -221,7 +221,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
                 </div>
               ) : null}
 
-              <div className="divide-y divide-[#E4E6EA]">
+              <div className="divide-y divide-line">
                 {post.sections.map((section, index) => (
                   <section
                     key={section.title}
@@ -229,14 +229,14 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
                     className="scroll-mt-24 py-10 first:pt-0"
                   >
                     <div className="mb-5 flex items-baseline gap-4">
-                      <span aria-hidden className="flex-none select-none text-2xl font-light leading-none tabular-nums text-[#9DA0A6]">
+                      <span aria-hidden className="flex-none select-none text-2xl font-light leading-none tabular-nums text-faint">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <h2 className="text-h3">{section.title}</h2>
                     </div>
                     <div className="space-y-4">
                       {section.body.map((item, itemIndex) => (
-                        <p key={itemIndex} className="text-[16px] leading-relaxed text-[#3D4046]">
+                        <p key={itemIndex} className="text-[16px] leading-relaxed text-soft">
                           {item}
                         </p>
                       ))}
@@ -246,30 +246,30 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
               </div>
 
               {post.faqs ? (
-                <section className="mt-14 border-t border-[#E4E6EA] pt-12">
+                <section className="mt-14 border-t border-line pt-12">
                   <h2 className="text-h3">Preguntas frecuentes</h2>
-                  <div className="mt-7 divide-y divide-[#E4E6EA] border-y border-[#E4E6EA]">
+                  <div className="mt-7 divide-y divide-line border-y border-line">
                     {post.faqs.map((item) => (
                       <details key={item.q} className="group">
-                        <summary className="flex list-none cursor-pointer select-none items-center justify-between gap-4 py-5 text-[15px] font-medium text-[#101014]">
+                        <summary className="flex list-none cursor-pointer select-none items-center justify-between gap-4 py-5 text-[15px] font-medium text-ink">
                           <span>{item.q}</span>
                           <span
                             aria-hidden
-                            className="flex h-5 w-5 flex-none items-center justify-center text-base leading-none text-[#63666D] transition-transform duration-200 group-open:rotate-45 group-open:text-brand-600"
+                            className="flex h-5 w-5 flex-none items-center justify-center text-base leading-none text-mute transition-transform duration-200 group-open:rotate-45 group-open:text-brand"
                           >
                             +
                           </span>
                         </summary>
-                        <p className="pb-6 pr-9 text-sm leading-relaxed text-[#3D4046]">{item.a}</p>
+                        <p className="pb-6 pr-9 text-sm leading-relaxed text-soft">{item.a}</p>
                       </details>
                     ))}
                   </div>
                 </section>
               ) : null}
 
-              <div className="mt-14 border border-[#E4E6EA] bg-[#F5F6F8] p-8">
+              <div className="mt-14 border border-line bg-surface p-8">
                 <p className="section-tag">¿Lo aplicamos juntos?</p>
-                <p className="mt-5 text-[15px] leading-relaxed text-[#3D4046]">
+                <p className="mt-5 text-[15px] leading-relaxed text-soft">
                   Preparamos un plan accionable para tu caso, enlazamos con el servicio adecuado y dejamos todo medible desde el día 1.
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
@@ -284,20 +284,20 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
             </article>
 
             {/* ── Barra lateral ────────────────────────────────────── */}
-            <aside className="space-y-10 lg:sticky lg:top-24 lg:border-l lg:border-[#E4E6EA] lg:pl-8">
+            <aside className="space-y-10 lg:sticky lg:top-24 lg:border-l lg:border-line lg:pl-8">
               <nav aria-label="En este artículo" className="hidden lg:block">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">
                   En este artículo
                 </p>
                 <ol className="mt-5 space-y-3">
                   {post.sections.map((section, index) => (
                     <li key={section.title} className="flex items-start gap-2.5">
-                      <span className="flex-none pt-px text-[11px] font-medium tabular-nums text-[#9DA0A6]">
+                      <span className="flex-none pt-px text-[11px] font-medium tabular-nums text-faint">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <a
                         href={`#${sectionId(section.title)}`}
-                        className="text-xs leading-snug text-[#3D4046] transition-colors hover:text-brand-600"
+                        className="text-xs leading-snug text-soft transition-colors hover:text-brand"
                       >
                         {section.title}
                       </a>
@@ -306,34 +306,34 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
                 </ol>
               </nav>
 
-              <div className="border-t border-[#E4E6EA] pt-7">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+              <div className="border-t border-line pt-7">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">
                   Ficha
                 </p>
-                <dl className="mt-4 divide-y divide-[#E4E6EA]">
+                <dl className="mt-4 divide-y divide-line">
                   {[
                     { label: "Autor", value: post.author.name },
                     { label: "Publicado", value: published.toLocaleDateString("es-ES") },
                     { label: "Lectura", value: readingTime },
                   ].map(({ label, value }) => (
                     <div key={label} className="flex items-baseline justify-between gap-2 py-2.5 text-sm">
-                      <dt className="text-[#63666D]">{label}</dt>
-                      <dd className="text-right font-medium text-[#101014]">{value}</dd>
+                      <dt className="text-mute">{label}</dt>
+                      <dd className="text-right font-medium text-ink">{value}</dd>
                     </div>
                   ))}
                 </dl>
               </div>
 
-              <div className="border-t border-[#E4E6EA] pt-7">
-                <p className="text-sm font-semibold text-[#101014]">¿Lo aplicamos a tu empresa?</p>
-                <p className="mt-2 text-xs leading-relaxed text-[#63666D]">
+              <div className="border-t border-line pt-7">
+                <p className="text-sm font-semibold text-ink">¿Lo aplicamos a tu empresa?</p>
+                <p className="mt-2 text-xs leading-relaxed text-mute">
                   Diagnóstico gratuito. Propuesta clara en 48-72 h.
                 </p>
                 <Link
                   href="/#contacto"
-                  className="group mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#101014] transition-colors hover:text-brand-600"
+                  className="group mt-4 inline-flex items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-brand"
                 >
-                  <span className="border-b border-[#C9CCD3] transition-colors group-hover:border-brand-600">
+                  <span className="border-b border-line-strong transition-colors group-hover:border-brand">
                     Agendar diagnóstico
                   </span>
                   <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-1">→</span>
@@ -341,18 +341,18 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
               </div>
 
               {related.length > 0 ? (
-                <div className="border-t border-[#E4E6EA] pt-7">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                <div className="border-t border-line pt-7">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">
                     También te puede interesar
                   </p>
-                  <ul className="mt-4 divide-y divide-[#E4E6EA]">
+                  <ul className="mt-4 divide-y divide-line">
                     {related.map((item) => (
                       <li key={item.slug}>
                         <Link href={`/blog/${item.slug}`} className="group block py-3.5">
-                          <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                          <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-mute">
                             {item.tags.slice(0, 1).join("")}
                           </span>
-                          <span className="mt-1.5 block text-xs font-medium leading-snug text-[#101014] transition-colors group-hover:text-brand-600">
+                          <span className="mt-1.5 block text-xs font-medium leading-snug text-ink transition-colors group-hover:text-brand">
                             {item.title}
                           </span>
                         </Link>

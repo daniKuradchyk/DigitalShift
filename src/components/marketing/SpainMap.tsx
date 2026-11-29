@@ -3,7 +3,7 @@ import { AREAS } from "@/lib/locations";
 /**
  * Mapa esquemático de España con las zonas donde trabaja Qubelia.
  * Silueta simplificada (estilizada, no cartográfica) + ciudades.
- * Trazo fino sobre fondo claro, acento azul en la zona activa.
+ * Trazo fino sobre la banda alterna del tema, acento azul en la zona activa.
  * Server Component.
  */
 
@@ -13,14 +13,15 @@ type Props = {
   className?: string;
 };
 
-const ACCENT = "#2C4BC4";
-const ACCENT_SOFT = "#B9C9FA";
-const INK = "#101014";
-const INK_SOFT = "#3D4046";
-const INK_MUTED = "#63666D";
-const INK_FAINT = "#9DA0A6";
-const LINE = "#E4E6EA";
-const LINE_STRONG = "#C9CCD3";
+/* Variables del tema (globals.css): el mapa se lee igual en Día y en Noche. */
+const ACCENT = "var(--brand)";
+const INK = "var(--ink)";
+const INK_SOFT = "var(--soft)";
+const INK_MUTED = "var(--mute)";
+const INK_FAINT = "var(--faint)";
+const LINE = "var(--line)";
+const LINE_STRONG = "var(--line-strong)";
+const LAND = "var(--surface)";
 
 /* Coordenadas aproximadas dentro del viewBox 400x340 */
 const CITY_POS: Record<string, { x: number; y: number; anchor?: "start" | "end" }> = {
@@ -53,7 +54,7 @@ export default function SpainMap({ activeSlug, className }: Props) {
       className={className}
     >
       {/* Silueta */}
-      <path d={OUTLINE} fill="#F5F6F8" stroke={LINE_STRONG} strokeWidth="1" strokeLinejoin="round" />
+      <path d={OUTLINE} fill={LAND} stroke={LINE_STRONG} strokeWidth="1" strokeLinejoin="round" />
 
       {/* Rejilla sutil recortada a la silueta */}
       <clipPath id="es-clip">
@@ -90,7 +91,7 @@ export default function SpainMap({ activeSlug, className }: Props) {
         return (
           <g key={area.slug}>
             {isActive ? (
-              <circle cx={pos.x} cy={pos.y} r="9" fill="none" stroke={ACCENT_SOFT} strokeWidth="1" />
+              <circle cx={pos.x} cy={pos.y} r="9" fill="none" stroke={ACCENT} strokeOpacity="0.45" strokeWidth="1" />
             ) : null}
             <circle
               cx={pos.x}

@@ -32,8 +32,8 @@ export default function AreasIndex() {
       description="Qubelia trabaja desde Sevilla para empresas de toda España: presencial en Andalucía y remoto —con visitas cuando el proyecto lo pide— en el resto del país. Cada página local aterriza el contexto sectorial de la zona."
       aside={
         <>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">Enfoque</p>
-          <div className="mt-4 space-y-2 text-sm leading-relaxed text-[#3D4046]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Enfoque</p>
+          <div className="mt-4 space-y-2 text-sm leading-relaxed text-soft">
             <p>Diagnóstico remoto o presencial según el proyecto.</p>
             <p>Arquitectura y desarrollo centralizados en la misma base técnica.</p>
             <p>Una sola forma de trabajar, con contexto local donde aporta.</p>
@@ -47,13 +47,13 @@ export default function AreasIndex() {
           <Link
             key={area.slug}
             href={`/area/${area.slug}`}
-            className="rounded-[4px] border border-[#E4E6EA] bg-white p-6 transition-colors hover:border-[#101014]"
+            className="rounded-[4px] border border-line bg-page p-6 transition-colors hover:border-ink"
           >
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#63666D]">
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-mute">
               {area.mode === "presencial y remoto" ? "Presencial y remoto" : "Remoto + visitas"}
             </p>
-            <h2 className="mt-4 text-xl font-semibold tracking-tight text-[#101014]">{area.name}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#63666D]">
+            <h2 className="mt-4 text-xl font-semibold tracking-tight text-ink">{area.name}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-mute">
               {area.sectors.slice(0, 3).join(" · ")}
             </p>
           </Link>

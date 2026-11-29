@@ -28,7 +28,7 @@ export default function EditorialHero({
   metaPills,
 }: Props) {
   return (
-    <section className="bg-white pt-28 pb-16 sm:pt-32 sm:pb-20">
+    <section className="bg-page pt-28 pb-16 sm:pt-32 sm:pb-20">
       <Container>
         <Breadcrumbs items={breadcrumbs} />
 
@@ -38,26 +38,26 @@ export default function EditorialHero({
 
             <h1 className="text-h1 mt-6 animate-fade-up delay-100">{title}</h1>
 
-            <p className="mt-6 max-w-2xl text-lg sm:text-xl leading-relaxed text-[#3D4046] animate-fade-up delay-200">
+            <p className="mt-6 max-w-2xl text-lg sm:text-xl leading-relaxed text-soft animate-fade-up delay-200">
               {subtitle}
             </p>
 
-            <div className="mt-8 border-l-2 border-brand-600 pl-5 animate-fade-up delay-300">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+            <div className="mt-8 border-l-2 border-brand pl-5 animate-fade-up delay-300">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">
                 Lo que también te diremos
               </p>
-              <p className="mt-2 text-[15px] leading-relaxed text-[#3D4046]">
+              <p className="mt-2 text-[15px] leading-relaxed text-soft">
                 {honestyLine}
               </p>
             </div>
 
-            <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-[#E4E6EA] pt-6 sm:grid-cols-4 animate-fade-up delay-400">
+            <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-6 sm:grid-cols-4 animate-fade-up delay-400">
               {metaPills.map((p) => (
                 <div key={p.label}>
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
                     {p.label}
                   </dt>
-                  <dd className="mt-1.5 text-base font-semibold tracking-tight text-[#101014]">
+                  <dd className="mt-1.5 text-base font-semibold tracking-tight text-ink">
                     {p.value}
                   </dd>
                 </div>

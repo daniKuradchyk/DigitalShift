@@ -3,6 +3,7 @@ import Link from "next/link";
 import Container from "@/components/common/Container";
 import Button from "@/components/common/Button";
 import Logo from "@/components/common/Logo";
+import ThemeToggle from "@/components/experience/ThemeToggle";
 import Footer from "@/components/sections/Footer";
 import JsonLd from "@/components/marketing/JsonLd";
 import { breadcrumbJsonLd, softwareAppJsonLd } from "@/lib/jsonld";
@@ -104,7 +105,7 @@ export default function LabsPage() {
 
   return (
     <>
-      <main className="min-h-screen bg-white">
+      <main id="contenido" className="min-h-screen bg-page">
       <JsonLd
         id="ld-labs-breadcrumbs"
         data={breadcrumbJsonLd([
@@ -117,15 +118,16 @@ export default function LabsPage() {
       ))}
 
       {/* Inline header */}
-      <header className="border-b border-[#E4E6EA] bg-white">
+      <header className="border-b border-line bg-page">
         <Container>
           <div className="flex h-16 items-center justify-between">
             <Link href="/" aria-label="Ir a inicio" className="flex items-center gap-2">
               <Logo />
             </Link>
+            <ThemeToggle className="ml-auto mr-5" />
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[#3D4046] transition-colors hover:text-brand-600"
+              className="inline-flex items-center gap-2 text-sm font-medium text-soft transition-colors hover:text-brand"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M15 18l-6-6 6-6" />
@@ -137,18 +139,18 @@ export default function LabsPage() {
       </header>
 
       {/* Hero */}
-      <section className="border-b border-[#E4E6EA] bg-white">
+      <section className="border-b border-line bg-page">
         <Container>
           <div className="pt-20 pb-14 sm:pt-24 sm:pb-16">
             <p className="section-tag">Laboratorio abierto</p>
             <h1 className="mt-8 max-w-4xl text-h1">
-              Herramientas <span className="text-brand-600">gratuitas</span> para tu negocio
+              Herramientas <span className="text-brand">gratuitas</span> para tu negocio
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[#3D4046]">
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-soft">
               Calculadoras, plantillas y análisis listos para usar. Sin registro, sin coste. Si necesitas adaptarlos a tu empresa,{" "}
               <a
                 href="/#contacto"
-                className="font-medium text-[#101014] underline decoration-[#C9CCD3] underline-offset-4 transition-colors hover:decoration-brand-600"
+                className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-brand"
               >
                 hablamos
               </a>
@@ -156,15 +158,15 @@ export default function LabsPage() {
             </p>
           </div>
 
-          <dl className="grid grid-cols-3 divide-x divide-[#E4E6EA] border-t border-[#E4E6EA]">
+          <dl className="grid grid-cols-3 divide-x divide-line border-t border-line">
             {heroStats.map((s) => (
               <div key={s.label} className="px-5 py-8 first:pl-0 sm:px-8 sm:py-10">
                 <dt className="sr-only">{s.label}</dt>
                 <dd>
-                  <span className="block text-3xl font-semibold tracking-tight text-[#101014] sm:text-4xl">
+                  <span className="block text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
                     {s.value}
                   </span>
-                  <span className="mt-1.5 block text-sm text-[#63666D]">{s.label}</span>
+                  <span className="mt-1.5 block text-sm text-mute">{s.label}</span>
                 </dd>
               </div>
             ))}
@@ -173,33 +175,31 @@ export default function LabsPage() {
       </section>
 
       {/* Available tools */}
-      <section aria-labelledby="labs-available-title" className="bg-white py-20 sm:py-24">
+      <section aria-labelledby="labs-available-title" className="bg-page py-20 sm:py-24">
         <Container>
-          <h2
-            id="labs-available-title"
-            className="mb-10 text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]"
-          >
+          {/* section-tag: es un rótulo, no un titular; la regla global de h1–h3 le imponía la tipografía de titulares */}
+          <h2 id="labs-available-title" className="section-tag mb-10">
             Disponibles ahora
           </h2>
 
-          <ul className="grid gap-px bg-[#E4E6EA] sm:grid-cols-2">
+          <ul className="grid gap-px bg-line sm:grid-cols-2">
             {available.map((t: Lab) => (
-              <li key={t.slug} className="bg-white">
+              <li key={t.slug} className="bg-page">
                 <div className="group flex h-full flex-col p-6 transition-colors sm:p-8">
                   <div className="flex items-start gap-4">
-                    <span className="inline-flex h-10 w-10 flex-none items-center justify-center border border-[#E4E6EA] text-[#101014]">
+                    <span className="inline-flex h-10 w-10 flex-none items-center justify-center border border-line text-ink">
                       <LabIcon slug={t.slug} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="mb-2 flex items-start justify-between gap-3">
-                        <h3 className="text-lg font-semibold leading-snug tracking-tight text-[#101014]">
+                        <h3 className="text-lg font-semibold leading-snug tracking-tight text-ink">
                           {t.title}
                         </h3>
-                        <span className="flex-none border border-[#E4E6EA] px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.1em] text-[#63666D]">
+                        <span className="flex-none border border-line px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.1em] text-mute">
                           Disponible
                         </span>
                       </div>
-                      <p className="text-sm leading-relaxed text-[#3D4046]">{t.desc}</p>
+                      <p className="text-sm leading-relaxed text-soft">{t.desc}</p>
                     </div>
                   </div>
 
@@ -208,7 +208,7 @@ export default function LabsPage() {
                       {t.tags.map((tag) => (
                         <li
                           key={tag}
-                          className="border border-[#E4E6EA] px-2.5 py-1 text-xs text-[#3D4046]"
+                          className="border border-line px-2.5 py-1 text-xs text-soft"
                         >
                           {tag}
                         </li>
@@ -221,10 +221,10 @@ export default function LabsPage() {
                       {t.cta}
                     </Button>
                     <a
-                      className="group/link inline-flex items-center gap-2 text-sm font-medium text-[#101014] transition-colors hover:text-brand-600"
+                      className="group/link inline-flex items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-brand"
                       href="/#contacto"
                     >
-                      <span className="border-b border-[#C9CCD3] transition-colors group-hover/link:border-brand-600">
+                      <span className="border-b border-line-strong transition-colors group-hover/link:border-brand">
                         Adaptar a mi empresa
                       </span>
                       <svg className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
@@ -242,13 +242,13 @@ export default function LabsPage() {
       {/* Coming soon — oculto hasta que estén disponibles */}
 
       {/* CTA bottom */}
-      <section className="border-t border-[#E4E6EA] bg-[#F5F6F8] py-20 sm:py-24">
+      <section className="border-t border-line bg-surface py-20 sm:py-24">
         <Container>
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
               <p className="section-tag">Soporte profesional</p>
               <h2 className="mt-6 max-w-2xl text-h2">¿Necesitas una versión a medida?</h2>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#3D4046]">
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-soft">
                 Adaptamos cualquier herramienta a tu operativa real: integración con tus datos, automatización y seguimiento continuo.
               </p>
             </div>

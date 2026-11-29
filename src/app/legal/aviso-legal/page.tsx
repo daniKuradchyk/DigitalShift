@@ -34,8 +34,8 @@ export default function AvisoLegal() {
       description="Aquí se recoge la información del titular del sitio, las condiciones de uso y los límites de responsabilidad aplicables al acceso y navegación en qubelia.es."
       aside={
         <>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">Datos del titular</p>
-          <div className="mt-4 space-y-2 text-sm leading-relaxed text-[#3D4046]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Datos del titular</p>
+          <div className="mt-4 space-y-2 text-sm leading-relaxed text-soft">
             <p>Qubelia · Daniil Kuradchik Pekarskaya</p>
             <p>NIF: 30865688X</p>
             <p>{CONTACT.email}</p>
@@ -45,13 +45,13 @@ export default function AvisoLegal() {
         </>
       }
     >
-      <div className="divide-y divide-[#E4E6EA]">
+      <div className="divide-y divide-line">
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">1. Identificación del titular</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">1. Identificación del titular</h2>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y del comercio electrónico, el titular de este sitio web es Daniil Kuradchik Pekarskaya, que opera comercialmente como Qubelia.
           </p>
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#3D4046]">
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-soft">
             <li>NIF: 30865688X</li>
             <li>Domicilio: Calle Torrelodones 84B, 41016 Sevilla, España</li>
             <li>Email: {CONTACT.email}</li>
@@ -61,15 +61,15 @@ export default function AvisoLegal() {
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">2. Objeto y ámbito de aplicación</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">2. Objeto y ámbito de aplicación</h2>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             Este aviso regula el acceso y uso del sitio web corporativo de Qubelia, así como los contenidos y servicios informativos que se ponen a disposición de los usuarios. El acceso al sitio implica la aceptación de estas condiciones.
           </p>
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">3. Condiciones de uso</h2>
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">3. Condiciones de uso</h2>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-soft">
             <li>Hacer un uso lícito, diligente y conforme a la buena fe del sitio y de sus contenidos.</li>
             <li>No dañar, sobrecargar o deteriorar los sistemas, equipos o redes de Qubelia ni de terceros.</li>
             <li>No intentar acceder a áreas restringidas, datos o cuentas sin autorización.</li>
@@ -79,21 +79,21 @@ export default function AvisoLegal() {
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">4. Propiedad intelectual e industrial</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">4. Propiedad intelectual e industrial</h2>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             Los contenidos del sitio, incluidos textos, imágenes, logotipos, diseños, código y materiales asociados, pertenecen a Qubelia o a sus respectivos titulares y están protegidos por la normativa de propiedad intelectual e industrial.
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             No se autoriza la reproducción, distribución, transformación o comunicación pública de estos contenidos sin permiso previo, salvo en los supuestos previstos legalmente.
           </p>
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">5. Responsabilidad y garantías</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">5. Responsabilidad y garantías</h2>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             La información publicada tiene carácter general e informativo. Qubelia puede modificar, actualizar o retirar contenidos en cualquier momento y no garantiza la disponibilidad continua del sitio.
           </p>
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#3D4046]">
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-soft">
             <li>Fallos o interrupciones técnicas del sitio web.</li>
             <li>Daños derivados de virus, malware o elementos dañinos ajenos a su control razonable.</li>
             <li>Decisiones tomadas por el usuario a partir de información general sin asesoramiento profesional específico.</li>
@@ -101,15 +101,15 @@ export default function AvisoLegal() {
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">6. Enlaces a terceros</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">6. Enlaces a terceros</h2>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             El sitio puede incluir enlaces a páginas de terceros con fines informativos. Qubelia no controla ni asume responsabilidad sobre sus contenidos, disponibilidad o políticas de privacidad.
           </p>
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">7. Ley aplicable y jurisdicción</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">7. Ley aplicable y jurisdicción</h2>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             Este sitio se rige por la legislación española. Para cualquier controversia derivada de su acceso o uso, las partes se someten a los juzgados y tribunales de Sevilla, salvo que una norma imperativa establezca otro fuero.
           </p>
         </section>

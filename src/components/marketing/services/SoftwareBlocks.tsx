@@ -4,7 +4,7 @@
  * decisión vs SaaS. Server Components.
  */
 
-const LABEL = "text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]";
+const LABEL = "text-[11px] font-semibold uppercase tracking-[0.14em] text-mute";
 
 /* ────────────────────────────────────────────────────────────────
    ARCHITECTURE LAYERS — diagrama 4 capas con responsabilidades
@@ -40,32 +40,32 @@ export function SoftwareArchitecture() {
   ];
 
   return (
-    <div className="divide-y divide-[#E4E6EA] border border-[#E4E6EA]">
+    <div className="divide-y divide-line border border-line">
       {layers.map((L, i) => (
         <div
           key={L.label}
-          className={`grid animate-fade-up grid-cols-12 ${L.accent ? "bg-[#F5F6F8]" : "bg-white"}`}
+          className={`grid animate-fade-up grid-cols-12 ${L.accent ? "bg-surface" : "bg-page"}`}
           style={{ animationDelay: `${i * 70}ms` }}
         >
           <div className="col-span-12 flex items-baseline gap-4 px-5 pt-5 sm:col-span-6 sm:py-6 sm:pr-6">
             <span
               className={`w-[4.5rem] shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] ${
-                L.accent ? "text-brand-600" : "text-[#63666D]"
+                L.accent ? "text-brand" : "text-mute"
               }`}
             >
               {L.label}
             </span>
-            <p className="text-base font-semibold tracking-tight text-[#101014] sm:text-lg">
+            <p className="text-base font-semibold tracking-tight text-ink sm:text-lg">
               {L.title}
             </p>
           </div>
 
-          <div className="col-span-12 px-5 pb-5 pt-4 sm:col-span-6 sm:border-l sm:border-[#E4E6EA] sm:py-6 sm:pl-6">
+          <div className="col-span-12 px-5 pb-5 pt-4 sm:col-span-6 sm:border-l sm:border-line sm:py-6 sm:pl-6">
             <ul className="flex flex-wrap gap-x-2.5 gap-y-2">
               {L.items.map((it) => (
                 <li
                   key={it}
-                  className="border border-[#E4E6EA] bg-white px-2.5 py-1 text-xs text-[#3D4046]"
+                  className="border border-line bg-page px-2.5 py-1 text-xs text-soft"
                 >
                   {it}
                 </li>
@@ -116,9 +116,9 @@ export function SoftwareSaasVsCustom() {
   ];
 
   return (
-    <div className="overflow-x-auto border border-[#E4E6EA]">
+    <div className="overflow-x-auto border border-line">
       <div className="min-w-[560px]">
-        <div className="grid grid-cols-12 border-b border-[#E4E6EA] bg-[#F5F6F8]">
+        <div className="grid grid-cols-12 border-b border-line bg-surface">
           <div className="col-span-4 px-4 py-3 sm:px-5">
             <span className={LABEL}>Decisión</span>
           </div>
@@ -126,13 +126,13 @@ export function SoftwareSaasVsCustom() {
             <span className={LABEL}>SaaS estándar</span>
           </div>
           <div className="col-span-4 px-4 py-3 sm:px-5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
               Software a medida
             </span>
           </div>
         </div>
 
-        <ul className="divide-y divide-[#E4E6EA]">
+        <ul className="divide-y divide-line">
           {rows.map((r, i) => (
             <li
               key={r.axis}
@@ -140,17 +140,17 @@ export function SoftwareSaasVsCustom() {
               style={{ animationDelay: `${i * 60}ms` }}
             >
               <div className="col-span-4 px-4 py-4 sm:px-5 sm:py-5">
-                <span className="text-[13px] font-medium text-[#101014] sm:text-sm">
+                <span className="text-[13px] font-medium text-ink sm:text-sm">
                   {r.axis}
                 </span>
               </div>
               <div className="col-span-4 px-4 py-4 sm:px-5 sm:py-5">
-                <span className="text-[13px] leading-relaxed text-[#63666D] sm:text-sm">
+                <span className="text-[13px] leading-relaxed text-mute sm:text-sm">
                   {r.saas}
                 </span>
               </div>
-              <div className="col-span-4 bg-[#F5F6F8] px-4 py-4 sm:px-5 sm:py-5">
-                <span className="text-[13px] leading-relaxed text-[#3D4046] sm:text-sm">
+              <div className="col-span-4 bg-surface px-4 py-4 sm:px-5 sm:py-5">
+                <span className="text-[13px] leading-relaxed text-soft sm:text-sm">
                   {r.custom}
                 </span>
               </div>
@@ -170,10 +170,10 @@ export function SoftwareCodeExample() {
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
       <div className="animate-fade-up lg:col-span-5">
         <p className={LABEL}>Cómo se ve por dentro</p>
-        <h3 className="mt-4 text-xl font-semibold leading-tight tracking-tight text-[#101014] sm:text-2xl">
+        <h3 className="mt-4 text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
           Reglas de negocio explícitas, no enterradas en clicks de UI.
         </h3>
-        <p className="mt-4 text-base leading-relaxed text-[#3D4046]">
+        <p className="mt-4 text-base leading-relaxed text-soft">
           Cada estado, transición y validación queda escrito como código auditable.
           El día que cambia el proceso, se cambia una línea — no se reconfigura
           una jungla de automatizaciones en HubSpot que nadie recuerda quién montó.
@@ -181,7 +181,7 @@ export function SoftwareCodeExample() {
       </div>
 
       <div className="animate-fade-up delay-100 lg:col-span-7">
-        <pre className="overflow-x-auto border border-[#E4E6EA] bg-[#F5F6F8] p-5 font-mono text-[12px] leading-[1.7] text-[#3D4046] sm:p-6 sm:text-[13px]">
+        <pre className="overflow-x-auto border border-line bg-surface p-5 font-mono text-[12px] leading-[1.7] text-soft sm:p-6 sm:text-[13px]">
 {`// dominio/expediente.ts
 export const transiciones = {
   borrador:      ['en_revision'],
@@ -227,7 +227,7 @@ export function SoftwareNumbers() {
   ];
 
   return (
-    <div className="grid grid-cols-1 divide-y divide-[#E4E6EA] border border-[#E4E6EA] bg-[#F5F6F8] md:grid-cols-3 md:divide-x md:divide-y-0">
+    <div className="grid grid-cols-1 divide-y divide-line border border-line bg-surface md:grid-cols-3 md:divide-x md:divide-y-0">
       {stats.map((s, i) => (
         <div
           key={s.title}
@@ -235,17 +235,17 @@ export function SoftwareNumbers() {
           style={{ animationDelay: `${i * 80}ms` }}
         >
           <div className="flex items-baseline gap-1.5">
-            <span className="text-4xl font-semibold tracking-tight tabular-nums text-[#101014] sm:text-5xl">
+            <span className="text-4xl font-semibold tracking-tight tabular-nums text-ink sm:text-5xl">
               {s.value}
             </span>
             {s.unit && (
-              <span className="text-lg font-medium text-brand-600">{s.unit}</span>
+              <span className="text-lg font-medium text-brand">{s.unit}</span>
             )}
           </div>
-          <p className="mt-4 text-base font-semibold tracking-tight text-[#101014]">
+          <p className="mt-4 text-base font-semibold tracking-tight text-ink">
             {s.title}
           </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#63666D]">{s.sub}</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-mute">{s.sub}</p>
         </div>
       ))}
     </div>

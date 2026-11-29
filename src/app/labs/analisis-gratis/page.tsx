@@ -3,6 +3,7 @@ import Link from "next/link";
 import Container from "@/components/common/Container";
 import Button from "@/components/common/Button";
 import Logo from "@/components/common/Logo";
+import ThemeToggle from "@/components/experience/ThemeToggle";
 import Footer from "@/components/sections/Footer";
 import AuditWizard from "./AuditWizard";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
@@ -59,13 +60,14 @@ export default function AuditPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
-      <main className="bg-white">
+      <main id="contenido" className="bg-page">
       <Container>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E6EA] py-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line py-5">
           <Link href="/" aria-label="Ir a inicio" className="inline-flex items-center">
             <Logo className="scale-90 origin-left" />
           </Link>
           <div className="flex flex-wrap items-center gap-3">
+            <ThemeToggle />
             <Button as="a" href="/labs" variant="ghost" size="sm">Volver a Labs</Button>
             <Button as="a" href="/#contacto" variant="primary" size="sm">Hablar con Qubelia</Button>
           </div>
@@ -76,7 +78,7 @@ export default function AuditPage() {
             <p className="section-tag">Herramienta gratuita</p>
 
             <h1 className="mt-8 max-w-xl text-h1">Análisis gratuito de tu negocio</h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3D4046]">
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-soft">
               Autodiagnóstico rápido para pymes y autónomos. Detecta puntos flojos, quick wins y un plan de 30-90 días en minutos.
             </p>
 
@@ -85,53 +87,53 @@ export default function AuditPage() {
               <Button as="a" href="/#contacto" variant="ghost" size="lg" className="w-full sm:w-auto">Adaptar a mi empresa</Button>
             </div>
 
-            <dl className="mt-12 grid grid-cols-1 divide-y divide-[#E4E6EA] border-t border-[#E4E6EA] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <dl className="mt-12 grid grid-cols-1 divide-y divide-line border-t border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               {stats.map((s, index) => (
                 <div key={s.label} className="py-6 sm:px-6 sm:py-8 sm:first:pl-0">
-                  <p className="text-xs font-medium tabular-nums text-[#9DA0A6]">
+                  <p className="text-xs font-medium tabular-nums text-faint">
                     {String(index + 1).padStart(2, "0")}
                   </p>
-                  <dt className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                  <dt className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-mute">
                     {s.label}
                   </dt>
-                  <dd className="mt-2 text-xl font-semibold tracking-tight text-[#101014]">{s.value}</dd>
+                  <dd className="mt-2 text-xl font-semibold tracking-tight text-ink">{s.value}</dd>
                 </div>
               ))}
             </dl>
 
-            <p className="mt-8 border-l-2 border-brand-600 bg-[#F5F6F8] px-4 py-3 text-sm text-[#3D4046]">
+            <p className="mt-8 border-l-2 border-brand bg-surface px-4 py-3 text-sm text-soft">
               Te llevará 5-8 min. Resultado inmediato. Sin registro. Email opcional.
             </p>
           </div>
 
           <aside className="space-y-6">
-            <div className="border border-[#E4E6EA] bg-white p-6 sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">Incluye</p>
-              <ul className="mt-5 divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+            <div className="border border-line bg-page p-6 sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Incluye</p>
+              <ul className="mt-5 divide-y divide-line border-t border-line">
                 {benefits.map((b, index) => (
                   <li key={b} className="flex items-start gap-4 py-4">
-                    <span className="mt-0.5 flex-none text-sm font-medium tabular-nums text-[#9DA0A6]">
+                    <span className="mt-0.5 flex-none text-sm font-medium tabular-nums text-faint">
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <span className="text-sm leading-relaxed text-[#3D4046]">{b}</span>
+                    <span className="text-sm leading-relaxed text-soft">{b}</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 border-l-2 border-brand-600 bg-[#F5F6F8] px-4 py-3 text-sm leading-relaxed text-[#3D4046]">
+              <p className="mt-6 border-l-2 border-brand bg-surface px-4 py-3 text-sm leading-relaxed text-soft">
                 Sin registro obligatorio. Solo pedimos email si quieres el PDF o una llamada.
               </p>
             </div>
 
-            <div className="border border-[#E4E6EA] bg-white p-6 sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">Privacidad</p>
-              <p className="mt-4 text-sm leading-relaxed text-[#3D4046]">
+            <div className="border border-line bg-page p-6 sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Privacidad</p>
+              <p className="mt-4 text-sm leading-relaxed text-soft">
                 Cumplimos RGPD. Tus datos se usan solo para generar el informe y, si lo pides, enviarte el PDF.
               </p>
             </div>
           </aside>
         </section>
 
-        <section id="analisis" className="scroll-mt-24 border-t border-[#E4E6EA] py-16 sm:py-20">
+        <section id="analisis" className="scroll-mt-24 border-t border-line py-16 sm:py-20">
           <AuditWizard />
         </section>
       </Container>

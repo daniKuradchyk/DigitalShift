@@ -7,7 +7,7 @@ import { getServices, type ServiceSlug } from "@/content/services";
  * Server Components.
  */
 
-const LABEL = "text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]";
+const LABEL = "text-[11px] font-semibold uppercase tracking-[0.14em] text-mute";
 
 /* ────────────────────────────────────────────────────────────────
    SERVICE COMPARISON MATRIX — 4 servicios lado a lado
@@ -62,55 +62,55 @@ export function ServicesComparison() {
   const byId = (slug: ServiceSlug) => services.find((s) => s.slug === slug)!;
 
   return (
-    <div className="grid grid-cols-1 gap-px border border-[#E4E6EA] bg-[#E4E6EA] md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-px border border-line bg-line md:grid-cols-2 lg:grid-cols-4">
       {SIGNATURES.map((sig, i) => {
         const s = byId(sig.slug);
         return (
           <Link
             key={sig.slug}
             href={s.href}
-            className="group flex animate-fade-up flex-col bg-white p-6 transition-colors duration-200 hover:bg-[#F5F6F8] sm:p-7"
+            className="group flex animate-fade-up flex-col bg-page p-6 transition-colors duration-200 hover:bg-surface sm:p-7"
             style={{ animationDelay: `${i * 80}ms` }}
           >
             <div className="flex items-baseline gap-3">
-              <span className="text-2xl font-light leading-none tabular-nums tracking-tight text-[#9DA0A6]">
+              <span className="text-2xl font-light leading-none tabular-nums tracking-tight text-faint">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <span className={LABEL}>{s.eyebrow}</span>
             </div>
 
-            <h3 className="mt-4 text-lg font-semibold leading-tight tracking-tight text-[#101014] transition-colors duration-200 group-hover:text-brand-600 sm:text-xl">
+            <h3 className="mt-4 text-lg font-semibold leading-tight tracking-tight text-ink transition-colors duration-200 group-hover:text-brand sm:text-xl">
               {s.shortTitle}
             </h3>
-            <p className="mt-2 text-sm text-[#63666D]">{sig.signature}</p>
+            <p className="mt-2 text-sm text-mute">{sig.signature}</p>
 
             <dl className="mt-6 flex-1 space-y-4 text-[13px]">
               <div>
                 <dt className={LABEL}>Cuando</dt>
-                <dd className="mt-1 leading-relaxed text-[#3D4046]">{sig.cuando}</dd>
+                <dd className="mt-1 leading-relaxed text-soft">{sig.cuando}</dd>
               </div>
               <div>
                 <dt className={LABEL}>No cuando</dt>
-                <dd className="mt-1 leading-relaxed text-[#63666D]">{sig.noCuando}</dd>
+                <dd className="mt-1 leading-relaxed text-mute">{sig.noCuando}</dd>
               </div>
-              <div className="grid grid-cols-2 gap-4 border-t border-[#E4E6EA] pt-4">
+              <div className="grid grid-cols-2 gap-4 border-t border-line pt-4">
                 <div>
                   <dt className={LABEL}>1ª entrega</dt>
-                  <dd className="mt-1 text-sm font-semibold text-[#101014]">
+                  <dd className="mt-1 text-sm font-semibold text-ink">
                     {sig.primeraEntrega}
                   </dd>
                 </div>
                 <div>
                   <dt className={LABEL}>Inversión</dt>
-                  <dd className="mt-1 text-sm font-semibold text-[#101014]">
+                  <dd className="mt-1 text-sm font-semibold text-ink">
                     {sig.inversion}
                   </dd>
                 </div>
               </div>
             </dl>
 
-            <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#101014]">
-              <span className="border-b border-[#C9CCD3] transition-colors duration-200 group-hover:border-brand-600 group-hover:text-brand-600">
+            <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-ink">
+              <span className="border-b border-line-strong transition-colors duration-200 group-hover:border-brand group-hover:text-brand">
                 Ver servicio
               </span>
               <svg
@@ -171,8 +171,8 @@ export function ServicesTriage() {
   ];
 
   return (
-    <div className="border border-[#E4E6EA]">
-      <div className="hidden border-b border-[#E4E6EA] bg-[#F5F6F8] md:grid md:grid-cols-12">
+    <div className="border border-line">
+      <div className="hidden border-b border-line bg-surface md:grid md:grid-cols-12">
         <div className="col-span-5 px-5 py-3">
           <span className={LABEL}>Si te suena esto…</span>
         </div>
@@ -180,13 +180,13 @@ export function ServicesTriage() {
           <span className={LABEL}>Suele indicar</span>
         </div>
         <div className="col-span-3 px-5 py-3">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
             Servicio recomendado
           </span>
         </div>
       </div>
 
-      <ul className="divide-y divide-[#E4E6EA]">
+      <ul className="divide-y divide-line">
         {rows.map((r, i) => (
           <li
             key={r.symptom}
@@ -194,17 +194,17 @@ export function ServicesTriage() {
             style={{ animationDelay: `${i * 60}ms` }}
           >
             <div className="md:col-span-5 md:px-5 md:py-5">
-              <span className="text-sm font-medium text-[#101014]">{r.symptom}</span>
+              <span className="text-sm font-medium text-ink">{r.symptom}</span>
             </div>
             <div className="md:col-span-4 md:px-5 md:py-5">
-              <span className="text-sm leading-relaxed text-[#63666D]">{r.leads}</span>
+              <span className="text-sm leading-relaxed text-mute">{r.leads}</span>
             </div>
-            <div className="md:col-span-3 md:bg-[#F5F6F8] md:px-5 md:py-5">
+            <div className="md:col-span-3 md:bg-surface md:px-5 md:py-5">
               <Link
                 href={`/servicios/${r.service.slug}`}
-                className="group inline-flex items-center gap-2 text-sm font-medium text-[#101014] transition-colors hover:text-brand-600"
+                className="group inline-flex items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-brand"
               >
-                <span className="border-b border-[#C9CCD3] transition-colors group-hover:border-brand-600">
+                <span className="border-b border-line-strong transition-colors group-hover:border-brand">
                   {r.service.label}
                 </span>
                 <svg
@@ -228,17 +228,17 @@ export function ServicesTriage() {
    ──────────────────────────────────────────────────────────────── */
 export function HubFitPanels({ yes, no }: { yes: string[]; no: string[] }) {
   return (
-    <div className="grid grid-cols-1 gap-px border border-[#E4E6EA] bg-[#E4E6EA] md:grid-cols-2">
-      <div className="animate-fade-up bg-white p-6 sm:p-8">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
-          <span aria-hidden className="inline-block h-px w-3 bg-brand-600" />
+    <div className="grid grid-cols-1 gap-px border border-line bg-line md:grid-cols-2">
+      <div className="animate-fade-up bg-page p-6 sm:p-8">
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
+          <span aria-hidden className="inline-block h-px w-3 bg-brand" />
           Cuando encajamos
         </div>
-        <ul className="mt-5 divide-y divide-[#E4E6EA]">
+        <ul className="mt-5 divide-y divide-line">
           {yes.map((it) => (
             <li
               key={it}
-              className="py-3 text-[15px] leading-relaxed text-[#3D4046] first:pt-0 last:pb-0 sm:text-base"
+              className="py-3 text-[15px] leading-relaxed text-soft first:pt-0 last:pb-0 sm:text-base"
             >
               {it}
             </li>
@@ -246,16 +246,16 @@ export function HubFitPanels({ yes, no }: { yes: string[]; no: string[] }) {
         </ul>
       </div>
 
-      <div className="animate-fade-up bg-[#F5F6F8] p-6 delay-100 sm:p-8">
+      <div className="animate-fade-up bg-surface p-6 delay-100 sm:p-8">
         <div className={`flex items-center gap-2 ${LABEL}`}>
-          <span aria-hidden className="inline-block h-px w-3 bg-[#C9CCD3]" />
+          <span aria-hidden className="inline-block h-px w-3 bg-line-strong" />
           Cuando no
         </div>
-        <ul className="mt-5 divide-y divide-[#E4E6EA]">
+        <ul className="mt-5 divide-y divide-line">
           {no.map((it) => (
             <li
               key={it}
-              className="py-3 text-[15px] leading-relaxed text-[#63666D] first:pt-0 last:pb-0 sm:text-base"
+              className="py-3 text-[15px] leading-relaxed text-mute first:pt-0 last:pb-0 sm:text-base"
             >
               {it}
             </li>
@@ -275,20 +275,20 @@ export function HubProcessTimeline({
   items: Array<{ step: string; title: string; description: string }>;
 }) {
   return (
-    <ol className="grid grid-cols-1 divide-y divide-[#E4E6EA] border-y border-[#E4E6EA] lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+    <ol className="grid grid-cols-1 divide-y divide-line border-y border-line lg:grid-cols-4 lg:divide-x lg:divide-y-0">
       {items.map((step, i) => (
         <li
           key={step.step}
           className="animate-fade-up py-8 lg:px-8 lg:first:pl-0 lg:last:pr-0"
           style={{ animationDelay: `${i * 80}ms` }}
         >
-          <span className="text-2xl font-light leading-none tabular-nums tracking-tight text-[#9DA0A6] lg:text-3xl">
+          <span className="text-2xl font-light leading-none tabular-nums tracking-tight text-faint lg:text-3xl">
             {step.step}
           </span>
-          <h3 className="mt-5 text-lg font-semibold tracking-tight text-[#101014] sm:text-xl">
+          <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink sm:text-xl">
             {step.title}
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#3D4046]">
+          <p className="mt-2 text-sm leading-relaxed text-soft">
             {step.description}
           </p>
         </li>

@@ -18,7 +18,7 @@ export default function StaticPageFrame({ breadcrumbs, eyebrow, title, descripti
     <>
       <Header />
       <main id="contenido">
-        <section className="border-b border-[#E4E6EA] bg-white pb-14 pt-14 sm:pb-16 sm:pt-20">
+        <section className="border-b border-line bg-page pb-14 pt-14 sm:pb-16 sm:pt-20">
           <Container>
             <Breadcrumbs items={breadcrumbs} />
 
@@ -26,21 +26,21 @@ export default function StaticPageFrame({ breadcrumbs, eyebrow, title, descripti
               <div className="max-w-3xl">
                 <p className="section-tag">{eyebrow}</p>
 
-                <h1 className="mt-8 text-h1 text-[#101014]">{title}</h1>
+                <h1 className="mt-8 text-h1 text-ink">{title}</h1>
 
-                <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[#3D4046]">
+                <p className="mt-6 max-w-2xl text-lg leading-relaxed text-soft">
                   {description}
                 </p>
               </div>
 
               {aside ? (
-                <div className="rounded-[4px] border border-[#E4E6EA] bg-white p-6">{aside}</div>
+                <div className="rounded-[4px] border border-line bg-page p-6">{aside}</div>
               ) : null}
             </div>
           </Container>
         </section>
 
-        <section className="bg-white py-16 sm:py-20">
+        <section className="bg-page py-16 sm:py-20">
           <Container>{children}</Container>
         </section>
       </main>

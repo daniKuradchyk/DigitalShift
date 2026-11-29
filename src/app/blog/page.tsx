@@ -40,7 +40,7 @@ export default function BlogIndex() {
       <Header />
       <main id="contenido">
         {/* ── Cabecera editorial ─────────────────────────────────── */}
-        <section className="bg-white">
+        <section className="bg-page">
           <Container className="pt-14 pb-16 sm:pt-16 sm:pb-20">
             <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Blog" }]} />
 
@@ -50,13 +50,12 @@ export default function BlogIndex() {
                   {posts.length} artículos · {fmtDate(posts[0]?.date ?? "")}
                 </p>
                 <h1 className="mt-7 text-h1">
-                  Blog de software
-                  <br className="hidden sm:block" /> y automatización B2B
+                  Blog de software y automatización B2B
                 </h1>
               </div>
 
               <div className="col-span-12 lg:col-span-5 lg:pt-3">
-                <p className="text-lg leading-relaxed text-[#3D4046]">
+                <p className="text-lg leading-relaxed text-soft">
                   Guías sobre desarrollo a medida, digitalización, CRM, integraciones ERP y automatización de procesos para empresas en España.
                 </p>
               </div>
@@ -66,7 +65,7 @@ export default function BlogIndex() {
               {allTags.map((tag) => (
                 <li
                   key={tag}
-                  className="border border-[#E4E6EA] bg-white px-2.5 py-1 text-xs text-[#3D4046]"
+                  className="border border-line bg-page px-2.5 py-1 text-xs text-soft"
                 >
                   {tag}
                 </li>
@@ -77,7 +76,7 @@ export default function BlogIndex() {
 
         {/* ── Destacado ──────────────────────────────────────────── */}
         {featured && (
-          <section aria-labelledby="blog-destacado" className="border-t border-[#E4E6EA] bg-[#F5F6F8]">
+          <section aria-labelledby="blog-destacado" className="border-t border-line bg-surface">
             <Container className="py-16 sm:py-20">
               <p id="blog-destacado" className="section-tag">
                 Destacado
@@ -86,13 +85,13 @@ export default function BlogIndex() {
               <Link href={`/blog/${featured.slug}`} className="group mt-8 block">
                 <article className="grid grid-cols-12 gap-6 sm:gap-8 lg:gap-12">
                   <div className="col-span-12 lg:col-span-3">
-                    <p className="text-sm text-[#63666D]">{fmtDate(featured.date)}</p>
-                    <p className="mt-1 text-sm text-[#63666D]">{featured.readingTime} de lectura</p>
+                    <p className="text-sm text-mute">{fmtDate(featured.date)}</p>
+                    <p className="mt-1 text-sm text-mute">{featured.readingTime} de lectura</p>
                     <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1">
                       {featured.tags.map((tag) => (
                         <li
                           key={tag}
-                          className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600"
+                          className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand"
                         >
                           {tag}
                         </li>
@@ -100,15 +99,15 @@ export default function BlogIndex() {
                     </ul>
                   </div>
 
-                  <div className="col-span-12 lg:col-span-9 lg:border-l lg:border-[#E4E6EA] lg:pl-12">
-                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight tracking-tight text-[#101014] transition-colors duration-200 group-hover:text-brand-600">
+                  <div className="col-span-12 lg:col-span-9 lg:border-l lg:border-line lg:pl-12">
+                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight tracking-tight text-ink transition-colors duration-200 group-hover:text-brand">
                       {featured.title}
                     </h2>
-                    <p className="mt-5 max-w-3xl text-base leading-relaxed text-[#3D4046]">
+                    <p className="mt-5 max-w-3xl text-base leading-relaxed text-soft">
                       {featured.description}
                     </p>
-                    <span className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-[#101014]">
-                      <span className="border-b border-[#C9CCD3] transition-colors duration-200 group-hover:border-brand-600 group-hover:text-brand-600">
+                    <span className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-ink">
+                      <span className="border-b border-line-strong transition-colors duration-200 group-hover:border-brand group-hover:text-brand">
                         Leer artículo completo
                       </span>
                       <svg
@@ -128,31 +127,31 @@ export default function BlogIndex() {
 
         {/* ── Listado completo ───────────────────────────────────── */}
         {rest.length > 0 && (
-          <section aria-labelledby="blog-todos" className="border-t border-[#E4E6EA] bg-white">
+          <section aria-labelledby="blog-todos" className="border-t border-line bg-page">
             <Container className="py-16 sm:py-20">
               <p id="blog-todos" className="section-tag">
                 Todos los artículos
               </p>
 
-              <ul className="mt-8 divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+              <ul className="mt-8 divide-y divide-line border-t border-line">
                 {rest.map((p, i) => (
                   <li key={p.slug}>
                     <Link href={`/blog/${p.slug}`} className="group block py-8 sm:py-10">
                       <div className="grid grid-cols-12 gap-4 sm:gap-8 lg:gap-12">
                         <div className="col-span-12 sm:col-span-2 lg:col-span-1">
-                          <span className="text-xl font-light tabular-nums leading-none tracking-tight text-[#9DA0A6]">
+                          <span className="text-xl font-light tabular-nums leading-none tracking-tight text-faint">
                             {String(i + 2).padStart(2, "0")}
                           </span>
                         </div>
 
                         <div className="col-span-12 sm:col-span-10 lg:col-span-3">
-                          <p className="text-sm text-[#63666D]">{fmtDate(p.date)}</p>
-                          <p className="mt-1 text-sm text-[#63666D]">{p.readingTime} de lectura</p>
+                          <p className="text-sm text-mute">{fmtDate(p.date)}</p>
+                          <p className="mt-1 text-sm text-mute">{p.readingTime} de lectura</p>
                           <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1">
                             {p.tags.slice(0, 2).map((tag) => (
                               <li
                                 key={tag}
-                                className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]"
+                                className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mute"
                               >
                                 {tag}
                               </li>
@@ -161,10 +160,10 @@ export default function BlogIndex() {
                         </div>
 
                         <div className="col-span-12 lg:col-span-8">
-                          <h2 className="text-xl sm:text-2xl font-semibold leading-snug tracking-tight text-[#101014] transition-colors duration-200 group-hover:text-brand-600">
+                          <h2 className="text-xl sm:text-2xl font-semibold leading-snug tracking-tight text-ink transition-colors duration-200 group-hover:text-brand">
                             {p.title}
                           </h2>
-                          <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-[#3D4046]">
+                          <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-soft">
                             {p.description}
                           </p>
                         </div>
@@ -178,13 +177,13 @@ export default function BlogIndex() {
         )}
 
         {/* ── CTA final ──────────────────────────────────────────── */}
-        <section className="border-t border-[#E4E6EA] bg-[#F5F6F8]">
+        <section className="border-t border-line bg-surface">
           <Container className="py-16 sm:py-20">
             <div className="grid grid-cols-12 gap-8 lg:items-end">
               <div className="col-span-12 lg:col-span-7">
                 <p className="section-tag">Próximo paso</p>
                 <h2 className="mt-6 text-h3">Lo aplicamos a tu caso en 45 min</h2>
-                <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#3D4046]">
+                <p className="mt-4 max-w-2xl text-base leading-relaxed text-soft">
                   Revisamos, priorizamos y dejamos un checklist medible. Sin compromiso inicial.
                 </p>
               </div>

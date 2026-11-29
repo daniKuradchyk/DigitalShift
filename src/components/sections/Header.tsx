@@ -1,169 +1,122 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import Logo from "@/components/common/Logo";
-import Container from "@/components/common/Container";
-import Button from "@/components/common/Button";
+import { useEffect, useRef, useState } from "react";
+import ThemeToggle from "@/components/experience/ThemeToggle";
+import { NavShell } from "@/components/experience/motion";
 
-type NavItem = {
-  label: string;
-  homeHref?: string;
-  innerHref?: string;
-  href?: string;
-};
+type NavItem = { label: string; home?: string; inner?: string; href?: string };
 
-const navItems: NavItem[] = [
-  { label: "Servicios", homeHref: "#servicios", innerHref: "/servicios" },
-  { label: "Método", homeHref: "#metodologia", innerHref: "/servicios#metodologia" },
-  { label: "Casos", homeHref: "#resultados", innerHref: "/casos" },
+const NAV: NavItem[] = [
+  { label: "Servicios", home: "#servicios", inner: "/servicios" },
+  { label: "Trabajos", home: "#resultados", inner: "/casos" },
+  { label: "Método", home: "#metodologia", inner: "/#metodologia" },
   { label: "Blog", href: "/blog" },
   { label: "Labs", href: "/labs" },
-  { label: "FAQ", homeHref: "#faq", innerHref: "/#faq" },
 ];
 
-function resolveHref(item: NavItem, isHome: boolean) {
-  if (item.href) return item.href;
-  return isHome ? item.homeHref! : item.innerHref!;
-}
+const hrefOf = (item: NavItem, isHome: boolean) => item.href ?? (isHome ? item.home! : item.inner!);
 
-/* Id fijo en lugar de useId(): sólo hay una cabecera por página y el contador
-   de useId se desincroniza entre servidor y cliente en las rutas dinámicas
-   (p. ej. /buscar), dejando aria-controls apuntando a un id inexistente. */
-const MENU_ID = "menu-principal-movil";
+/* Id fijo: solo hay una cabecera por página y useId se desincroniza entre
+   servidor y cliente en las rutas dinámicas (p. ej. /buscar). */
+const MENU_ID = "menu-principal";
 
 export default function Header() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  useEffect(() => setOpen(false), [pathname]);
 
+  // Con el menú abierto la página de detrás no se desplaza y Escape lo cierra.
   useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+    if (!open) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    // Lo que queda detrás del menú no debe recibir foco ni leerse.
+    const behind = Array.from(document.querySelectorAll<HTMLElement>("main, footer"));
+    behind.forEach((el) => el.setAttribute("inert", ""));
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    // Si la ventana crece hasta el ancho de escritorio, el menú deja de tener sentido.
+    const wide = window.matchMedia("(min-width: 62.0625rem)");
+    const onWide = () => wide.matches && setOpen(false);
+    wide.addEventListener("change", onWide);
+    return () => {
+      root.style.overflow = previous;
+      behind.forEach((el) => el.removeAttribute("inert"));
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+      // Si el foco estaba dentro del menú, vuelve al botón que lo abrió.
+      if (menu.current?.contains(document.activeElement)) menuButton.current?.focus();
+    };
+  }, [open]);
+
+  const contact = isHome ? "#contacto" : "/#contacto";
 
   return (
-    <header
-      className={`sticky top-0 z-40 bg-white transition-shadow duration-200 ${
-        scrolled ? "border-b border-[#E4E6EA] shadow-[0_1px_2px_rgba(16,16,20,0.04)]" : "border-b border-[#E4E6EA]"
-      }`}
-    >
-      <Container>
-        <div className="flex h-16 sm:h-[72px] items-center justify-between gap-4 sm:gap-6">
-          <Link href="/" className="flex items-center gap-2" aria-label="Inicio - Qubelia">
-            <Logo />
-          </Link>
+    <>
+      <NavShell overlay={isHome} pinned={open}>
+        <Link href="/" className="xp-nav__brand" aria-label="Qubelia, inicio">
+          <Image src="/brand/logo-qubelia-512.png" width={200} height={63} alt="" className="xp-logo xp-logo--dia" priority />
+          <Image src="/brand/logo-qubelia-512-dark.png" width={200} height={63} alt="" className="xp-logo xp-logo--noche" loading="eager" />
+        </Link>
 
-          <nav aria-label="Principal" className="hidden items-center gap-1 text-[15px] md:flex">
-            {navItems.map((item) => {
-              const href = resolveHref(item, isHome);
-              return (
-                <Link
-                  key={`${item.label}-${href}`}
-                  href={href}
-                  className="group relative px-3 py-2 font-medium text-[#3D4046] transition-colors duration-150 hover:text-[#101014]"
-                >
-                  <span>{item.label}</span>
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-3 bottom-0 h-[2px] origin-left scale-x-0 bg-brand-600 transition-transform duration-200 group-hover:scale-x-100"
-                  />
-                </Link>
-              );
-            })}
-          </nav>
+        <nav aria-label="Principal" className="xp-nav__links">
+          {NAV.map((item) => (
+            <Link key={item.label} href={hrefOf(item, isHome)}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
 
-          <div className="hidden md:flex">
-            <Button as="a" href={isHome ? "#contacto" : "/#contacto"} variant="primary">
-              Agendar diagnóstico
-            </Button>
-          </div>
-
-          <div className="md:hidden">
-            <button
-              type="button"
-              className="inline-flex items-center justify-center p-2 text-[#3D4046] transition-colors hover:text-[#101014]"
-              aria-label="Abrir menú"
-              aria-controls={MENU_ID}
-              aria-expanded={open}
-              onClick={() => setOpen((value) => !value)}
-            >
-              <Hamburger open={open} />
-            </button>
-          </div>
-        </div>
-      </Container>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-[#E4E6EA] bg-white md:hidden"
-            id={MENU_ID}
+        <div className="xp-nav__tools">
+          <ThemeToggle />
+          <a href={contact} className="xp-nav__cta">
+            Contacto
+          </a>
+          <button
+            ref={menuButton}
+            type="button"
+            className="xp-nav__menu"
+            aria-expanded={open}
+            aria-controls={MENU_ID}
+            onClick={() => setOpen((v) => !v)}
           >
-            <nav aria-label="Móvil" className="space-y-0.5 px-4 py-3">
-              {navItems.map((item) => {
-                const href = resolveHref(item, isHome);
-                return (
-                  <Link
-                    key={`${item.label}-${href}-mobile`}
-                    className="block px-3 py-2.5 text-[15px] font-medium text-[#3D4046] transition-colors hover:text-[#101014]"
-                    href={href}
-                    onClick={() => setOpen(false)}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-              <div className="pb-1 pt-3">
-                <Button as="a" href={isHome ? "#contacto" : "/#contacto"} variant="primary" className="w-full">
-                  Agendar diagnóstico
-                </Button>
-              </div>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
-  );
-}
+            {open ? "Cerrar" : "Menú"}
+          </button>
+        </div>
+      </NavShell>
 
-function Hamburger({ open }: { open: boolean }) {
-  return (
-    <svg
-      className="h-5 w-5"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {open ? (
-        <>
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </>
-      ) : (
-        <>
-          <line x1="3" y1="6" x2="21" y2="6" />
-          <line x1="3" y1="12" x2="21" y2="12" />
-          <line x1="3" y1="18" x2="21" y2="18" />
-        </>
-      )}
-    </svg>
+      <div ref={menu} id={MENU_ID} className="xp-menu" data-open={open ? "" : undefined} aria-hidden={!open} inert={!open}>
+        <nav aria-label="Menú">
+          {NAV.map((item, i) => (
+            <Link
+              key={item.label}
+              href={hrefOf(item, isHome)}
+              className="xp-d"
+              style={{ transitionDelay: `${0.06 + i * 0.05}s` }}
+              onClick={() => setOpen(false)}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <a
+            href={contact}
+            className="xp-d"
+            style={{ transitionDelay: `${0.06 + NAV.length * 0.05}s` }}
+            onClick={() => setOpen(false)}
+          >
+            Contacto
+          </a>
+        </nav>
+        <p className="xp-menu__foot">Software a medida · Sevilla</p>
+      </div>
+    </>
   );
 }

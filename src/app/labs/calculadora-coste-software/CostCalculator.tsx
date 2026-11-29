@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { trackEvent } from "@/lib/analytics";
 import {
   PROJECT_TYPES,
@@ -38,8 +38,8 @@ const LEVEL_LABELS: Record<ModuleLevel, string> = {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-const FIELD_LABEL = "block text-sm font-medium text-[#101014] mb-1.5";
-const FIELD_HINT  = "text-[13px] text-[#63666D] mb-2";
+const FIELD_LABEL = "block text-sm font-medium text-ink mb-1.5";
+const FIELD_HINT  = "text-[13px] text-mute mb-2";
 
 function SelectField({
   label,
@@ -63,14 +63,14 @@ function SelectField({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full border border-[#C9CCD3] bg-white px-3 py-2.5 text-sm text-[#101014]"
+        className="w-full border border-line-strong bg-page px-3 py-2.5 text-sm text-ink"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
       </select>
       {options.find((o) => o.value === value)?.description && (
-        <p className="mt-2 text-[13px] text-[#63666D]">
+        <p className="mt-2 text-[13px] text-mute">
           {options.find((o) => o.value === value)?.description}
         </p>
       )}
@@ -104,16 +104,16 @@ function NumberStepper({
           type="button"
           aria-label="Restar una integración"
           onClick={() => onChange(Math.max(min, value - 1))}
-          className="flex h-9 w-9 items-center justify-center border border-[#C9CCD3] bg-white text-lg text-[#101014] transition-colors hover:border-[#101014]"
+          className="flex h-9 w-9 items-center justify-center border border-line-strong bg-page text-lg text-ink transition-colors hover:border-ink"
         >
           −
         </button>
-        <span className="min-w-[2rem] text-center text-lg font-semibold tabular-nums text-[#101014]">{value}</span>
+        <span className="min-w-[2rem] text-center text-lg font-semibold tabular-nums text-ink">{value}</span>
         <button
           type="button"
           aria-label="Sumar una integración"
           onClick={() => onChange(Math.min(max, value + 1))}
-          className="flex h-9 w-9 items-center justify-center border border-[#C9CCD3] bg-white text-lg text-[#101014] transition-colors hover:border-[#101014]"
+          className="flex h-9 w-9 items-center justify-center border border-line-strong bg-page text-lg text-ink transition-colors hover:border-ink"
         >
           +
         </button>
@@ -131,7 +131,7 @@ function LevelPicker({
 }) {
   const levels: ModuleLevel[] = ["none", "basic", "medium", "advanced"];
   return (
-    <div className="grid grid-cols-4 gap-px bg-[#E4E6EA]">
+    <div className="grid grid-cols-4 gap-px bg-line">
       {levels.map((l) => (
         <button
           key={l}
@@ -140,8 +140,8 @@ function LevelPicker({
           aria-pressed={value === l}
           className={`px-1.5 py-1.5 text-[11px] font-medium transition-colors ${
             value === l
-              ? "bg-[#101014] text-white"
-              : "bg-white text-[#63666D] hover:bg-[#F5F6F8]"
+              ? "bg-ink text-page"
+              : "bg-page text-mute hover:bg-surface"
           }`}
         >
           {l === "none" ? "—" : LEVEL_LABELS[l]}
@@ -155,10 +155,10 @@ function PhaseBar({ label, pct, hours }: { label: string; pct: number; hours: nu
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-xs">
-        <span className="text-[#3D4046]">{label}</span>
-        <span className="font-medium tabular-nums text-[#101014]">{hours} h · {pct}%</span>
+        <span className="text-soft">{label}</span>
+        <span className="font-medium tabular-nums text-ink">{hours} h · {pct}%</span>
       </div>
-      <div className="h-1.5 overflow-hidden bg-[#E4E6EA]">
+      <div className="h-1.5 overflow-hidden bg-line">
         <div
           className="h-full bg-brand-600 transition-all duration-500"
           style={{ width: `${pct}%` }}
@@ -185,15 +185,15 @@ function ScenarioCard({
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`flex-1 border p-4 text-left transition-colors ${
+      className={`flex-1 border px-3 py-4 text-left transition-colors ${
         selected
-          ? "border-[#101014] bg-[#F5F6F8]"
-          : "border-[#E4E6EA] bg-white hover:border-[#C9CCD3]"
+          ? "border-ink bg-surface"
+          : "border-line bg-page hover:border-line-strong"
       }`}
     >
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">{s.label}</p>
-      <p className="text-xl font-semibold tracking-tight tabular-nums text-[#101014]">{fmt(data.price)}</p>
-      <p className="mt-1 text-xs tabular-nums text-[#63666D]">{fmtH(data.hours)}</p>
+      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">{s.label}</p>
+      <p className="text-xl font-semibold tracking-tight tabular-nums text-ink">{fmt(data.price)}</p>
+      <p className="mt-1 text-xs tabular-nums text-mute">{fmtH(data.hours)}</p>
     </button>
   );
 }
@@ -203,7 +203,7 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
 
   if (!result.valid) {
     return (
-      <div className="border border-[#E4E6EA] bg-white p-6 text-center text-sm text-[#63666D]">
+      <div className="border border-line bg-page p-6 text-center text-sm text-mute">
         Completa los campos para ver la estimación.
       </div>
     );
@@ -216,8 +216,9 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
     <div className="space-y-6">
       {/* Scenarios */}
       <div>
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Escenarios</p>
-        <div className="flex gap-3">
+        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Escenarios</p>
+        {/* flex-wrap: con importes de seis cifras las tres tarjetas no caben y se salían de la columna */}
+        <div className="flex flex-wrap gap-3">
           {(Object.keys(SCENARIOS) as ScenarioKey[]).map((k) => (
             <ScenarioCard
               key={k}
@@ -228,37 +229,37 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
             />
           ))}
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-[#63666D]">
+        <p className="mt-3 text-xs leading-relaxed text-mute">
           Optimista (0.75×) · Realista (1.0×) · Conservador (1.30×) sobre estimación base de {fmtH(mid.hours)}
         </p>
       </div>
 
       {/* Timeline + team */}
-      <dl className="grid grid-cols-2 divide-x divide-[#E4E6EA] border border-[#E4E6EA] bg-white">
+      <dl className="grid grid-cols-2 divide-x divide-line border border-line bg-page">
         <div className="p-4">
-          <dt className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Plazo estimado</dt>
-          <dd className="text-lg font-semibold tabular-nums tracking-tight text-[#101014]">
+          <dt className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Plazo estimado</dt>
+          <dd className="text-lg font-semibold tabular-nums tracking-tight text-ink">
             {result.timeline.minWeeks}–{result.timeline.maxWeeks} sem.
           </dd>
         </div>
         <div className="p-4">
-          <dt className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Horas totales</dt>
-          <dd className="text-lg font-semibold tabular-nums tracking-tight text-[#101014]">{fmtH(mid.hours)}</dd>
+          <dt className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Horas totales</dt>
+          <dd className="text-lg font-semibold tabular-nums tracking-tight text-ink">{fmtH(mid.hours)}</dd>
         </div>
       </dl>
 
       {/* Team */}
-      <div className="border border-[#E4E6EA] bg-white p-4">
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Equipo recomendado</p>
+      <div className="border border-line bg-page p-4">
+        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Equipo recomendado</p>
         <ul className="flex flex-wrap gap-2">
           {result.team.map((t) => (
-            <li key={t} className="border border-[#E4E6EA] px-2.5 py-1 text-xs text-[#3D4046]">
+            <li key={t} className="border border-line px-2.5 py-1 text-xs text-soft">
               {t}
             </li>
           ))}
         </ul>
         {result.approach && (
-          <p className="mt-4 border-t border-[#E4E6EA] pt-4 text-[13px] leading-relaxed text-[#3D4046]">
+          <p className="mt-4 border-t border-line pt-4 text-[13px] leading-relaxed text-soft">
             {result.approach}
           </p>
         )}
@@ -266,8 +267,8 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
 
       {/* Phase breakdown */}
       {result.phases.length > 0 && (
-        <div className="border border-[#E4E6EA] bg-white p-4">
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Desglose por fases</p>
+        <div className="border border-line bg-page p-4">
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Desglose por fases</p>
           <div className="space-y-4">
             {result.phases.map((ph) => (
               <PhaseBar key={ph.label} label={ph.label} pct={ph.pct} hours={ph.hours} />
@@ -278,16 +279,16 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
 
       {/* Cost drivers */}
       {result.drivers.length > 0 && (
-        <div className="border border-[#E4E6EA] bg-white p-4">
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Principales factores de coste</p>
+        <div className="border border-line bg-page p-4">
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Principales factores de coste</p>
           <div className="space-y-4">
             {result.drivers.map((d) => (
               <div key={d.label} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="mr-2 truncate text-[#3D4046]">{d.label}</span>
-                  <span className="flex-shrink-0 font-medium tabular-nums text-[#101014]">{d.hours} h</span>
+                  <span className="mr-2 truncate text-soft">{d.label}</span>
+                  <span className="flex-shrink-0 font-medium tabular-nums text-ink">{d.hours} h</span>
                 </div>
-                <div className="h-1.5 overflow-hidden bg-[#E4E6EA]">
+                <div className="h-1.5 overflow-hidden bg-line">
                   <div
                     className="h-full bg-brand-600 transition-all duration-500"
                     style={{ width: `${Math.round((d.hours / maxH) * 100)}%` }}
@@ -308,10 +309,11 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
           Revisamos juntos los requisitos y te entregamos una propuesta detallada sin compromiso.
         </p>
         <div className="flex flex-wrap gap-3">
+          {/* Dentro del panel azul bg-page y text-ink se re-mapean (azul sobre azul): botón blanco fijo. */}
           <a
             href="/#contacto"
             onClick={() => trackEvent("calculadora_coste_cta", { from: "result_panel" })}
-            className="inline-flex items-center rounded-[2px] bg-white px-4 py-2.5 text-sm font-medium tracking-tight text-[#101014] transition-colors hover:bg-white/90"
+            className="inline-flex items-center rounded-[2px] bg-white px-4 py-2.5 text-sm font-medium tracking-tight text-brand-700 transition-colors hover:bg-white/90"
           >
             Solicitar propuesta
           </a>
@@ -340,7 +342,7 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
         </div>
       </div>
 
-      <p className="text-xs leading-relaxed text-[#63666D]">
+      <p className="text-xs leading-relaxed text-mute">
         Estimación orientativa basada en proyectos similares. La propuesta final depende de los requisitos concretos, la arquitectura elegida y el equipo asignado. Tarifa de referencia: {new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(80)}/h.
       </p>
     </div>
@@ -433,18 +435,18 @@ function QuickMode({ onResult }: { onResult: (r: CalcResult) => void }) {
             tabIndex={0}
             onClick={() => set("hasDocumentation", !form.hasDocumentation)}
             onKeyDown={(e) => e.key === " " && set("hasDocumentation", !form.hasDocumentation)}
-            className={`relative h-5 w-9 rounded-full transition-colors ${form.hasDocumentation ? "bg-brand-600" : "bg-[#C9CCD3]"}`}
+            className={`relative h-5 w-9 rounded-full transition-colors ${form.hasDocumentation ? "bg-brand-600" : "bg-line-strong"}`}
           >
             <span className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white transition-transform ${form.hasDocumentation ? "translate-x-4" : ""}`} />
           </div>
-          <span className="text-sm text-[#3D4046]">Las APIs están bien documentadas</span>
+          <span className="text-sm text-soft">Las APIs están bien documentadas</span>
         </label>
       )}
 
       <button
         type="button"
         onClick={handleCalc}
-        className="w-full rounded-[2px] bg-[#101014] py-3 text-sm font-medium tracking-tight text-white transition-colors hover:bg-brand-600"
+        className="w-full rounded-[2px] bg-ink py-3 text-sm font-medium tracking-tight text-page transition-colors hover:bg-brand-600 hover:text-white"
       >
         {calculated ? "Recalcular" : "Calcular estimación"}
       </button>
@@ -494,8 +496,9 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
   // Auto-calculate on every change
   const result = useMemo(() => calcAdvanced(form), [form]);
 
-  // Notify parent when result changes
-  useMemo(() => {
+  // Notify parent when result changes (en un efecto: hacerlo durante el render
+  // actualizaba el estado del padre a mitad de pintado y React avisaba)
+  useEffect(() => {
     onResult(result);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
@@ -505,7 +508,7 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
   return (
     <div className="space-y-4">
       {/* Project type */}
-      <div className="border border-[#E4E6EA] bg-white p-5">
+      <div className="border border-line bg-page p-5">
         <SelectField
           label="Tipo de proyecto"
           value={form.projectType}
@@ -520,23 +523,23 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
         const activeMods = sectionModules.filter((m) => (form.modules[m.id] ?? "none") !== "none").length;
         const isOpen = openSection === section;
         return (
-          <div key={section} className="border border-[#E4E6EA] bg-white">
+          <div key={section} className="border border-line bg-page">
             <button
               type="button"
               onClick={() => setOpenSection(isOpen ? null : section)}
               aria-expanded={isOpen}
-              className="flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-[#F5F6F8]"
+              className="flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-surface"
             >
-              <span className="text-sm font-semibold tracking-tight text-[#101014]">{section}</span>
+              <span className="text-sm font-semibold tracking-tight text-ink">{section}</span>
               <div className="flex items-center gap-3">
                 {activeMods > 0 && (
-                  <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center border border-[#E4E6EA] px-1.5 text-[10px] font-medium tabular-nums text-[#101014]">
+                  <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center border border-line px-1.5 text-[10px] font-medium tabular-nums text-ink">
                     {activeMods}
                   </span>
                 )}
                 <svg
                   viewBox="0 0 16 16"
-                  className={`h-4 w-4 text-[#63666D] transition-transform ${isOpen ? "rotate-180" : ""}`}
+                  className={`h-4 w-4 text-mute transition-transform ${isOpen ? "rotate-180" : ""}`}
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
@@ -548,18 +551,18 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
               </div>
             </button>
             {isOpen && (
-              <div className="space-y-5 border-t border-[#E4E6EA] px-5 py-5">
+              <div className="space-y-5 border-t border-line px-5 py-5">
                 {sectionModules.map((mod) => (
                   <div key={mod.id}>
                     <div className="mb-2 flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-medium text-[#101014]">{mod.label}</p>
+                        <p className="text-sm font-medium text-ink">{mod.label}</p>
                         {mod.description && (
-                          <p className="mt-0.5 text-[13px] text-[#63666D]">{mod.description}</p>
+                          <p className="mt-0.5 text-[13px] text-mute">{mod.description}</p>
                         )}
                       </div>
                       {(form.modules[mod.id] ?? "none") !== "none" && (
-                        <span className="flex-shrink-0 text-xs tabular-nums text-[#63666D]">
+                        <span className="flex-shrink-0 text-xs tabular-nums text-mute">
                           {mod.hours[form.modules[mod.id] ?? "none"]} h
                         </span>
                       )}
@@ -577,8 +580,8 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
       })}
 
       {/* Config options */}
-      <div className="space-y-6 border border-[#E4E6EA] bg-white p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Configuración técnica</p>
+      <div className="space-y-6 border border-line bg-page p-5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Configuración técnica</p>
         <div className="grid gap-5 sm:grid-cols-2">
           <SelectField
             label="Complejidad de negocio"
@@ -627,18 +630,18 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
               tabIndex={0}
               onClick={() => set("hasDocumentation", !form.hasDocumentation)}
               onKeyDown={(e) => e.key === " " && set("hasDocumentation", !form.hasDocumentation)}
-              className={`relative h-5 w-9 rounded-full transition-colors ${form.hasDocumentation ? "bg-brand-600" : "bg-[#C9CCD3]"}`}
+              className={`relative h-5 w-9 rounded-full transition-colors ${form.hasDocumentation ? "bg-brand-600" : "bg-line-strong"}`}
             >
               <span className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white transition-transform ${form.hasDocumentation ? "translate-x-4" : ""}`} />
             </div>
-            <span className="text-sm text-[#3D4046]">Las APIs están bien documentadas</span>
+            <span className="text-sm text-soft">Las APIs están bien documentadas</span>
           </label>
         )}
       </div>
 
       {/* Security options */}
-      <div className="border border-[#E4E6EA] bg-white p-5">
-        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Seguridad y compliance</p>
+      <div className="border border-line bg-page p-5">
+        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Seguridad y compliance</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {SECURITY_OPTIONS.map((opt) => {
             const active = form.securityOptions.includes(opt.id);
@@ -650,12 +653,12 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
                 aria-pressed={active}
                 className={`flex items-center justify-between gap-2 border px-3 py-2.5 text-left text-xs transition-colors ${
                   active
-                    ? "border-[#101014] bg-[#F5F6F8] text-[#101014]"
-                    : "border-[#E4E6EA] text-[#3D4046] hover:border-[#C9CCD3]"
+                    ? "border-ink bg-surface text-ink"
+                    : "border-line text-soft hover:border-line-strong"
                 }`}
               >
                 <span className="font-medium">{opt.label}</span>
-                <span className="flex-shrink-0 tabular-nums text-[#63666D]">{opt.hours} h</span>
+                <span className="flex-shrink-0 tabular-nums text-mute">{opt.hours} h</span>
               </button>
             );
           })}
@@ -663,8 +666,8 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
       </div>
 
       {/* Summary badge */}
-      <div className="flex items-center gap-3 text-xs text-[#63666D]">
-        <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center border border-[#E4E6EA] px-1.5 text-[10px] font-medium tabular-nums text-[#101014]">
+      <div className="flex items-center gap-3 text-xs text-mute">
+        <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center border border-line px-1.5 text-[10px] font-medium tabular-nums text-ink">
           {selectedModuleCount}
         </span>
         módulos seleccionados · Resultados actualizados en tiempo real
@@ -712,9 +715,8 @@ export default function CostCalculator() {
   }, [result]);
 
   // Track page view once
-  useMemo(() => {
+  useEffect(() => {
     trackEvent("calculadora_coste_vista");
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -722,7 +724,7 @@ export default function CostCalculator() {
       <h2 id="cost-calc-title" className="sr-only">Calculadora de coste</h2>
 
       {/* Mode switcher */}
-      <div className="mb-10 flex w-fit gap-px border border-[#E4E6EA] bg-[#E4E6EA]">
+      <div className="mb-10 flex w-fit gap-px border border-line bg-line">
         {(["quick", "advanced"] as const).map((m) => (
           <button
             key={m}
@@ -731,8 +733,8 @@ export default function CostCalculator() {
             aria-pressed={mode === m}
             className={`px-5 py-2.5 text-sm font-medium transition-colors ${
               mode === m
-                ? "bg-[#101014] text-white"
-                : "bg-white text-[#3D4046] hover:bg-[#F5F6F8]"
+                ? "bg-ink text-page"
+                : "bg-page text-soft hover:bg-surface"
             }`}
           >
             {m === "quick" ? "Estimación rápida" : "Configuración avanzada"}
@@ -752,7 +754,7 @@ export default function CostCalculator() {
 
         {/* Right: results (sticky on desktop) */}
         <div className="lg:sticky lg:top-8">
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
             {mode === "advanced" ? "Resultado en tiempo real" : "Resultado"}
           </p>
           <ResultPanel result={result ?? { valid: false, scenarios: { low: { hours: 0, price: 0 }, mid: { hours: 0, price: 0 }, high: { hours: 0, price: 0 } }, phases: [], totalMidHours: 0, timeline: { minWeeks: 0, maxWeeks: 0 }, team: [], approach: "", drivers: [] }} copied={copied} onCopy={handleCopy} />

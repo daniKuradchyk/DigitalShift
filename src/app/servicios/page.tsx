@@ -66,7 +66,7 @@ export default function ServicesPage() {
       <Header />
       <main id="contenido">
         {/* ═══ HERO ═══ */}
-        <section className="bg-white pb-16 pt-28 sm:pb-20 sm:pt-32">
+        <section className="bg-page pb-16 pt-28 sm:pb-20 sm:pt-32">
           <Container>
             <Breadcrumbs items={breadcrumbs} />
             <div className="mt-6 max-w-4xl animate-fade-up">
@@ -79,8 +79,8 @@ export default function ServicesPage() {
             </div>
 
             {/* Quick stats */}
-            <div className="mt-12 border-t border-[#E4E6EA] animate-fade-up delay-200">
-              <dl className="grid grid-cols-2 gap-x-6 md:grid-cols-4 md:gap-x-0 md:divide-x md:divide-[#E4E6EA]">
+            <div className="mt-12 border-t border-line animate-fade-up delay-200">
+              <dl className="grid grid-cols-2 gap-x-6 md:grid-cols-4 md:gap-x-0 md:divide-x md:divide-line">
                 {[
                   { label: "Líneas activas", value: "4" },
                   { label: "Servicios estándar", value: "0" },
@@ -91,8 +91,8 @@ export default function ServicesPage() {
                     key={s.label}
                     className="py-6 md:py-8 md:px-8 first:md:pl-0 last:md:pr-0"
                   >
-                    <dt className="text-sm text-[#63666D]">{s.label}</dt>
-                    <dd className="mt-1.5 text-xl sm:text-2xl font-semibold tracking-tight text-[#101014]">
+                    <dt className="text-sm text-mute">{s.label}</dt>
+                    <dd className="mt-1.5 text-xl sm:text-2xl font-semibold tracking-tight text-ink">
                       {s.value}
                     </dd>
                   </div>
@@ -103,7 +103,7 @@ export default function ServicesPage() {
         </section>
 
         {/* ═══ COMPARATIVA DE 4 SERVICIOS ═══ */}
-        <section className="border-t border-[#E4E6EA] bg-white py-20 sm:py-24">
+        <section className="border-t border-line bg-page py-20 sm:py-24">
           <Container>
             <SectionIntro
               eyebrow="Catálogo · vista comparada"
@@ -118,7 +118,7 @@ export default function ServicesPage() {
         </section>
 
         {/* ═══ TRIAGE — síntoma → servicio ═══ */}
-        <section className="border-t border-[#E4E6EA] bg-[#F5F6F8] py-20 sm:py-24">
+        <section className="border-t border-line bg-surface py-20 sm:py-24">
           <Container>
             <SectionIntro
               eyebrow="Diagnóstico rápido"
@@ -133,7 +133,7 @@ export default function ServicesPage() {
         </section>
 
         {/* ═══ PROBLEMAS NARRATIVOS ═══ */}
-        <section className="border-t border-[#E4E6EA] bg-white py-20 sm:py-24">
+        <section className="border-t border-line bg-page py-20 sm:py-24">
           <Container>
             <SectionIntro
               eyebrow="Por qué llegan aquí"
@@ -141,7 +141,7 @@ export default function ServicesPage() {
               description="No siempre es obvio qué línea atacar primero. A veces el problema visible es síntoma de otro mayor. Por eso el diagnóstico precede a la propuesta."
             />
 
-            <div className="mt-12 divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+            <div className="mt-12 divide-y divide-line border-t border-line">
               {problems.map((problem, i) => (
                 <article
                   key={problem.title}
@@ -149,15 +149,15 @@ export default function ServicesPage() {
                   style={{ animationDelay: `${i * 80}ms` }}
                 >
                   <div className="col-span-2 sm:col-span-1">
-                    <span className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums text-[#9DA0A6]">
+                    <span className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums text-faint">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                   </div>
                   <div className="col-span-10 sm:col-span-11 lg:col-span-8 lg:col-start-2">
-                    <h3 className="mb-3 text-xl sm:text-2xl font-semibold tracking-tight leading-snug text-[#101014]">
+                    <h3 className="mb-3 text-xl sm:text-2xl font-semibold tracking-tight leading-snug text-ink">
                       {problem.title}
                     </h3>
-                    <p className="max-w-2xl text-base leading-relaxed text-[#3D4046]">
+                    <p className="max-w-2xl text-base leading-relaxed text-soft">
                       {problem.description}
                     </p>
                   </div>
@@ -168,7 +168,7 @@ export default function ServicesPage() {
         </section>
 
         {/* ═══ ENCAJE ═══ */}
-        <section className="border-t border-[#E4E6EA] bg-[#F5F6F8] py-20 sm:py-24">
+        <section className="border-t border-line bg-surface py-20 sm:py-24">
           <Container>
             <SectionIntro
               eyebrow="Encaje"
@@ -183,7 +183,7 @@ export default function ServicesPage() {
         </section>
 
         {/* ═══ PROCESO ═══ */}
-        <section className="border-t border-[#E4E6EA] bg-white py-20 sm:py-24">
+        <section className="border-t border-line bg-page py-20 sm:py-24">
           <Container>
             <SectionIntro
               eyebrow="Cómo suele empezar"
@@ -198,7 +198,7 @@ export default function ServicesPage() {
         </section>
 
         {/* ═══ CTA FINAL ═══ */}
-        <section className="border-t border-[#E4E6EA] bg-white py-20 sm:py-24">
+        <section className="border-t border-line bg-page py-20 sm:py-24">
           <Container>
             <FinalCta
               title="Si el problema ya está claro, la siguiente conversación debería ser concreta"

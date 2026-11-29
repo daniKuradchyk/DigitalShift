@@ -3,6 +3,7 @@ import Link from "next/link";
 import Container from "@/components/common/Container";
 import Button from "@/components/common/Button";
 import Logo from "@/components/common/Logo";
+import ThemeToggle from "@/components/experience/ThemeToggle";
 import Footer from "@/components/sections/Footer";
 import CostCalculator from "./CostCalculator";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
@@ -60,13 +61,14 @@ export default function CostCalculatorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
-      <main className="bg-white">
+      <main id="contenido" className="bg-page">
       <Container>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E6EA] py-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line py-5">
           <Link href="/" aria-label="Ir a inicio" className="inline-flex items-center">
             <Logo className="scale-90 origin-left" />
           </Link>
           <div className="flex flex-wrap items-center gap-3">
+            <ThemeToggle />
             <Button as="a" href="/labs" variant="ghost" size="sm">Volver a Labs</Button>
             <Button as="a" href="/#contacto" variant="primary" size="sm">Pedir propuesta</Button>
           </div>
@@ -80,21 +82,20 @@ export default function CostCalculatorPage() {
             <p className="section-tag">Herramienta gratuita</p>
 
             <h1 id="cost-hero-title" className="mt-8 max-w-xl text-h1">
-              Calculadora de coste
-              <br className="hidden sm:block" /> de software a medida
+              Calculadora de coste de software a medida
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3D4046]">
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-soft">
               Configura el tipo de proyecto, el alcance funcional y el nivel técnico para
               obtener una estimación útil de presupuesto, plazo y equipo antes de pedir una propuesta.
             </p>
 
-            <dl className="mt-12 grid grid-cols-1 divide-y divide-[#E4E6EA] border-y border-[#E4E6EA] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <dl className="mt-12 grid grid-cols-1 divide-y divide-line border-y border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               {HERO_STATS.map((s) => (
                 <div key={s.label} className="py-6 sm:px-6 sm:py-8 sm:first:pl-0">
-                  <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">
                     {s.label}
                   </dt>
-                  <dd className="mt-2 text-2xl font-semibold tracking-tight text-[#101014]">
+                  <dd className="mt-2 text-2xl font-semibold tracking-tight text-ink">
                     {s.value}
                   </dd>
                 </div>
@@ -103,28 +104,28 @@ export default function CostCalculatorPage() {
           </div>
 
           <aside className="space-y-6">
-            <div className="border border-[#E4E6EA] bg-white p-6 sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+            <div className="border border-line bg-page p-6 sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">
                 Esta calculadora estima
               </p>
-              <ul className="mt-5 divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+              <ul className="mt-5 divide-y divide-line border-t border-line">
                 {WHAT_IT_ESTIMATES.map((item, index) => (
                   <li key={item} className="flex items-start gap-4 py-4">
-                    <span className="mt-0.5 flex-none text-sm font-medium tabular-nums text-[#9DA0A6]">
+                    <span className="mt-0.5 flex-none text-sm font-medium tabular-nums text-faint">
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <span className="text-sm leading-relaxed text-[#3D4046]">{item}</span>
+                    <span className="text-sm leading-relaxed text-soft">{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <p className="border-l-2 border-brand-600 bg-[#F5F6F8] px-4 py-3 text-sm leading-relaxed text-[#3D4046]">
+            <p className="border-l-2 border-brand bg-surface px-4 py-3 text-sm leading-relaxed text-soft">
               La estimación es orientativa. Sirve para acotar alcance, rango de inversión y riesgos antes del discovery técnico.
             </p>
           </aside>
         </section>
 
-        <div className="border-t border-[#E4E6EA] py-16 sm:py-20">
+        <div className="border-t border-line py-16 sm:py-20">
           <CostCalculator />
         </div>
       </Container>

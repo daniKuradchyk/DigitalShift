@@ -191,16 +191,16 @@ function createId() {
 }
 
 /* ── Clases compartidas del sistema corporativo ───────────────── */
-const fieldLabel = "block text-sm font-medium text-[#101014]";
-const fieldInput = "h-10 w-full px-3 text-sm text-[#101014] disabled:opacity-50";
-const fieldHelp = "text-xs leading-relaxed text-[#63666D]";
-const eyebrow = "text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]";
-const panelCard = "rounded-[4px] border border-[#E4E6EA] bg-white p-5";
-const noteBlock = "border-l-2 border-brand-600 bg-[#F5F6F8] px-4 py-3 text-xs leading-relaxed text-[#3D4046]";
-const mutedBlock = "border border-[#E4E6EA] bg-[#F5F6F8] px-4 py-3 text-xs leading-relaxed text-[#63666D]";
+const fieldLabel = "block text-sm font-medium text-ink";
+const fieldInput = "h-10 w-full px-3 text-sm text-ink disabled:opacity-50";
+const fieldHelp = "text-xs leading-relaxed text-mute";
+const eyebrow = "text-xs font-semibold uppercase tracking-[0.14em] text-mute";
+const panelCard = "rounded-[4px] border border-line bg-page p-5";
+const noteBlock = "border-l-2 border-brand bg-surface px-4 py-3 text-xs leading-relaxed text-soft";
+const mutedBlock = "border border-line bg-surface px-4 py-3 text-xs leading-relaxed text-mute";
 const chipBase = "rounded-[2px] border px-3 py-1.5 text-xs font-medium transition-colors";
-const chipOn = "border-[#101014] bg-[#101014] text-white";
-const chipOff = "border-[#C9CCD3] bg-white text-[#3D4046] hover:border-[#101014]";
+const chipOn = "border-ink bg-ink text-page";
+const chipOff = "border-line-strong bg-page text-soft hover:border-ink";
 
 type NumberFieldProps = {
   id: string;
@@ -246,7 +246,7 @@ function NumberField({
           className={`${fieldInput} ${suffix ? "pr-12" : ""}`}
         />
         {suffix ? (
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#9DA0A6]">
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-faint">
             {suffix}
           </span>
         ) : null}
@@ -328,7 +328,7 @@ function SelectField({ id, label, value, onChange, options, help }: SelectFieldP
             </option>
           ))}
         </select>
-        <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#63666D]">
+        <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-mute">
           <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="m6 8 4 4 4-4" />
           </svg>
@@ -351,19 +351,19 @@ type RadioCardProps = {
 
 function RadioCard({ name, value, checked, onChange, title, description, icon }: RadioCardProps) {
   return (
-    <label className={`group relative flex cursor-pointer items-start gap-3 rounded-[4px] border p-4 text-sm transition-colors focus-within:ring-2 focus-within:ring-brand-600/40 ${
-      checked ? "border-[#101014] bg-[#F5F6F8]" : "border-[#E4E6EA] bg-white hover:border-[#101014]"
+    <label className={`group relative flex cursor-pointer items-start gap-3 rounded-[4px] border p-4 text-sm transition-colors focus-within:ring-2 focus-within:ring-brand/70 ${
+      checked ? "border-ink bg-surface" : "border-line bg-page hover:border-ink"
     }`}>
       <input type="radio" name={name} value={value} checked={checked} onChange={onChange} className="sr-only" />
       <span className={`flex h-10 w-10 flex-none items-center justify-center border transition-colors ${
-        checked ? "border-[#101014] bg-[#101014] text-white" : "border-[#E4E6EA] text-[#101014]"
+        checked ? "border-ink bg-ink text-page" : "border-line text-ink"
       }`}>{icon}</span>
       <div className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-[#101014]">{title}</span>
-        <span className="mt-0.5 block text-xs leading-relaxed text-[#63666D]">{description}</span>
+        <span className="block text-sm font-semibold text-ink">{title}</span>
+        <span className="mt-0.5 block text-xs leading-relaxed text-mute">{description}</span>
       </div>
       {checked && (
-        <span aria-hidden className="mt-0.5 flex-none text-brand-600">
+        <span aria-hidden className="mt-0.5 flex-none text-brand">
           <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="m4 10 4 4 8-8" />
           </svg>
@@ -382,15 +382,15 @@ type ToggleProps = {
 
 function Toggle({ label, description, checked, onChange }: ToggleProps) {
   return (
-    <label className={`group flex cursor-pointer items-start justify-between gap-4 rounded-[4px] border p-4 text-sm transition-colors focus-within:ring-2 focus-within:ring-brand-600/40 ${
-      checked ? "border-[#101014] bg-[#F5F6F8]" : "border-[#E4E6EA] bg-white hover:border-[#101014]"
+    <label className={`group flex cursor-pointer items-start justify-between gap-4 rounded-[4px] border p-4 text-sm transition-colors focus-within:ring-2 focus-within:ring-brand/70 ${
+      checked ? "border-ink bg-surface" : "border-line bg-page hover:border-ink"
     }`}>
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold text-[#101014]">{label}</span>
-        {description ? <span className="mt-0.5 block text-xs leading-relaxed text-[#63666D]">{description}</span> : null}
+        <span className="block font-semibold text-ink">{label}</span>
+        {description ? <span className="mt-0.5 block text-xs leading-relaxed text-mute">{description}</span> : null}
       </span>
       <span aria-hidden className={`mt-0.5 flex h-5 w-5 flex-none items-center justify-center border transition-colors ${
-        checked ? "border-[#101014] bg-[#101014] text-white" : "border-[#C9CCD3] bg-white text-transparent"
+        checked ? "border-ink bg-ink text-page" : "border-line-strong bg-page text-transparent"
       }`}>
         <svg viewBox="0 0 20 20" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="m4 10 4 4 8-8" />
@@ -409,15 +409,15 @@ type SummaryRowProps = {
 function SummaryRow({ label, value }: SummaryRowProps) {
   return (
     <div className="flex items-center justify-between gap-4 py-2.5 text-sm first:pt-0 last:pb-0">
-      <span className="text-[#63666D]">{label}</span>
-      <span className="font-semibold tabular-nums text-[#101014]">{value}</span>
+      <span className="text-mute">{label}</span>
+      <span className="font-semibold tabular-nums text-ink">{value}</span>
     </div>
   );
 }
 
 function IconBadge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex h-10 w-10 flex-none items-center justify-center border border-[#E4E6EA] text-[#101014]">
+    <span className="inline-flex h-10 w-10 flex-none items-center justify-center border border-line text-ink">
       {children}
     </span>
   );
@@ -432,16 +432,16 @@ type StepHeaderProps = {
 
 function StepHeader({ stepId, title, description, icon }: StepHeaderProps) {
   return (
-    <div className="flex items-start gap-4 border-b border-[#E4E6EA] pb-5">
-      <div className="flex h-10 w-10 flex-none items-center justify-center border border-[#E4E6EA] text-brand-600">
+    <div className="flex items-start gap-4 border-b border-line pb-5">
+      <div className="flex h-10 w-10 flex-none items-center justify-center border border-line text-brand">
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#63666D]">Paso {stepId}</p>
+        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-mute">Paso {stepId}</p>
         {/* h2, no h4: el encabezado anterior de la página es el h1 y no hay nivel intermedio.
             Mismas clases, así que el aspecto no cambia. */}
-        <h2 className="text-lg font-semibold leading-snug tracking-tight text-[#101014]">{title}</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-[#3D4046]">{description}</p>
+        <h2 className="text-lg font-semibold leading-snug tracking-tight text-ink">{title}</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-soft">{description}</p>
       </div>
     </div>
   );
@@ -826,12 +826,12 @@ export default function Calculator() {
   return (
     <div className="grid gap-5 sm:gap-6 xl:grid-cols-[220px_minmax(0,1fr)_340px] items-start">
       <nav className="order-1 min-w-0 xl:order-none">
-        <div className="rounded-[4px] border border-[#E4E6EA] bg-white">
-          <div className="flex items-center justify-between border-b border-[#E4E6EA] px-4 py-3">
+        <div className="rounded-[4px] border border-line bg-page">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <p className={eyebrow}>Pasos</p>
-            <span className="text-xs font-semibold tabular-nums text-[#63666D]">{progress}%</span>
+            <span className="text-xs font-semibold tabular-nums text-mute">{progress}%</span>
           </div>
-          <ul className="divide-y divide-[#E4E6EA]">
+          <ul className="divide-y divide-line">
             {steps.map((s, index) => {
               const isActive = index === step;
               const isDone = index < step;
@@ -841,16 +841,16 @@ export default function Calculator() {
                     type="button"
                     onClick={() => setStep(index)}
                     className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
-                      isActive ? "bg-[#F5F6F8]" : "hover:bg-[#F5F6F8]"
+                      isActive ? "bg-surface" : "hover:bg-surface"
                     }`}
                     aria-current={isActive ? "step" : undefined}
                   >
                     <span className={`flex h-7 w-7 flex-none items-center justify-center border text-[11px] font-semibold transition-colors ${
                       isActive
-                        ? "border-[#101014] bg-[#101014] text-white"
+                        ? "border-ink bg-ink text-page"
                         : isDone
-                          ? "border-[#101014] text-[#101014]"
-                          : "border-[#E4E6EA] text-[#63666D]"
+                          ? "border-ink text-ink"
+                          : "border-line text-mute"
                     }`}>
                       {isDone ? (
                         <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -859,8 +859,8 @@ export default function Calculator() {
                       ) : s.id}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className={`truncate text-sm font-medium ${isActive ? "text-[#101014]" : "text-[#3D4046]"}`}>{s.title}</p>
-                      <p className="truncate text-xs text-[#63666D]">{s.summary}</p>
+                      <p className={`truncate text-sm font-medium ${isActive ? "text-ink" : "text-soft"}`}>{s.title}</p>
+                      <p className="truncate text-xs text-mute">{s.summary}</p>
                     </div>
                   </button>
                 </li>
@@ -868,22 +868,22 @@ export default function Calculator() {
             })}
           </ul>
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-[#63666D]">Sin registro. Datos calculados en tu navegador.</p>
+        <p className="mt-3 text-xs leading-relaxed text-mute">Sin registro. Datos calculados en tu navegador.</p>
       </nav>
 
       <div className="order-2 min-w-0 xl:order-none">
-        <div className="rounded-[4px] border border-[#E4E6EA] bg-white">
+        <div className="rounded-[4px] border border-line bg-page">
           {/* Cabecera del panel con progreso */}
-          <div className="border-b border-[#E4E6EA]">
+          <div className="border-b border-line">
             <div className="flex items-center justify-between gap-4 px-5 py-4">
               <div className="min-w-0">
                 <p className={eyebrow}>Paso {steps[step].id} de {steps.length}</p>
-                <p className="mt-1 truncate text-base font-semibold tracking-tight text-[#101014]">{steps[step].title}</p>
+                <p className="mt-1 truncate text-base font-semibold tracking-tight text-ink">{steps[step].title}</p>
               </div>
-              <span className="flex-none text-xs font-semibold tabular-nums text-[#63666D]">{progress}%</span>
+              <span className="flex-none text-xs font-semibold tabular-nums text-mute">{progress}%</span>
             </div>
-            <div aria-hidden className="h-0.5 w-full bg-[#E4E6EA]">
-              <div className="h-full bg-brand-600 transition-[width] duration-300" style={{ width: `${progress}%` }} />
+            <div aria-hidden className="h-0.5 w-full bg-line">
+              <div className="h-full bg-brand transition-[width] duration-300" style={{ width: `${progress}%` }} />
             </div>
           </div>
 
@@ -953,7 +953,7 @@ export default function Calculator() {
               <SelectField id="ccaa" label="CCAA (opcional)" value={ccaa} onChange={setCcaa} options={ccaaOptions} />
 
               {region !== "comun" ? (
-                <div className="border-l-2 border-brand-600 bg-[#F5F6F8] px-4 py-3 text-sm leading-relaxed text-[#3D4046]">
+                <div className="border-l-2 border-brand bg-surface px-4 py-3 text-sm leading-relaxed text-soft">
                   Régimen foral no soportado. La herramienta está preparada solo para régimen común.
                 </div>
               ) : null}
@@ -968,15 +968,17 @@ export default function Calculator() {
                 icon={Icons.wallet}
               />
 
-              <div className={`grid gap-4 ${showWork && showAutonomo ? "xl:grid-cols-2" : ""}`}>
+              {/* Los dos paneles van apilados: en dos columnas la fila de pagadores se salía de la tarjeta
+                  y los importes de cinco cifras quedaban cortados en sus campos. */}
+              <div className="grid gap-4">
                 {showWork ? (
                   <div className={panelCard}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
                       <IconBadge>{Icons.briefcase}</IconBadge>
                       <div>
-                        <h5 className="text-base font-semibold tracking-tight text-[#101014]">Cuenta ajena</h5>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[#63666D]">Incluye nómina principal y otros pagadores.</p>
+                        <h5 className="text-base font-semibold tracking-tight text-ink">Cuenta ajena</h5>
+                        <p className="mt-0.5 text-xs leading-relaxed text-mute">Incluye nómina principal y otros pagadores.</p>
                       </div>
                     </div>
                     <span className={eyebrow}>Nómina</span>
@@ -999,14 +1001,14 @@ export default function Calculator() {
 
                     <div className="mt-5 space-y-3">
                       <div className="flex items-center justify-between gap-3">
-                        <p className="text-sm font-semibold text-[#101014]">Otros pagadores (opcional)</p>
+                        <p className="text-sm font-semibold text-ink">Otros pagadores (opcional)</p>
                         <Button variant="ghost" size="sm" onClick={addOtherPayer}>
                           {Icons.plus}
                           Agregar pagador
                         </Button>
                       </div>
                       {otherPayers.length === 0 ? (
-                        <p className="text-xs leading-relaxed text-[#63666D]">
+                        <p className="text-xs leading-relaxed text-mute">
                         Usa esta sección si tuviste más de un pagador durante el año.
                         </p>
                       ) : (
@@ -1037,7 +1039,7 @@ export default function Calculator() {
                               <button
                                 type="button"
                                 onClick={() => removeOtherPayer(payer.id)}
-                                className="h-10 rounded-[2px] border border-[#C9CCD3] px-3 text-xs font-medium text-[#3D4046] transition-colors hover:border-[#101014] hover:text-[#101014]"
+                                className="h-10 rounded-[2px] border border-line-strong px-3 text-xs font-medium text-soft transition-colors hover:border-ink hover:text-ink"
                               >
                                 Quitar
                               </button>
@@ -1061,8 +1063,8 @@ export default function Calculator() {
                     <div className="flex items-start gap-3">
                       <IconBadge>{Icons.bolt}</IconBadge>
                       <div>
-                        <h5 className="text-base font-semibold tracking-tight text-[#101014]">Autónomo</h5>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[#63666D]">Selecciona si tributas en estimación directa o por módulos.</p>
+                        <h5 className="text-base font-semibold tracking-tight text-ink">Autónomo</h5>
+                        <p className="mt-0.5 text-xs leading-relaxed text-mute">Selecciona si tributas en estimación directa o por módulos.</p>
                       </div>
                     </div>
                     <span className={eyebrow}>Actividad</span>
@@ -1107,7 +1109,7 @@ export default function Calculator() {
 
                       <div className="grid gap-3 xl:grid-cols-2">
                         <div className="space-y-2">
-                          <p className="text-sm font-semibold text-[#101014]">Cuota RETA</p>
+                          <p className="text-sm font-semibold text-ink">Cuota RETA</p>
                           <div className="flex flex-wrap gap-2">
                             <button
                               type="button"
@@ -1158,7 +1160,7 @@ export default function Calculator() {
                           options={[{ value: "2025", label: "2025" }]}
                         />
                         <div className="space-y-2">
-                          <p className="text-sm font-semibold text-[#101014]">Modo de entrada</p>
+                          <p className="text-sm font-semibold text-ink">Modo de entrada</p>
                           <div className="flex flex-wrap gap-2">
                             <button
                               type="button"
@@ -1297,7 +1299,7 @@ export default function Calculator() {
                         </div>
                       )}
 
-                      <div className="rounded-[4px] border border-[#E4E6EA] bg-white p-4">
+                      <div className="rounded-[4px] border border-line bg-page p-4">
                         <div className="flex items-center gap-2">
                           <span className={eyebrow}>Pagos a cuenta</span>
                         </div>
@@ -1405,8 +1407,8 @@ export default function Calculator() {
                 <div className="flex items-start gap-3">
                   <IconBadge>{Icons.banknote}</IconBadge>
                   <div>
-                    <h5 className="text-base font-semibold tracking-tight text-[#101014]">Rentas del ahorro (opcional)</h5>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#63666D]">Intereses, dividendos, fondos o plusvalías.</p>
+                    <h5 className="text-base font-semibold tracking-tight text-ink">Rentas del ahorro (opcional)</h5>
+                    <p className="mt-0.5 text-xs leading-relaxed text-mute">Intereses, dividendos, fondos o plusvalías.</p>
                   </div>
                 </div>
                 <div className="mt-3">
@@ -1467,13 +1469,13 @@ export default function Calculator() {
               />
 
               {!showAutonomo ? (
-                <div className="border border-[#E4E6EA] bg-[#F5F6F8] px-4 py-3 text-sm leading-relaxed text-[#3D4046]">
+                <div className="border border-line bg-surface px-4 py-3 text-sm leading-relaxed text-soft">
                   Los helpers aplican solo a autónomo. Puedes avanzar sin completar esta sección.
                 </div>
               ) : null}
 
               {isModulos ? (
-                <div className="border border-[#E4E6EA] bg-[#F5F6F8] px-4 py-3 text-sm leading-relaxed text-[#3D4046]">
+                <div className="border border-line bg-surface px-4 py-3 text-sm leading-relaxed text-soft">
                   Los helpers no aplican al régimen de módulos. Puedes continuar al siguiente paso.
                 </div>
               ) : null}
@@ -1485,8 +1487,8 @@ export default function Calculator() {
                       <div className="flex items-start gap-3">
                         <IconBadge>{Icons.home}</IconBadge>
                         <div>
-                          <h5 className="text-base font-semibold tracking-tight text-[#101014]">Oficina en casa</h5>
-                          <p className="mt-0.5 text-xs leading-relaxed text-[#63666D]">
+                          <h5 className="text-base font-semibold tracking-tight text-ink">Oficina en casa</h5>
+                          <p className="mt-0.5 text-xs leading-relaxed text-mute">
                             Deducible = suministros x (m2 afectos / m2 vivienda) x 30%.
                           </p>
                         </div>
@@ -1519,8 +1521,8 @@ export default function Calculator() {
                       <div className="flex items-start gap-3">
                         <IconBadge>{Icons.meal}</IconBadge>
                         <div>
-                          <h5 className="text-base font-semibold tracking-tight text-[#101014]">Manutención (máximos)</h5>
-                          <p className="mt-0.5 text-xs leading-relaxed text-[#63666D]">
+                          <h5 className="text-base font-semibold tracking-tight text-ink">Manutención (máximos)</h5>
+                          <p className="mt-0.5 text-xs leading-relaxed text-mute">
                             Calcula el límite deducible según días y pernocta.
                           </p>
                         </div>
@@ -1586,7 +1588,7 @@ export default function Calculator() {
               />
 
               {!canCalculate ? (
-                <div className="border-l-2 border-brand-600 bg-[#F5F6F8] px-4 py-3 text-sm leading-relaxed text-[#3D4046]">
+                <div className="border-l-2 border-brand bg-surface px-4 py-3 text-sm leading-relaxed text-soft">
                   Completa los datos de ingresos para obtener la estimación. El cálculo está bloqueado si seleccionas régimen foral.
                 </div>
               ) : null}
@@ -1594,62 +1596,62 @@ export default function Calculator() {
               {canCalculate && result ? (
                 <div className="space-y-6">
                   {/* Resultado principal */}
-                  <div className="border border-[#E4E6EA] bg-[#F5F6F8] p-6 sm:p-8">
+                  <div className="border border-line bg-surface p-6 sm:p-8">
                     <p className={eyebrow}>Cuota diferencial</p>
                     <div className="mt-4 flex flex-wrap items-baseline gap-4">
-                      <span className="text-4xl sm:text-5xl font-semibold tabular-nums leading-none tracking-tight text-[#101014]">
+                      <span className="text-4xl sm:text-5xl font-semibold tabular-nums leading-none tracking-tight text-ink">
                         {formatCurrency(Math.abs(result.cuotaDiferencial))}
                       </span>
                       <span className={`px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] ${
                         result.cuotaDiferencial >= 0
-                          ? "border border-[#101014] text-[#101014]"
-                          : "border border-brand-600 text-brand-600"
+                          ? "border border-ink text-ink"
+                          : "border border-brand text-brand"
                       }`}>
                         {result.cuotaDiferencial >= 0 ? "A pagar" : "A devolver"}
                       </span>
                     </div>
-                    <p className="mt-4 text-xs leading-relaxed text-[#63666D]">
+                    <p className="mt-4 text-xs leading-relaxed text-mute">
                       Cuota líquida ({formatCurrency(result.cuotaLiquida)}) − retenciones y pagos ({formatCurrency(result.totalWithheld)})
                     </p>
                   </div>
 
                   {/* Desglose en cuatro bloques */}
-                  <div className="grid border-t border-[#E4E6EA] sm:grid-cols-2">
-                    <div className="border-b border-[#E4E6EA] py-5 sm:border-r sm:pr-6">
+                  <div className="grid border-t border-line sm:grid-cols-2">
+                    <div className="border-b border-line py-5 sm:border-r sm:pr-6">
                       <p className={eyebrow}>Base general</p>
-                      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[#101014]">{formatCurrency(result.baseGeneralAfterJoint)}</p>
-                      <p className="mt-1 text-xs text-[#63666D]">Cuota: {formatCurrency(result.quotaGeneral)}</p>
+                      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink">{formatCurrency(result.baseGeneralAfterJoint)}</p>
+                      <p className="mt-1 text-xs text-mute">Cuota: {formatCurrency(result.quotaGeneral)}</p>
                     </div>
-                    <div className="border-b border-[#E4E6EA] py-5 sm:pl-6">
+                    <div className="border-b border-line py-5 sm:pl-6">
                       <p className={eyebrow}>Base ahorro</p>
-                      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[#101014]">{formatCurrency(result.baseSavingsAfterJoint)}</p>
-                      <p className="mt-1 text-xs text-[#63666D]">Cuota: {formatCurrency(result.quotaSavings)}</p>
+                      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink">{formatCurrency(result.baseSavingsAfterJoint)}</p>
+                      <p className="mt-1 text-xs text-mute">Cuota: {formatCurrency(result.quotaSavings)}</p>
                     </div>
-                    <div className="border-b border-[#E4E6EA] py-5 sm:border-r sm:pr-6">
+                    <div className="border-b border-line py-5 sm:border-r sm:pr-6">
                       <p className={eyebrow}>Deducciones</p>
-                      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[#101014]">{formatCurrency(result.deduccion340)}</p>
-                      <p className="mt-1 text-xs text-[#63666D]">Cuota íntegra: {formatCurrency(result.cuotaIntegra)}</p>
+                      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink">{formatCurrency(result.deduccion340)}</p>
+                      <p className="mt-1 text-xs text-mute">Cuota íntegra: {formatCurrency(result.cuotaIntegra)}</p>
                     </div>
-                    <div className="border-b border-[#E4E6EA] py-5 sm:pl-6">
+                    <div className="border-b border-line py-5 sm:pl-6">
                       <p className={eyebrow}>Pagos a cuenta</p>
-                      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[#101014]">{formatCurrency(result.totalWithheld)}</p>
-                      <p className="mt-1 text-xs text-[#63666D]">Retenciones + fraccionados</p>
+                      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink">{formatCurrency(result.totalWithheld)}</p>
+                      <p className="mt-1 text-xs text-mute">Retenciones + fraccionados</p>
                     </div>
                   </div>
 
                   {/* Detalle del calculo */}
-                  <div className="divide-y divide-[#E4E6EA] border-y border-[#E4E6EA]">
+                  <div className="divide-y divide-line border-y border-line">
                     <details className="group">
-                      <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-3 py-4 text-sm font-medium text-[#101014] [&::-webkit-details-marker]:hidden">
+                      <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-3 py-4 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
                         Detalle del cálculo
-                        <span aria-hidden className="flex-none text-[#101014]">
+                        <span aria-hidden className="flex-none text-ink">
                           <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
                             <path d="M10 4v12" className="group-open:hidden" />
                             <path d="M4 10h12" />
                           </svg>
                         </span>
                       </summary>
-                      <div className="divide-y divide-[#E4E6EA] pb-4">
+                      <div className="divide-y divide-line pb-4">
                         <SummaryRow label="Rendimiento neto trabajo" value={formatCurrency(result.workNet)} />
                         <SummaryRow label="Reducción trabajo" value={formatCurrency(result.workReduction)} />
                         <SummaryRow label="Rendimiento actividad" value={formatCurrency(result.autonomoNet)} />
@@ -1660,9 +1662,9 @@ export default function Calculator() {
                     </details>
 
                     <details className="group">
-                      <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-3 py-4 text-sm font-medium text-[#101014] [&::-webkit-details-marker]:hidden">
+                      <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-3 py-4 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
                         Desglose por tramos
-                        <span aria-hidden className="flex-none text-[#101014]">
+                        <span aria-hidden className="flex-none text-ink">
                           <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
                             <path d="M10 4v12" className="group-open:hidden" />
                             <path d="M4 10h12" />
@@ -1672,28 +1674,28 @@ export default function Calculator() {
                       <div className="space-y-6 pb-5">
                         <div>
                           <p className={eyebrow}>Base general</p>
-                          <div className="mt-2 divide-y divide-[#E4E6EA]">
+                          <div className="mt-2 divide-y divide-line">
                             {result.generalScale.breakdown.map((item, index) => (
                               <div key={`general-${index}`} className="flex items-center justify-between gap-3 py-2 text-xs">
-                                <span className="tabular-nums text-[#63666D]">
+                                <span className="tabular-nums text-mute">
                                   {formatNumber(item.from)} — {item.to ? formatNumber(item.to) : "∞"}
                                 </span>
-                                <span className="tabular-nums text-[#63666D]">{formatPercent(item.rate)}</span>
-                                <span className="font-semibold tabular-nums text-[#101014]">{formatCurrency(item.tax)}</span>
+                                <span className="tabular-nums text-mute">{formatPercent(item.rate)}</span>
+                                <span className="font-semibold tabular-nums text-ink">{formatCurrency(item.tax)}</span>
                               </div>
                             ))}
                           </div>
                         </div>
                         <div>
                           <p className={eyebrow}>Base ahorro</p>
-                          <div className="mt-2 divide-y divide-[#E4E6EA]">
+                          <div className="mt-2 divide-y divide-line">
                             {result.savingsScale.breakdown.map((item, index) => (
                               <div key={`savings-${index}`} className="flex items-center justify-between gap-3 py-2 text-xs">
-                                <span className="tabular-nums text-[#63666D]">
+                                <span className="tabular-nums text-mute">
                                   {formatNumber(item.from)} — {item.to ? formatNumber(item.to) : "∞"}
                                 </span>
-                                <span className="tabular-nums text-[#63666D]">{formatPercent(item.rate)}</span>
-                                <span className="font-semibold tabular-nums text-[#101014]">{formatCurrency(item.tax)}</span>
+                                <span className="tabular-nums text-mute">{formatPercent(item.rate)}</span>
+                                <span className="font-semibold tabular-nums text-ink">{formatCurrency(item.tax)}</span>
                               </div>
                             ))}
                           </div>
@@ -1702,7 +1704,7 @@ export default function Calculator() {
                     </details>
                   </div>
 
-                  <p className="text-xs leading-relaxed text-[#63666D]">
+                  <p className="text-xs leading-relaxed text-mute">
                     Estimación orientativa. No sustituye asesoramiento profesional. Normativa cambia por año y CCAA.
                   </p>
                 </div>
@@ -1712,12 +1714,12 @@ export default function Calculator() {
         </div>
 
         {error ? (
-          <div role="alert" className="border-l-2 border-[#101014] bg-[#F5F6F8] px-4 py-3 text-sm leading-relaxed text-[#101014]">
+          <div role="alert" className="border-l-2 border-ink bg-surface px-4 py-3 text-sm leading-relaxed text-ink">
             {error}
           </div>
         ) : null}
 
-        <div className="flex flex-col gap-3 border-t border-[#E4E6EA] pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
           <Button variant="ghost" onClick={goBack} disabled={step === 0} className="w-full sm:w-auto">
             ← Anterior
           </Button>
@@ -1733,11 +1735,11 @@ export default function Calculator() {
 
       <aside className="order-3 min-w-0 space-y-4 lg:sticky lg:top-24 xl:order-none">
         {/* Resumen */}
-        <div className="rounded-[4px] border border-[#E4E6EA] bg-white">
-          <div className="border-b border-[#E4E6EA] px-4 py-3">
+        <div className="rounded-[4px] border border-line bg-page">
+          <div className="border-b border-line px-4 py-3">
             <p className={eyebrow}>Resumen</p>
           </div>
-          <div className="divide-y divide-[#E4E6EA] px-4 py-1">
+          <div className="divide-y divide-line px-4 py-1">
             <SummaryRow label="Situación" value={situationLabel} />
             <SummaryRow label="Año fiscal" value={String(year)} />
             <SummaryRow label="Residencia" value={region === "comun" ? "Común (AEAT)" : "Foral"} />
@@ -1752,23 +1754,23 @@ export default function Calculator() {
         </div>
 
         {/* Avisos */}
-        <div className="rounded-[4px] border border-[#E4E6EA] bg-white">
-          <div className="border-b border-[#E4E6EA] px-4 py-3">
+        <div className="rounded-[4px] border border-line bg-page">
+          <div className="border-b border-line px-4 py-3">
             <p className={eyebrow}>Avisos</p>
           </div>
-          <ul className="divide-y divide-[#E4E6EA] px-4">
+          <ul className="divide-y divide-line px-4">
             {warnings.length === 0 ? (
-              <li className="py-3 text-xs text-[#63666D]">Sin avisos relevantes.</li>
+              <li className="py-3 text-xs text-mute">Sin avisos relevantes.</li>
             ) : (
               warnings.map((warning, index) => (
-                <li key={`${warning}-${index}`} className="flex items-start gap-2.5 py-3 text-xs leading-relaxed text-[#3D4046]">
-                  <span aria-hidden className="mt-1.5 h-px w-3 flex-none bg-brand-600" />
+                <li key={`${warning}-${index}`} className="flex items-start gap-2.5 py-3 text-xs leading-relaxed text-soft">
+                  <span aria-hidden className="mt-1.5 h-px w-3 flex-none bg-brand" />
                   <span>{warning}</span>
                 </li>
               ))
             )}
           </ul>
-          <div className="border-t border-[#E4E6EA] px-4 py-3 text-xs leading-relaxed text-[#63666D]">
+          <div className="border-t border-line px-4 py-3 text-xs leading-relaxed text-mute">
             Cálculo en tu navegador. Sin almacenamiento de datos.
           </div>
         </div>

@@ -287,17 +287,17 @@ function calcAll(procs: Process[], proj: Project, scenario: ScenarioKey) {
 // ── Design primitives (sistema corporativo claro) ────────────────────────────
 
 /** Tarjeta plana: fondo blanco, borde fino, sin sombra. */
-const SURFACE = "border border-[#E4E6EA] bg-white";
+const SURFACE = "border border-line bg-page";
 
 const INPUT_CLS =
-  "w-full border border-[#C9CCD3] bg-white px-3 py-2.5 text-sm text-[#101014]";
+  "w-full border border-line-strong bg-page px-3 py-2.5 text-sm text-ink";
 
 function Label({ children, info, suffix }: { children: ReactNode; info?: string; suffix?: ReactNode }) {
   return (
-    <label className="mb-2 flex items-center gap-1.5 text-sm font-medium text-[#101014]">
+    <label className="mb-2 flex items-center gap-1.5 text-sm font-medium text-ink">
       {children}
       {info && <InfoDot text={info} />}
-      {suffix && <span className="ml-auto text-xs font-semibold tabular-nums text-brand-600">{suffix}</span>}
+      {suffix && <span className="ml-auto text-xs font-semibold tabular-nums text-brand">{suffix}</span>}
     </label>
   );
 }
@@ -307,14 +307,14 @@ function NumInput({
 }: { value: string; onChange: (v: string) => void; placeholder?: string; prefix?: string; suffix?: string; min?: number; step?: number }) {
   return (
     <div className="relative">
-      {prefix && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#63666D]">{prefix}</span>}
+      {prefix && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-mute">{prefix}</span>}
       <input
         type="number" min={min} step={step} value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         className={`${INPUT_CLS} tabular-nums ${prefix ? "pl-7" : ""} ${suffix ? "pr-12" : ""}`}
       />
-      {suffix && <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#63666D]">{suffix}</span>}
+      {suffix && <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-mute">{suffix}</span>}
     </div>
   );
 }
@@ -322,8 +322,8 @@ function NumInput({
 function InfoDot({ text }: { text: string }) {
   return (
     <span className="group/info relative inline-flex">
-      <span className="inline-flex h-4 w-4 cursor-help select-none items-center justify-center border border-[#C9CCD3] text-[10px] font-semibold text-[#63666D] transition-colors hover:border-[#101014] hover:text-[#101014]">?</span>
-      <span className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-56 -translate-x-1/2 border border-[#E4E6EA] bg-white px-3 py-2.5 text-xs font-normal normal-case leading-snug tracking-normal text-[#3D4046] opacity-0 transition-opacity group-hover/info:opacity-100">
+      <span className="inline-flex h-4 w-4 cursor-help select-none items-center justify-center border border-line-strong text-[10px] font-semibold text-mute transition-colors hover:border-ink hover:text-ink">?</span>
+      <span className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-56 -translate-x-1/2 border border-line bg-page px-3 py-2.5 text-xs font-normal normal-case leading-snug tracking-normal text-soft opacity-0 transition-opacity group-hover/info:opacity-100">
         {text}
       </span>
     </span>
@@ -348,7 +348,7 @@ function ProcessCard({ proc, idx, canRemove, onChange, onRemove }: ProcessCardPr
     <div className={SURFACE}>
       {/* Header */}
       <div className="flex items-center gap-3 px-5 py-4">
-        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center border border-[#E4E6EA] text-[11px] font-medium tabular-nums text-[#101014]">
+        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center border border-line text-[11px] font-medium tabular-nums text-ink">
           {String(idx + 1).padStart(2, "0")}
         </span>
         <input
@@ -356,10 +356,10 @@ function ProcessCard({ proc, idx, canRemove, onChange, onRemove }: ProcessCardPr
           value={proc.nombre}
           onChange={e => onChange(proc.id, "nombre", e.target.value)}
           placeholder={`Proceso ${idx + 1} — pon un nombre descriptivo`}
-          className="min-w-0 flex-1 border border-[#E4E6EA] bg-white px-3 py-1.5 text-[15px] font-medium text-[#101014]"
+          className="min-w-0 flex-1 border border-line bg-page px-3 py-1.5 text-[15px] font-medium text-ink"
         />
         {subtotal && (
-          <span className="hidden items-center border border-[#E4E6EA] px-2.5 py-1 text-[11px] font-medium tabular-nums text-[#101014] sm:inline-flex">
+          <span className="hidden items-center border border-line px-2.5 py-1 text-[11px] font-medium tabular-nums text-ink sm:inline-flex">
             {eur(subtotal.ahorroLab + subtotal.ahorroErr)}/mes
           </span>
         )}
@@ -368,7 +368,7 @@ function ProcessCard({ proc, idx, canRemove, onChange, onRemove }: ProcessCardPr
             type="button"
             onClick={() => onRemove(proc.id)}
             aria-label="Eliminar proceso"
-            className="no-print inline-flex h-7 w-7 shrink-0 items-center justify-center text-[#63666D] transition-colors hover:text-[#101014]"
+            className="no-print inline-flex h-7 w-7 shrink-0 items-center justify-center text-mute transition-colors hover:text-ink"
           >
             <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
               <path d="M3 3l10 10M13 3L3 13" />
@@ -377,7 +377,7 @@ function ProcessCard({ proc, idx, canRemove, onChange, onRemove }: ProcessCardPr
         )}
       </div>
 
-      <div className="space-y-5 border-t border-[#E4E6EA] px-5 py-5">
+      <div className="space-y-5 border-t border-line px-5 py-5">
         {/* Type */}
         <div>
           <Label info="Cada tipo activa un benchmark de potencial de automatización y coste medio de error (UiPath, APQC).">
@@ -392,7 +392,7 @@ function ProcessCard({ proc, idx, canRemove, onChange, onRemove }: ProcessCardPr
               <option key={k} value={k}>{PRESETS[k].label}</option>
             ))}
           </select>
-          {preset.desc && <p className="mt-2 text-[13px] text-[#63666D]">{preset.desc}</p>}
+          {preset.desc && <p className="mt-2 text-[13px] text-mute">{preset.desc}</p>}
         </div>
 
         {/* Fields */}
@@ -423,7 +423,7 @@ function ProcessCard({ proc, idx, canRemove, onChange, onRemove }: ProcessCardPr
             <Label suffix={`${proc.automPot}%`} info={`Porcentaje del proceso automatizable. Ref. sector «${preset.label}»: ${preset.automPot} %. Fuente UiPath.`}>
               Potencial auto.
             </Label>
-            <div className="relative border border-[#E4E6EA] bg-[#F5F6F8] px-3.5 py-3">
+            <div className="relative border border-line bg-surface px-3.5 py-3">
               <input
                 type="range" min="20" max="95" step="5"
                 value={proc.automPot}
@@ -473,31 +473,33 @@ function CashflowChart({ years, invest, paybackMonths }: { years: YearRow[]; inv
 
   const pbX = isFinite(paybackMonths) && paybackMonths > 0 && paybackMonths <= MONTHS ? xAt(paybackMonths) : null;
 
+  // Colores con las variables del tema: la gráfica se lee en Día y en Noche.
+  // overflow-visible: los rótulos de los ejes («-23.100 €», «Mes 36») no caben en el viewBox y salían cortados.
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Proyección de caja acumulada">
-      <line x1={PADL} x2={W - PADR} y1={zeroY} y2={zeroY} stroke="#C9CCD3" strokeWidth="1" strokeDasharray="4 4" />
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto overflow-visible" role="img" aria-label="Proyección de caja acumulada">
+      <line x1={PADL} x2={W - PADR} y1={zeroY} y2={zeroY} stroke="var(--line-strong)" strokeWidth="1" strokeDasharray="4 4" />
 
       {[12, 24, 36].map((m) => (
         <g key={m}>
-          <line x1={xAt(m)} x2={xAt(m)} y1={PADT} y2={PADT + IH} stroke="#E4E6EA" />
-          <text x={xAt(m)} y={H - 8} textAnchor="middle" fontSize="10" fontWeight="500" fill="#63666D">
+          <line x1={xAt(m)} x2={xAt(m)} y1={PADT} y2={PADT + IH} stroke="var(--line)" />
+          <text x={xAt(m)} y={H - 8} textAnchor="middle" fontSize="10" fontWeight="500" fill="var(--mute)">
             Mes {m}
           </text>
         </g>
       ))}
 
-      <text x={PADL - 8} y={yAt(cumMax) + 3} textAnchor="end" fontSize="10" fontWeight="500" fill="#3D4046">{eur(cumMax)}</text>
-      <text x={PADL - 8} y={zeroY + 3} textAnchor="end" fontSize="10" fill="#63666D">0</text>
-      <text x={PADL - 8} y={yAt(cumMin) + 3} textAnchor="end" fontSize="10" fontWeight="500" fill="#3D4046">{eur(cumMin)}</text>
+      <text x={PADL - 8} y={yAt(cumMax) + 3} textAnchor="end" fontSize="10" fontWeight="500" fill="var(--soft)">{eur(cumMax)}</text>
+      <text x={PADL - 8} y={zeroY + 3} textAnchor="end" fontSize="10" fill="var(--mute)">0</text>
+      <text x={PADL - 8} y={yAt(cumMin) + 3} textAnchor="end" fontSize="10" fontWeight="500" fill="var(--soft)">{eur(cumMin)}</text>
 
-      <path d={area} fill="rgba(44,75,196,0.08)" />
-      <path d={path} fill="none" stroke="#2C4BC4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={area} fill="var(--brand)" fillOpacity="0.1" />
+      <path d={path} fill="none" stroke="var(--brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
 
       {pbX !== null && (
         <g>
-          <line x1={pbX} x2={pbX} y1={PADT} y2={PADT + IH} stroke="#101014" strokeWidth="1" strokeDasharray="4 3" />
-          <circle cx={pbX} cy={zeroY} r="4" fill="#FFFFFF" stroke="#101014" strokeWidth="2" />
-          <text x={pbX + 8} y={PADT + 13} fontSize="11" fontWeight="600" fill="#101014">
+          <line x1={pbX} x2={pbX} y1={PADT} y2={PADT + IH} stroke="var(--ink)" strokeWidth="1" strokeDasharray="4 3" />
+          <circle cx={pbX} cy={zeroY} r="4" fill="var(--bg)" stroke="var(--ink)" strokeWidth="2" />
+          <text x={pbX + 8} y={PADT + 13} fontSize="11" fontWeight="600" fill="var(--ink)">
             Payback · {num(paybackMonths, 1)}m
           </text>
         </g>
@@ -509,9 +511,9 @@ function CashflowChart({ years, invest, paybackMonths }: { years: YearRow[]; inv
 // ── Opportunity ───────────────────────────────────────────────────────────────
 
 const OPP = {
-  alta:  { cls: "border-[#101014] text-[#101014]", label: "Oportunidad alta",  desc: "Payback ≤ 12 meses" },
-  media: { cls: "border-[#C9CCD3] text-[#3D4046]", label: "Oportunidad media", desc: "Payback 12–24 meses" },
-  baja:  { cls: "border-[#E4E6EA] text-[#63666D]", label: "Oportunidad baja",  desc: "Payback > 24 meses" },
+  alta:  { cls: "border-ink text-ink", label: "Oportunidad alta",  desc: "Payback ≤ 12 meses" },
+  media: { cls: "border-line-strong text-soft", label: "Oportunidad media", desc: "Payback 12–24 meses" },
+  baja:  { cls: "border-line text-mute", label: "Oportunidad baja",  desc: "Payback > 24 meses" },
 } as const;
 
 // ── URL state ────────────────────────────────────────────────────────────────
@@ -543,12 +545,12 @@ const STARTER_DEFAULT = INDUSTRIES.find(i => i.key === "servicios")!;
 function SectionHead({ step, title, caption }: { step: string; title: string; caption?: string }) {
   return (
     <div className="mb-6 flex items-start gap-5">
-      <span className="text-2xl font-light leading-none tabular-nums tracking-tight text-[#9DA0A6] sm:text-3xl">
+      <span className="text-2xl font-light leading-none tabular-nums tracking-tight text-faint sm:text-3xl">
         {step}
       </span>
       <div>
         <h2 className="text-h3">{title}</h2>
-        {caption && <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-[#3D4046]">{caption}</p>}
+        {caption && <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-soft">{caption}</p>}
       </div>
     </div>
   );
@@ -640,7 +642,7 @@ export default function RoiCalculator() {
           caption="Procesos y cifras realistas precargadas por sector. Puedes ajustar todo después."
         />
 
-        <div className="grid grid-cols-2 gap-px bg-[#E4E6EA] md:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-px bg-line md:grid-cols-3 lg:grid-cols-6">
           {INDUSTRIES.map((ind) => {
             const active = activeIndustry === ind.key;
             return (
@@ -650,17 +652,17 @@ export default function RoiCalculator() {
                 onClick={() => loadIndustry(ind)}
                 aria-pressed={active}
                 className={`relative p-4 text-left transition-colors ${
-                  active ? "bg-[#F5F6F8]" : "bg-white hover:bg-[#F5F6F8]"
+                  active ? "bg-surface" : "bg-page hover:bg-surface"
                 }`}
               >
                 <span className={`mb-3 inline-flex h-10 w-10 items-center justify-center border ${
-                  active ? "border-[#101014] text-[#101014]" : "border-[#E4E6EA] text-[#3D4046]"
+                  active ? "border-ink text-ink" : "border-line text-soft"
                 }`}>
                   <span className="h-5 w-5">{ind.svg}</span>
                 </span>
-                <p className="text-[13px] font-semibold leading-tight tracking-tight text-[#101014]">{ind.label}</p>
-                <p className="mt-1 text-[11px] leading-snug text-[#63666D]">{ind.tagline}</p>
-                {active && <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-brand-600" />}
+                <p className="text-[13px] font-semibold leading-tight tracking-tight text-ink">{ind.label}</p>
+                <p className="mt-1 text-[11px] leading-snug text-mute">{ind.tagline}</p>
+                {active && <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-brand" />}
               </button>
             );
           })}
@@ -685,7 +687,7 @@ export default function RoiCalculator() {
                 <button
                   type="button"
                   onClick={addProc}
-                  className="no-print mt-1 inline-flex shrink-0 items-center gap-2 border border-[#C9CCD3] px-3.5 py-2 text-xs font-medium text-[#101014] transition-colors hover:border-[#101014]"
+                  className="no-print mt-1 inline-flex shrink-0 items-center gap-2 border border-line-strong px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-ink"
                 >
                   <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
                     <path d="M8 2v12M2 8h12" />
@@ -724,7 +726,7 @@ export default function RoiCalculator() {
                     Coste de desarrollo base
                   </Label>
                   <NumInput value={project.costeDesarrollo} onChange={v => updateProj("costeDesarrollo", v)} placeholder="18000" prefix="€" />
-                  <p className="mt-2 text-[13px] text-[#63666D]">Proceso simple 8–15 k · ERP/CRM 20–50 k · Complejo 50 k+</p>
+                  <p className="mt-2 text-[13px] text-mute">Proceso simple 8–15 k · ERP/CRM 20–50 k · Complejo 50 k+</p>
                 </div>
 
                 <div>
@@ -740,7 +742,7 @@ export default function RoiCalculator() {
                       <option key={k} value={k}>{v.label}</option>
                     ))}
                   </select>
-                  <p className="mt-2 text-[13px] text-[#63666D]">Multiplica desarrollo × {INTEGRATION[project.integracion].mult}</p>
+                  <p className="mt-2 text-[13px] text-mute">Multiplica desarrollo × {INTEGRATION[project.integracion].mult}</p>
                 </div>
 
                 <div>
@@ -754,7 +756,7 @@ export default function RoiCalculator() {
                   <Label suffix={`${project.mantenimientoPct}%`} info="Correcciones y evolutivos tras el launch. Referencia sector: 15–20 %.">
                     Mantenimiento anual
                   </Label>
-                  <div className="relative border border-[#E4E6EA] bg-[#F5F6F8] px-3.5 py-3">
+                  <div className="relative border border-line bg-surface px-3.5 py-3">
                     <input
                       type="range" min="0" max="30" step="1"
                       value={project.mantenimientoPct}
@@ -767,15 +769,15 @@ export default function RoiCalculator() {
 
               {/* Investment summary */}
               {n(project.costeDesarrollo) > 0 && (
-                <div className="grid gap-x-6 gap-y-4 border-t border-[#E4E6EA] pt-6 sm:grid-cols-3">
+                <div className="grid gap-x-6 gap-y-4 border-t border-line pt-6 sm:grid-cols-3">
                   {[
                     { k: "Desarrollo año 1", v: eur(n(project.costeDesarrollo) * INTEGRATION[project.integracion].mult) },
                     { k: "Licencias año 1",  v: eur(n(project.licencias)) },
                     { k: "Mantenim. / año",  v: eur(n(project.costeDesarrollo) * INTEGRATION[project.integracion].mult * (n(project.mantenimientoPct) / 100) + n(project.licencias)) },
                   ].map((s) => (
                     <div key={s.k}>
-                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">{s.k}</p>
-                      <p className="text-lg font-semibold tabular-nums tracking-tight text-[#101014]">{s.v}</p>
+                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">{s.k}</p>
+                      <p className="text-lg font-semibold tabular-nums tracking-tight text-ink">{s.v}</p>
                     </div>
                   ))}
                 </div>
@@ -789,10 +791,10 @@ export default function RoiCalculator() {
 
           {/* Scenario */}
           <div className={`${SURFACE} p-4`}>
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
               Escenario
             </p>
-            <div className="grid grid-cols-3 gap-px bg-[#E4E6EA]">
+            <div className="grid grid-cols-3 gap-px bg-line">
               {(Object.keys(SCENARIOS) as ScenarioKey[]).map(k => (
                 <button
                   key={k}
@@ -801,22 +803,22 @@ export default function RoiCalculator() {
                   aria-pressed={scenario === k}
                   className={`py-2 text-xs font-medium transition-colors ${
                     scenario === k
-                      ? "bg-[#101014] text-white"
-                      : "bg-white text-[#3D4046] hover:bg-[#F5F6F8]"
+                      ? "bg-ink text-page"
+                      : "bg-page text-soft hover:bg-surface"
                   }`}
                 >
                   {SCENARIOS[k].label}
                 </button>
               ))}
             </div>
-            <p className="mt-3 text-[13px] text-[#63666D]">
+            <p className="mt-3 text-[13px] text-mute">
               {SCENARIOS[scenario].note}
             </p>
           </div>
 
           {!R ? (
             <div className={`${SURFACE} p-10 text-center`}>
-              <p className="text-sm text-[#63666D]">Rellena los campos para ver el resultado.</p>
+              <p className="text-sm text-mute">Rellena los campos para ver el resultado.</p>
             </div>
           ) : (
             <>
@@ -829,16 +831,16 @@ export default function RoiCalculator() {
                 )}
 
                 <div>
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
                     Ahorro anual potencial
                   </p>
-                  <p className="text-[2.6rem] font-semibold leading-[0.95] tabular-nums tracking-tight text-[#101014]">
+                  <p className="text-[2.6rem] font-semibold leading-[0.95] tabular-nums tracking-tight text-ink">
                     {eur(R.ahorroAnual)}
                   </p>
 
                   {/* Confidence band */}
                   <div className="mt-5">
-                    <div className="relative h-1.5 w-full overflow-hidden bg-[#E4E6EA]">
+                    <div className="relative h-1.5 w-full overflow-hidden bg-line">
                       {(() => {
                         const total = Math.max(1, R.benefHigh);
                         const lowPct  = (R.benefLow / total) * 100;
@@ -850,36 +852,36 @@ export default function RoiCalculator() {
                               style={{ left: `${lowPct}%`, width: `${100 - lowPct}%` }}
                             />
                             <div
-                              className="absolute -top-1 h-[14px] w-[2px] bg-[#101014]"
+                              className="absolute -top-1 h-[14px] w-[2px] bg-ink"
                               style={{ left: `calc(${midPct}% - 1px)` }}
                             />
                           </>
                         );
                       })()}
                     </div>
-                    <div className="mt-2 flex justify-between text-xs tabular-nums text-[#63666D]">
+                    <div className="mt-2 flex justify-between text-xs tabular-nums text-mute">
                       <span>Cons. {eur(R.benefLow)}</span>
                       <span>Opt. {eur(R.benefHigh)}</span>
                     </div>
                   </div>
 
                   {story && (
-                    <div className="mt-6 border-t border-[#E4E6EA] pt-5 text-[13px] leading-relaxed text-[#3D4046]">
-                      Liberarías <strong className="font-semibold text-[#101014]">~{story.ftes} FTE</strong> y
+                    <div className="mt-6 border-t border-line pt-5 text-[13px] leading-relaxed text-soft">
+                      Liberarías <strong className="font-semibold text-ink">~{story.ftes} FTE</strong> y
                       recuperarías la inversión en{" "}
-                      <strong className="font-semibold text-[#101014]">{story.pb}</strong>.
+                      <strong className="font-semibold text-ink">{story.pb}</strong>.
                     </div>
                   )}
 
-                  <dl className="mt-6 grid grid-cols-3 divide-x divide-[#E4E6EA] border-t border-[#E4E6EA] pt-5">
+                  <dl className="mt-6 grid grid-cols-3 divide-x divide-line border-t border-line pt-5">
                     {[
                       { k: "Payback", v: paybackLabel },
                       { k: "VAN 3a", v: R.totalInv > 0 ? eur(R.npv) : "—" },
                       { k: "ROI 3a", v: R.totalInv > 0 ? `${num(R.roi3, 0)}%` : "—" },
                     ].map((s, i) => (
                       <div key={s.k} className={i === 0 ? "pr-3" : "px-3 last:pr-0"}>
-                        <dt className="mb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#63666D]">{s.k}</dt>
-                        <dd className="text-sm font-semibold leading-tight tabular-nums text-[#101014]">
+                        <dt className="mb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-mute">{s.k}</dt>
+                        <dd className="text-sm font-semibold leading-tight tabular-nums text-ink">
                           {s.v}
                         </dd>
                       </div>
@@ -891,20 +893,20 @@ export default function RoiCalculator() {
               {/* Chart */}
               <div className={`${SURFACE} p-5`}>
                 <div className="mb-4 flex items-baseline justify-between">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
                     Caja acumulada · 36 meses
                   </p>
-                  <span className="text-xs text-[#9DA0A6]">{R.nProcs} proceso{R.nProcs > 1 ? "s" : ""}</span>
+                  <span className="text-xs text-faint">{R.nProcs} proceso{R.nProcs > 1 ? "s" : ""}</span>
                 </div>
                 <CashflowChart years={R.years} invest={R.totalInv} paybackMonths={R.payback} />
               </div>
 
               {/* Details */}
               <div className={`${SURFACE} p-5`}>
-                <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
                   Detalle mensual
                 </p>
-                <dl className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA] text-[13px]">
+                <dl className="divide-y divide-line border-t border-line text-[13px]">
                   {[
                     { k: "Coste actual / mes", v: eur(R.costeMes) },
                     { k: "Ahorro / mes",        v: eur(R.ahorroMes) },
@@ -912,8 +914,8 @@ export default function RoiCalculator() {
                     { k: "Mantenim. / año",     v: eur(R.maintAnu) },
                   ].map((s) => (
                     <div key={s.k} className="flex items-baseline justify-between gap-3 py-2.5">
-                      <dt className="text-[#63666D]">{s.k}</dt>
-                      <dd className="font-semibold tabular-nums text-[#101014]">{s.v}</dd>
+                      <dt className="text-mute">{s.k}</dt>
+                      <dd className="font-semibold tabular-nums text-ink">{s.v}</dd>
                     </div>
                   ))}
                 </dl>
@@ -924,7 +926,7 @@ export default function RoiCalculator() {
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="inline-flex items-center justify-center gap-2 border border-[#C9CCD3] px-3 py-2.5 text-xs font-medium text-[#101014] transition-colors hover:border-[#101014]"
+                  className="inline-flex items-center justify-center gap-2 border border-line-strong px-3 py-2.5 text-xs font-medium text-ink transition-colors hover:border-ink"
                 >
                   {shareStatus === "copied" ? (
                     <>
@@ -943,7 +945,7 @@ export default function RoiCalculator() {
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="inline-flex items-center justify-center gap-2 border border-[#C9CCD3] px-3 py-2.5 text-xs font-medium text-[#101014] transition-colors hover:border-[#101014]"
+                  className="inline-flex items-center justify-center gap-2 border border-line-strong px-3 py-2.5 text-xs font-medium text-ink transition-colors hover:border-ink"
                 >
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M4 6V2h8v4M4 12H2V7h12v5h-2M4 10h8v4H4z" />
@@ -954,7 +956,7 @@ export default function RoiCalculator() {
 
               {/* CTA */}
               <div className="no-print band-dark p-6">
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
                   Siguiente paso
                 </p>
                 <p className="mb-3 text-base font-semibold leading-snug tracking-tight text-white">
@@ -963,9 +965,10 @@ export default function RoiCalculator() {
                 <p className="mb-6 text-[13px] leading-relaxed text-white/70">
                   En 45 min ajustamos el modelo con tu operativa real y definimos el alcance mínimo viable.
                 </p>
+                {/* Dentro del panel azul bg-page y text-ink se re-mapean (azul sobre azul): botón blanco fijo. */}
                 <a
                   href="/#contacto"
-                  className="inline-flex w-full items-center justify-center rounded-[2px] bg-white px-4 py-2.5 text-[13px] font-medium tracking-tight text-[#101014] transition-colors hover:bg-white/90"
+                  className="inline-flex w-full items-center justify-center rounded-[2px] bg-white px-4 py-2.5 text-[13px] font-medium tracking-tight text-brand-700 transition-colors hover:bg-white/90"
                 >
                   Reservar diagnóstico gratuito
                 </a>
@@ -981,30 +984,30 @@ export default function RoiCalculator() {
           <button
             type="button"
             onClick={() => setShowMethodology(v => !v)}
-            className="no-print flex w-full items-center justify-between gap-4 px-5 py-5 text-left transition-colors hover:bg-[#F5F6F8] sm:px-6"
+            className="no-print flex w-full items-center justify-between gap-4 px-5 py-5 text-left transition-colors hover:bg-surface sm:px-6"
             aria-expanded={showMethodology}
           >
             <div className="flex items-center gap-5">
-              <span className="text-2xl font-light leading-none tabular-nums tracking-tight text-[#9DA0A6]">
+              <span className="text-2xl font-light leading-none tabular-nums tracking-tight text-faint">
                 04
               </span>
               <div>
-                <p className="text-base font-semibold tracking-tight text-[#101014]">Metodología y fuentes</p>
-                <p className="mt-0.5 text-[13px] text-[#63666D]">Fórmulas auditables · benchmarks citados</p>
+                <p className="text-base font-semibold tracking-tight text-ink">Metodología y fuentes</p>
+                <p className="mt-0.5 text-[13px] text-mute">Fórmulas auditables · benchmarks citados</p>
               </div>
             </div>
-            <svg viewBox="0 0 16 16" className={`h-4 w-4 text-[#63666D] transition-transform ${showMethodology ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <svg viewBox="0 0 16 16" className={`h-4 w-4 text-mute transition-transform ${showMethodology ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
               <path d="M4 6l4 4 4-4" />
             </svg>
           </button>
 
-          <div className={`${showMethodology ? "block" : "hidden"} print:block border-t border-[#E4E6EA]`}>
+          <div className={`${showMethodology ? "block" : "hidden"} print:block border-t border-line`}>
             <div className="grid gap-10 p-5 sm:p-6 lg:grid-cols-2">
               <div>
-                <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
                   Fórmulas
                 </p>
-                <dl className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+                <dl className="divide-y divide-line border-t border-line">
                   {[
                     ["Coste mensual", "horas × personas × €/h + errores × €/error"],
                     ["Ahorro mensual", "Coste × %automatización × escenario"],
@@ -1013,18 +1016,18 @@ export default function RoiCalculator() {
                     ["VAN 3 años",     "−I₀ + Σ [(Benefₜ − Costeₜ) / (1+r)ᵗ], r = 10 %"],
                   ].map(([k, v]) => (
                     <div key={k} className="py-3">
-                      <dt className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">{k}</dt>
-                      <dd className="text-[13px] text-[#101014]">{v}</dd>
+                      <dt className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">{k}</dt>
+                      <dd className="text-[13px] text-ink">{v}</dd>
                     </div>
                   ))}
                 </dl>
               </div>
 
               <div>
-                <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
                   Supuestos y fuentes
                 </p>
-                <ul className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA] text-[13px] leading-relaxed text-[#3D4046]">
+                <ul className="divide-y divide-line border-t border-line text-[13px] leading-relaxed text-soft">
                   {[
                     "Curva de aprendizaje año 1: 0.9× sobre beneficio proyectado.",
                     "Tasa de descuento 10 % anual (referencia pyme/mediana).",
@@ -1032,7 +1035,7 @@ export default function RoiCalculator() {
                     "Fuentes: UiPath Automation Benchmark · McKinsey Global Institute · APQC PCF · Nucleus Research.",
                   ].map((t, i) => (
                     <li key={i} className="flex gap-4 py-3">
-                      <span className="flex-none font-medium tabular-nums text-[#9DA0A6]">
+                      <span className="flex-none font-medium tabular-nums text-faint">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span>{t}</span>
@@ -1040,8 +1043,8 @@ export default function RoiCalculator() {
                   ))}
                 </ul>
 
-                <p className="mt-6 border-l-2 border-brand-600 bg-[#F5F6F8] px-4 py-3 text-[13px] leading-relaxed text-[#3D4046]">
-                  <strong className="font-semibold text-[#101014]">Estimación orientativa.</strong> El ROI real depende de la madurez
+                <p className="mt-6 border-l-2 border-brand bg-surface px-4 py-3 text-[13px] leading-relaxed text-soft">
+                  <strong className="font-semibold text-ink">Estimación orientativa.</strong> El ROI real depende de la madurez
                   del proceso, integraciones y adopción. Agenda un diagnóstico para un análisis preciso.
                 </p>
               </div>

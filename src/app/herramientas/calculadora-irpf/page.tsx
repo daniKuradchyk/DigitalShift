@@ -3,6 +3,7 @@ import Link from "next/link";
 import Container from "@/components/common/Container";
 import Button from "@/components/common/Button";
 import Logo from "@/components/common/Logo";
+import ThemeToggle from "@/components/experience/ThemeToggle";
 import Footer from "@/components/sections/Footer";
 import Calculator from "./Calculator";
 import FeedbackForm from "./FeedbackForm";
@@ -127,8 +128,8 @@ const sourceLinks = [
   },
 ];
 
-const listItem = "py-3 text-sm leading-relaxed text-[#3D4046] first:pt-0 last:pb-0";
-const panelTitle = "text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]";
+const listItem = "py-3 text-sm leading-relaxed text-soft first:pt-0 last:pb-0";
+const panelTitle = "text-xs font-semibold uppercase tracking-[0.14em] text-mute";
 
 export default function CalculatorPage() {
   const faqLd = faqJsonLd(faqItems);
@@ -148,16 +149,17 @@ export default function CalculatorPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appLd) }} />
-      <main className="bg-white">
+      <main id="contenido" className="bg-page">
 
       {/* Barra superior */}
-      <div className="border-b border-[#E4E6EA]">
+      <div className="border-b border-line">
         <Container>
           <div className="flex flex-wrap items-center justify-between gap-4 py-5">
             <Link href="/" aria-label="Ir a inicio" className="inline-flex items-center">
               <Logo className="origin-left" />
             </Link>
             <div className="flex flex-wrap items-center gap-3">
+              <ThemeToggle />
               <Button as="a" href="/labs" variant="ghost" size="sm">Volver a Labs</Button>
               <Button as="a" href="/#contacto" variant="primary" size="sm">Hablar con Qubelia</Button>
             </div>
@@ -166,7 +168,7 @@ export default function CalculatorPage() {
       </div>
 
       {/* Hero */}
-      <section className="border-b border-[#E4E6EA]">
+      <section className="border-b border-line">
         <Container>
           <div className="grid gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:py-24">
             <div>
@@ -174,7 +176,7 @@ export default function CalculatorPage() {
 
               <h1 className="mt-8 max-w-2xl text-h1">Estimador de cuota IRPF anual</h1>
 
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[#3D4046]">
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-soft">
                 Estimación rápida para cuenta ajena, autónomo (directa o módulos) o pluriactividad. Incluye desglose por tramos, deducciones básicas
                 y avisos de precisión.
               </p>
@@ -184,33 +186,33 @@ export default function CalculatorPage() {
                 <Button as="a" href="#metodologia" variant="ghost" size="lg" className="w-full sm:w-auto">Fuentes y metodología</Button>
               </div>
 
-              <dl className="mt-12 grid grid-cols-1 divide-y divide-[#E4E6EA] border-t border-[#E4E6EA] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              <dl className="mt-12 grid grid-cols-1 divide-y divide-line border-t border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                 {heroFacts.map((fact) => (
                   <div key={fact.label} className="py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
                     <dt className={panelTitle}>{fact.label}</dt>
-                    <dd className="mt-2 text-2xl font-semibold tracking-tight text-[#101014]">{fact.value}</dd>
+                    <dd className="mt-2 text-2xl font-semibold tracking-tight text-ink">{fact.value}</dd>
                   </div>
                 ))}
               </dl>
             </div>
 
-            <aside className="space-y-6 lg:border-l lg:border-[#E4E6EA] lg:pl-12">
-              <div className="border border-[#E4E6EA] bg-white p-6 rounded-[4px]">
+            <aside className="space-y-6 lg:border-l lg:border-line lg:pl-12">
+              <div className="border border-line bg-page p-6 rounded-[4px]">
                 <p className={panelTitle}>Incluye</p>
-                <ul className="mt-4 divide-y divide-[#E4E6EA]">
+                <ul className="mt-4 divide-y divide-line">
                   {includedItems.map((item) => (
                     <li key={item} className={listItem}>{item}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="border-l-2 border-brand-600 bg-[#F5F6F8] px-5 py-4 text-sm leading-relaxed text-[#3D4046]">
+              <div className="border-l-2 border-brand bg-surface px-5 py-4 text-sm leading-relaxed text-soft">
                 Régimen foral no soportado. Para País Vasco y Navarra consulta fuentes oficiales.
               </div>
 
               <div>
                 <p className={panelTitle}>Nota legal</p>
-                <p className="mt-3 text-sm leading-relaxed text-[#63666D]">
+                <p className="mt-3 text-sm leading-relaxed text-mute">
                   Estimación orientativa. No sustituye asesoramiento profesional. Normativa cambia por año y CCAA.
                 </p>
               </div>
@@ -220,29 +222,29 @@ export default function CalculatorPage() {
       </section>
 
       {/* Calculadora */}
-      <section id="calculadora" className="scroll-mt-24 border-b border-[#E4E6EA] bg-[#F5F6F8] py-16 sm:py-20 lg:py-24">
+      <section id="calculadora" className="scroll-mt-24 border-b border-line bg-surface py-16 sm:py-20 lg:py-24">
         <Container>
           <Calculator />
         </Container>
       </section>
 
       {/* Fuentes y metodologia */}
-      <section id="metodologia" className="scroll-mt-24 border-b border-[#E4E6EA] py-16 sm:py-20 lg:py-24">
+      <section id="metodologia" className="scroll-mt-24 border-b border-line py-16 sm:py-20 lg:py-24">
         <Container>
           <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
             <div>
               <p className="section-tag">Metodología</p>
               <h2 className="mt-6 text-h2">Fuentes y metodología</h2>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#3D4046]">
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-soft">
                 Los cálculos usan reglas parametrizadas por año. La escala combinada es una aproximación estatal x2 si no se elige CCAA.
               </p>
 
-              <ul className="mt-8 divide-y divide-[#E4E6EA] border-y border-[#E4E6EA]">
+              <ul className="mt-8 divide-y divide-line border-y border-line">
                 {sourceLinks.map((source) => (
                   <li key={source.href}>
                     <a
                       href={source.href}
-                      className="block py-3.5 text-sm font-medium text-[#101014] underline decoration-[#C9CCD3] underline-offset-4 transition-colors hover:decoration-brand-600 hover:text-brand-600"
+                      className="block py-3.5 text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-brand hover:text-brand"
                     >
                       {source.label}
                     </a>
@@ -251,17 +253,17 @@ export default function CalculatorPage() {
               </ul>
             </div>
 
-            <div className="space-y-6 lg:border-l lg:border-[#E4E6EA] lg:pl-12">
-              <div className="border border-[#E4E6EA] bg-white p-6 rounded-[4px]">
+            <div className="space-y-6 lg:border-l lg:border-line lg:pl-12">
+              <div className="border border-line bg-page p-6 rounded-[4px]">
                 <p className={panelTitle}>Cómo se calcula</p>
-                <ul className="mt-4 divide-y divide-[#E4E6EA]">
+                <ul className="mt-4 divide-y divide-line">
                   {methodItems.map((item) => (
                     <li key={item} className={listItem}>{item}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="border-l-2 border-brand-600 bg-[#F5F6F8] px-5 py-4 text-sm leading-relaxed text-[#3D4046]">
+              <div className="border-l-2 border-brand bg-surface px-5 py-4 text-sm leading-relaxed text-soft">
                 Si necesitas adaptar el estimador a un caso real o integrar tus datos, escríbenos desde el formulario de contacto.
               </div>
             </div>
@@ -270,19 +272,19 @@ export default function CalculatorPage() {
       </section>
 
       {/* Feedback */}
-      <section id="feedback" className="scroll-mt-24 border-b border-[#E4E6EA] bg-[#F5F6F8] py-16 sm:py-20 lg:py-24">
+      <section id="feedback" className="scroll-mt-24 border-b border-line bg-surface py-16 sm:py-20 lg:py-24">
         <Container>
           <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-16">
             <div>
               <p className="section-tag">Feedback</p>
               <h2 className="mt-6 text-h2">Feedback para mejorar el estimador</h2>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#3D4046]">
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-soft">
                 Si detectas un error en el cálculo o en los datos, cuéntanoslo aquí. Revisamos cada mensaje y ajustamos la herramienta.
               </p>
 
-              <div className="mt-8 border border-[#E4E6EA] bg-white p-6 rounded-[4px]">
+              <div className="mt-8 border border-line bg-page p-6 rounded-[4px]">
                 <p className={panelTitle}>Qué necesitamos</p>
-                <ul className="mt-4 divide-y divide-[#E4E6EA]">
+                <ul className="mt-4 divide-y divide-line">
                   {feedbackItems.map((item) => (
                     <li key={item} className={listItem}>{item}</li>
                   ))}
@@ -301,22 +303,22 @@ export default function CalculatorPage() {
           <div className="max-w-2xl">
             <p className="section-tag">FAQ</p>
             <h2 className="mt-6 text-h2">Preguntas frecuentes</h2>
-            <p className="mt-5 text-base leading-relaxed text-[#3D4046]">Respuestas rápidas sobre el alcance del estimador.</p>
+            <p className="mt-5 text-base leading-relaxed text-soft">Respuestas rápidas sobre el alcance del estimador.</p>
           </div>
 
-          <div className="mt-10 divide-y divide-[#E4E6EA] border-y border-[#E4E6EA]">
+          <div className="mt-10 divide-y divide-line border-y border-line">
             {faqItems.map((item) => (
               <details key={item.q} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium leading-snug text-[#101014] [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium leading-snug text-ink [&::-webkit-details-marker]:hidden">
                   {item.q}
-                  <span aria-hidden className="flex-none text-[#101014]">
+                  <span aria-hidden className="flex-none text-ink">
                     <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                       <path d="M10 4v12" className="group-open:hidden" />
                       <path d="M4 10h12" />
                     </svg>
                   </span>
                 </summary>
-                <p className="max-w-3xl pb-5 text-sm leading-relaxed text-[#3D4046]">{item.a}</p>
+                <p className="max-w-3xl pb-5 text-sm leading-relaxed text-soft">{item.a}</p>
               </details>
             ))}
           </div>

@@ -124,9 +124,9 @@ export const SECURITY_OPTIONS: SecurityOption[] = [
 ];
 
 export const SCENARIOS = {
-  low:  { label: "Optimista",    mult: 0.75, color: "text-[#63666D]" },
-  mid:  { label: "Realista",     mult: 1.00, color: "text-brand-600"  },
-  high: { label: "Conservador",  mult: 1.30, color: "text-[#63666D]" },
+  low:  { label: "Optimista",    mult: 0.75, color: "text-mute" },
+  mid:  { label: "Realista",     mult: 1.00, color: "text-brand"  },
+  high: { label: "Conservador",  mult: 1.30, color: "text-mute" },
 } as const;
 
 export type ScenarioKey = keyof typeof SCENARIOS;
