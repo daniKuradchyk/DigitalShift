@@ -63,7 +63,7 @@ export default function AutomationServicePage() {
       <JsonLd id="ld-automation-service" data={serviceData} />
       <JsonLd id="ld-automation-faq" data={faqJsonLd(service.faqs)} />
       <Header />
-      <main id="contenido" className="bg-white divide-y divide-[#E4E6EA]">
+      <main id="contenido" className="bg-page divide-y divide-line">
         <EditorialHero
           slug="automatizacion-integraciones"
           breadcrumbs={breadcrumbs}
@@ -238,7 +238,7 @@ export default function AutomationServicePage() {
           <ResourceLinks posts={service.relatedPosts} labSlugs={service.relatedLabs} />
         </EditorialSection>
 
-        <section className="bg-white pb-8 sm:pb-12">
+        <section className="bg-page pb-8 sm:pb-12">
           <Container>
             <EditorialFinalCta
               kicker="Antes de invertir"

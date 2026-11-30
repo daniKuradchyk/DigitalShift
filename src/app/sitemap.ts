@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Fecha estable para las páginas estáticas. ACTUALIZAR en cada despliegue que
   // cambie contenido: si se queda atrás, Google retrasa el recrawl.
-  const siteLastUpdated = "2026-09-05";
+  const siteLastUpdated = "2026-11-29";
 
   const latestPostDate =
     postsMeta.reduce((latest, p) => (p.date > latest ? p.date : latest), "2020-01-01") ||

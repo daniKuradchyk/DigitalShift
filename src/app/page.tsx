@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
-import Contact from "@/components/sections/Contact";
-import Faqs from "@/components/sections/Faqs";
+import HomeExperience from "@/components/experience/HomeExperience";
+import JsonLd from "@/components/marketing/JsonLd";
 import Footer from "@/components/sections/Footer";
 import Header from "@/components/sections/Header";
-import Hero from "@/components/sections/Hero";
-import Methodology from "@/components/sections/Methodology";
-import Results from "@/components/sections/Results";
-import Services from "@/components/sections/Services";
-import StatsBand from "@/components/sections/StatsBand";
-import TrustStrip from "@/components/sections/TrustStrip";
-import JsonLd from "@/components/marketing/JsonLd";
 import { faqItems } from "@/content/faqs";
 import { buildMetadata } from "@/lib/seo";
 
@@ -40,16 +33,7 @@ export default function Page() {
     <>
       <JsonLd id="ld-home-faq" data={faqData} />
       <Header />
-      <main id="contenido">
-        <Hero />
-        <StatsBand />
-        <Services />
-        <Methodology />
-        <TrustStrip />
-        <Results />
-        <Faqs />
-        <Contact />
-      </main>
+      <HomeExperience />
       <Footer />
     </>
   );

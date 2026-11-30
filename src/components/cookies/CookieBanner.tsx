@@ -26,9 +26,9 @@ export default function CookieBanner() {
 
   return (
     <div className="fixed inset-x-0 bottom-4 z-50 px-4">
-      <div className="mx-auto flex max-w-4xl flex-col gap-3 rounded-[4px] border border-[#C9CCD3] bg-white p-4 shadow-[0_2px_12px_rgba(16,16,20,0.10)] sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-        <div className="flex-1 space-y-2 text-sm text-[#3D4046]">
-          <p className="font-semibold text-[#101014]">Cookies en qubelia.es</p>
+      <div className="mx-auto flex max-w-4xl flex-col gap-3 rounded-[4px] border border-line-strong bg-page p-4 shadow-[var(--shadow-md)] sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+        <div className="flex-1 space-y-2 text-sm text-soft">
+          <p className="font-semibold text-ink">Cookies en qubelia.es</p>
           {hasNonEssentialCookies ? (
             <p>
               Usamos cookies técnicas necesarias y, si lo consientes, cookies no esenciales para analítica. Puedes aceptarlas o rechazarlas ahora o
@@ -43,7 +43,7 @@ export default function CookieBanner() {
           <p>
             Más información en la{" "}
             <Link
-              className="font-medium text-[#101014] underline decoration-[#C9CCD3] underline-offset-4 hover:decoration-brand-600"
+              className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-brand"
               href="/legal/cookies"
             >
               Política de cookies

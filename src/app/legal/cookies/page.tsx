@@ -34,8 +34,8 @@ export default function Cookies() {
       description="Aquí explicamos qué cookies se utilizan en el sitio, para qué sirven, cómo se recaba el consentimiento y cómo puedes revisar o cambiar tus preferencias."
       aside={
         <>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">Gestión</p>
-          <div className="mt-4 space-y-2 text-sm leading-relaxed text-[#3D4046]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Gestión</p>
+          <div className="mt-4 space-y-2 text-sm leading-relaxed text-soft">
             <p>Cookies técnicas necesarias para el funcionamiento básico del sitio.</p>
             <p>Las cookies no esenciales solo se activan con consentimiento.</p>
             <p>Contacto: {CONTACT.email}</p>
@@ -43,52 +43,52 @@ export default function Cookies() {
         </>
       }
     >
-      <div className="divide-y divide-[#E4E6EA]">
+      <div className="divide-y divide-line">
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">1. Qué son las cookies</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">1. Qué son las cookies</h2>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             Las cookies son pequeños archivos que se almacenan en tu dispositivo cuando visitas una página web. Permiten recordar preferencias, mantener sesiones y obtener información técnica sobre el uso del sitio.
           </p>
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">2. Tipos de cookies utilizadas</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">2. Tipos de cookies utilizadas</h2>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             El sitio utiliza cookies técnicas o estrictamente necesarias para asegurar el funcionamiento básico, la seguridad y la gestión del consentimiento. Cuando se habilita la capa de analítica mediante Google Tag Manager, las cookies no esenciales solo se activan tras obtener autorización previa.
           </p>
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">3. Cookies técnicas</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">3. Cookies técnicas</h2>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             Estas cookies permiten que la web funcione correctamente y que se recuerden opciones esenciales como la aceptación o configuración de cookies. Al ser necesarias, no requieren consentimiento previo.
           </p>
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">4. Cookies no necesarias</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">4. Cookies no necesarias</h2>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             La capa de analítica y medición se gestiona mediante Google Tag Manager. Estas cookies o tecnologías equivalentes solo se cargan cuando existe consentimiento expreso, y puedes retirarlo en cualquier momento desde el banner o desde el enlace de preferencias.
           </p>
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">5. Gestión del consentimiento</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">5. Gestión del consentimiento</h2>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             Puedes aceptar, rechazar o reconfigurar las cookies no necesarias desde el banner y desde el enlace permanente de preferencias de cookies disponible en el sitio. La revocación del consentimiento no afecta a la licitud del tratamiento previo.
           </p>
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">6. Configuración en el navegador</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">6. Configuración en el navegador</h2>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             También puedes bloquear o eliminar cookies desde la configuración de tu navegador. Ten en cuenta que desactivar cookies técnicas puede afectar al funcionamiento correcto del sitio web.
           </p>
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-[#101014]">7. Contacto y actualizaciones</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3D4046]">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">7. Contacto y actualizaciones</h2>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
             Esta política puede actualizarse para reflejar cambios funcionales, técnicos o normativos. Para cualquier duda relacionada con cookies o privacidad puedes escribir a {CONTACT.email}.
           </p>
         </section>

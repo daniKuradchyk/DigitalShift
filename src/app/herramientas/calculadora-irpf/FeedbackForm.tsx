@@ -23,11 +23,12 @@ const steps = [
 ] as const;
 
 /* ── Clases compartidas del sistema corporativo ───────────────── */
-const fieldLabel = "block text-sm font-medium text-[#101014]";
-const fieldControl = "mt-2 h-10 w-full px-3 text-sm text-[#101014]";
-const textareaControl = "mt-2 w-full px-3 py-2.5 text-sm leading-relaxed text-[#101014]";
-const errorText = "mt-1.5 text-xs text-[#B42318]";
-const errorBorder = { borderColor: "#B42318" } as const;
+const fieldLabel = "block text-sm font-medium text-ink";
+const fieldControl = "mt-2 h-10 w-full px-3 text-sm text-ink";
+const textareaControl = "mt-2 w-full px-3 py-2.5 text-sm leading-relaxed text-ink";
+const errorText = "mt-1.5 text-xs text-danger";
+// En línea a propósito: la regla global de los campos (sin capa) gana a border-danger.
+const errorBorder = { borderColor: "var(--danger)" } as const;
 
 export default function FeedbackForm() {
   const [status, setStatus] = useState<"idle" | "loading" | "ok" | "error">("idle");
@@ -102,14 +103,14 @@ export default function FeedbackForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-[4px] border border-[#E4E6EA] bg-white p-6 sm:p-8">
+    <form onSubmit={onSubmit} className="rounded-[4px] border border-line bg-page p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">Feedback</p>
-          <h3 className="mt-2 text-lg font-semibold tracking-tight text-[#101014]">¿Detectaste un error en el estimador?</h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#3D4046]">Tu feedback nos ayuda a mejorar el resultado.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Feedback</p>
+          <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">¿Detectaste un error en el estimador?</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-soft">Tu feedback nos ayuda a mejorar el resultado.</p>
         </div>
-        <span className="inline-flex items-center border border-[#E4E6EA] px-2.5 py-1 text-xs font-medium text-[#63666D]">
+        <span className="inline-flex items-center border border-line px-2.5 py-1 text-xs font-medium text-mute">
           Sin registro
         </span>
       </div>
@@ -192,10 +193,10 @@ export default function FeedbackForm() {
             onChange={(event) => setField("consent", event.target.checked)}
             className="mt-1 h-4 w-4"
           />
-          <label htmlFor="consent" className="text-sm leading-relaxed text-[#3D4046]">
+          <label htmlFor="consent" className="text-sm leading-relaxed text-soft">
             He leído y acepto la{" "}
             <a
-              className="font-medium text-[#101014] underline decoration-[#C9CCD3] underline-offset-4 transition-colors hover:decoration-brand-600"
+              className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-brand"
               href="/legal/privacidad"
             >
               Política de privacidad
@@ -223,13 +224,12 @@ export default function FeedbackForm() {
         </Button>
         <p
           aria-live="polite"
-          className="text-sm"
-          style={{ color: status === "error" ? "#B42318" : status === "ok" ? "#2C4BC4" : "#63666D" }}
+          className={`text-sm ${status === "error" ? "text-danger" : status === "ok" ? "text-brand" : "text-mute"}`}
         >
           {message}
         </p>
       </div>
-      <p className="mt-4 text-xs leading-relaxed text-[#63666D]">Email opcional solo si quieres respuesta. No compartimos datos con terceros.</p>
+      <p className="mt-4 text-xs leading-relaxed text-mute">Email opcional solo si quieres respuesta. No compartimos datos con terceros.</p>
     </form>
   );
 }

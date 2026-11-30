@@ -11,7 +11,7 @@ export default function FaqList({ items }: { items: ServiceFaq[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <div className="divide-y divide-[#E4E6EA] border-y border-[#E4E6EA]">
+    <div className="divide-y divide-line border-y border-line">
       {items.map((item, i) => {
         const isOpen = openIndex === i;
 
@@ -26,13 +26,13 @@ export default function FaqList({ items }: { items: ServiceFaq[] }) {
               onClick={() => setOpenIndex(isOpen ? null : i)}
               aria-expanded={isOpen}
             >
-              <span className="text-base font-medium leading-snug text-[#101014]">
+              <span className="text-base font-medium leading-snug text-ink">
                 {item.q}
               </span>
               {isOpen ? (
-                <Minus className="h-5 w-5 shrink-0 text-[#101014]" aria-hidden />
+                <Minus className="h-5 w-5 shrink-0 text-ink" aria-hidden />
               ) : (
-                <Plus className="h-5 w-5 shrink-0 text-[#101014]" aria-hidden />
+                <Plus className="h-5 w-5 shrink-0 text-ink" aria-hidden />
               )}
             </button>
 
@@ -45,7 +45,7 @@ export default function FaqList({ items }: { items: ServiceFaq[] }) {
                   transition={{ duration: 0.3, ease: EASE }}
                   className="overflow-hidden"
                 >
-                  <p className="max-w-3xl pb-5 text-sm leading-relaxed text-[#3D4046]">
+                  <p className="max-w-3xl pb-5 text-sm leading-relaxed text-soft">
                     {item.a}
                   </p>
                 </motion.div>

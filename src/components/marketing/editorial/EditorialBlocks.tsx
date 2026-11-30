@@ -28,12 +28,12 @@ export function ProblemNarrative({
   return (
     <div>
       {intro && (
-        <p className="mb-12 max-w-3xl text-lg leading-relaxed text-[#3D4046] animate-fade-up">
+        <p className="mb-12 max-w-3xl text-lg leading-relaxed text-soft animate-fade-up">
           {intro}
         </p>
       )}
 
-      <div className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+      <div className="divide-y divide-line border-t border-line">
         {items.map((item, i) => (
           <article
             key={item.title}
@@ -41,16 +41,16 @@ export function ProblemNarrative({
             style={{ animationDelay: `${i * 80}ms` }}
           >
             <div className="col-span-2 sm:col-span-1">
-              <span className="text-xl sm:text-2xl font-light tabular-nums leading-none tracking-tight text-[#9DA0A6]">
+              <span className="text-xl sm:text-2xl font-light tabular-nums leading-none tracking-tight text-faint">
                 {String(i + 1).padStart(2, "0")}
               </span>
             </div>
 
             <div className="col-span-10 sm:col-span-11 lg:col-span-7 lg:col-start-2">
-              <h3 className="mb-3 text-xl sm:text-2xl font-semibold leading-tight tracking-tight text-[#101014]">
+              <h3 className="mb-3 text-xl sm:text-2xl font-semibold leading-tight tracking-tight text-ink">
                 {item.title}
               </h3>
-              <p className="max-w-2xl text-base leading-relaxed text-[#3D4046]">
+              <p className="max-w-2xl text-base leading-relaxed text-soft">
                 {item.description}
               </p>
             </div>
@@ -77,16 +77,16 @@ export function DecisionDuo({
 }) {
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
-      <div className="border border-[#E4E6EA] bg-white p-7 sm:p-8 animate-fade-up">
-        <div className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
-          <span aria-hidden className="inline-block h-px w-3 bg-brand-600" />
+      <div className="border border-line bg-page p-7 sm:p-8 animate-fade-up">
+        <div className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
+          <span aria-hidden className="inline-block h-px w-3 bg-brand" />
           {yesTitle}
         </div>
-        <ul className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+        <ul className="divide-y divide-line border-t border-line">
           {yes.map((item) => (
             <li
               key={item}
-              className="py-3.5 text-[15px] leading-relaxed text-[#3D4046]"
+              className="py-3.5 text-[15px] leading-relaxed text-soft"
             >
               {item}
             </li>
@@ -94,16 +94,16 @@ export function DecisionDuo({
         </ul>
       </div>
 
-      <div className="border border-[#E4E6EA] bg-[#F5F6F8] p-7 sm:p-8 animate-fade-up delay-100">
-        <div className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
-          <span aria-hidden className="inline-block h-px w-3 bg-[#C9CCD3]" />
+      <div className="border border-line bg-surface p-7 sm:p-8 animate-fade-up delay-100">
+        <div className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
+          <span aria-hidden className="inline-block h-px w-3 bg-line-strong" />
           {noTitle}
         </div>
-        <ul className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+        <ul className="divide-y divide-line border-t border-line">
           {no.map((item) => (
             <li
               key={item}
-              className="py-3.5 text-[15px] leading-relaxed text-[#63666D]"
+              className="py-3.5 text-[15px] leading-relaxed text-mute"
             >
               {item}
             </li>
@@ -119,7 +119,7 @@ export function DecisionDuo({
    ──────────────────────────────────────────────────────────────── */
 export function ScenarioRows({ items }: { items: ServiceScenario[] }) {
   return (
-    <div className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+    <div className="divide-y divide-line border-t border-line">
       {items.map((item, i) => (
         <article
           key={item.title}
@@ -127,20 +127,20 @@ export function ScenarioRows({ items }: { items: ServiceScenario[] }) {
           style={{ animationDelay: `${i * 100}ms` }}
         >
           <div className="col-span-12 lg:col-span-5">
-            <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+            <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
               Escenario {String(i + 1).padStart(2, "0")}
             </span>
-            <h3 className="text-xl sm:text-2xl font-semibold leading-tight tracking-tight text-[#101014]">
+            <h3 className="text-xl sm:text-2xl font-semibold leading-tight tracking-tight text-ink">
               {item.title}
             </h3>
           </div>
 
           <div className="col-span-12 lg:col-span-7">
-            <p className="mb-4 text-base leading-relaxed text-[#3D4046]">
+            <p className="mb-4 text-base leading-relaxed text-soft">
               {item.description}
             </p>
             {item.note && (
-              <p className="border-l border-[#C9CCD3] pl-4 text-sm leading-relaxed text-[#63666D]">
+              <p className="border-l border-line-strong pl-4 text-sm leading-relaxed text-mute">
                 {item.note}
               </p>
             )}
@@ -160,17 +160,17 @@ export function ProcessRail({ items }: { items: ServiceStep[] }) {
       {items.map((step, i) => (
         <li
           key={step.step}
-          className="border-t border-[#E4E6EA] pt-6 animate-fade-up"
+          className="border-t border-line pt-6 animate-fade-up"
           style={{ animationDelay: `${i * 100}ms` }}
         >
-          <span className="flex h-10 w-10 items-center justify-center border border-[#E4E6EA] text-sm font-semibold tabular-nums text-[#101014]">
+          <span className="flex h-10 w-10 items-center justify-center border border-line text-sm font-semibold tabular-nums text-ink">
             {step.step}
           </span>
 
-          <h3 className="mt-5 text-lg font-semibold leading-tight tracking-tight text-[#101014]">
+          <h3 className="mt-5 text-lg font-semibold leading-tight tracking-tight text-ink">
             {step.title}
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#3D4046]">
+          <p className="mt-2 text-sm leading-relaxed text-soft">
             {step.description}
           </p>
         </li>
@@ -193,10 +193,10 @@ export function DeliverableSheet({
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
       <div className="lg:col-span-4">
         <div className="animate-fade-up">
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
             Lo que llevas a casa
           </p>
-          <p className="max-w-sm text-base leading-relaxed text-[#3D4046]">
+          <p className="max-w-sm text-base leading-relaxed text-soft">
             Sin asteriscos, sin sorpresas. Lo que aparece aquí es lo que
             entregamos en el alcance acordado.
           </p>
@@ -204,17 +204,17 @@ export function DeliverableSheet({
       </div>
 
       <div className="lg:col-span-8">
-        <ul className="divide-y divide-[#E4E6EA] border-t border-b border-[#E4E6EA]">
+        <ul className="divide-y divide-line border-t border-b border-line">
           {items.map((item, i) => (
             <li
               key={item}
               className="flex items-baseline gap-4 py-4 animate-fade-up"
               style={{ animationDelay: `${i * 60}ms` }}
             >
-              <span className="shrink-0 text-xs tabular-nums text-[#9DA0A6]">
+              <span className="shrink-0 text-xs tabular-nums text-faint">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <span className="text-[15px] leading-relaxed text-[#3D4046]">
+              <span className="text-[15px] leading-relaxed text-soft">
                 {item}
               </span>
             </li>
@@ -222,7 +222,7 @@ export function DeliverableSheet({
         </ul>
         {footer && (
           <p
-            className="mt-5 text-sm leading-relaxed text-[#63666D] animate-fade-up"
+            className="mt-5 text-sm leading-relaxed text-mute animate-fade-up"
             style={{ animationDelay: `${items.length * 60}ms` }}
           >
             {footer}
@@ -242,7 +242,7 @@ export function IntegrationStrip({ items }: { items: string[] }) {
       {items.map((item, i) => (
         <li
           key={item}
-          className="border border-[#E4E6EA] bg-white px-2.5 py-1 text-xs sm:text-sm text-[#3D4046] animate-fade-up"
+          className="border border-line bg-page px-2.5 py-1 text-xs sm:text-sm text-soft animate-fade-up"
           style={{ animationDelay: `${i * 40}ms` }}
         >
           {item}
@@ -261,13 +261,13 @@ export function BenefitProse({ items }: { items: string[] }) {
       {items.map((item, i) => (
         <div
           key={item}
-          className="flex gap-4 border-t border-[#E4E6EA] pt-5 animate-fade-up"
+          className="flex gap-4 border-t border-line pt-5 animate-fade-up"
           style={{ animationDelay: `${i * 80}ms` }}
         >
-          <span className="shrink-0 text-sm font-semibold tabular-nums text-[#9DA0A6]">
+          <span className="shrink-0 text-sm font-semibold tabular-nums text-faint">
             {String(i + 1).padStart(2, "0")}
           </span>
-          <p className="text-base leading-relaxed text-[#3D4046]">{item}</p>
+          <p className="text-base leading-relaxed text-soft">{item}</p>
         </div>
       ))}
     </div>
@@ -286,26 +286,26 @@ export function CaseInline({ ids }: { ids: string[] }) {
       {selected.map((item, i) => (
         <article
           key={item.id}
-          className="border border-[#E4E6EA] bg-white p-7 sm:p-8 animate-fade-up"
+          className="border border-line bg-page p-7 sm:p-8 animate-fade-up"
           style={{ animationDelay: `${i * 100}ms` }}
         >
-          <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+          <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
             {item.client}
           </p>
 
-          <h3 className="mb-3 text-lg sm:text-xl font-semibold leading-snug tracking-tight text-[#101014]">
+          <h3 className="mb-3 text-lg sm:text-xl font-semibold leading-snug tracking-tight text-ink">
             {item.headline}
           </h3>
 
-          <p className="mb-6 text-sm leading-relaxed text-[#3D4046]">
+          <p className="mb-6 text-sm leading-relaxed text-soft">
             {item.challenge}
           </p>
 
-          <div className="flex items-baseline gap-3 border-t border-[#E4E6EA] pt-5">
-            <span className="text-3xl sm:text-4xl font-semibold tabular-nums tracking-tight text-[#101014]">
+          <div className="flex items-baseline gap-3 border-t border-line pt-5">
+            <span className="text-3xl sm:text-4xl font-semibold tabular-nums tracking-tight text-ink">
               {item.metric}
             </span>
-            <span className="text-xs leading-tight text-[#63666D]">
+            <span className="text-xs leading-tight text-mute">
               {item.metricLabel}
             </span>
           </div>
@@ -322,27 +322,27 @@ export function RelatedNav({ slugs }: { slugs: ServiceSlug[] }) {
   const items = getServices().filter((s) => slugs.includes(s.slug));
 
   return (
-    <div className="grid grid-cols-1 gap-px border border-[#E4E6EA] bg-[#E4E6EA] md:grid-cols-3">
+    <div className="grid grid-cols-1 gap-px border border-line bg-line md:grid-cols-3">
       {items.map((s, i) => (
         <Link
           key={s.slug}
           href={s.href}
-          className="group flex h-full flex-col bg-white p-6 transition-colors duration-200 hover:bg-[#F5F6F8] sm:p-7 animate-fade-up"
+          className="group flex h-full flex-col bg-page p-6 transition-colors duration-200 hover:bg-surface sm:p-7 animate-fade-up"
           style={{ animationDelay: `${i * 100}ms` }}
         >
-          <span className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+          <span className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
             Sigue por
           </span>
           {/* h3, no h4: el bloque va precedido de un h2 y saltar a h4 rompe la jerarquía.
               Mismas clases, así que el aspecto no cambia. */}
-          <h3 className="mb-3 text-base sm:text-lg font-semibold leading-snug tracking-tight text-[#101014] transition-colors duration-200 group-hover:text-brand-600">
+          <h3 className="mb-3 text-base sm:text-lg font-semibold leading-snug tracking-tight text-ink transition-colors duration-200 group-hover:text-brand">
             {s.shortTitle}
           </h3>
-          <p className="flex-1 text-sm leading-relaxed text-[#3D4046]">
+          <p className="flex-1 text-sm leading-relaxed text-soft">
             {s.cardSummary}
           </p>
-          <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#101014]">
-            <span className="border-b border-[#C9CCD3] transition-colors duration-200 group-hover:border-brand-600 group-hover:text-brand-600">
+          <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-ink">
+            <span className="border-b border-line-strong transition-colors duration-200 group-hover:border-brand group-hover:text-brand">
               Ver servicio
             </span>
             <svg
@@ -380,13 +380,13 @@ export function EditorialFinalCta({
   secondaryLabel?: string;
 }) {
   return (
-    <div className="grid grid-cols-12 gap-6 border-t border-[#E4E6EA] py-16 sm:py-20 lg:gap-10 animate-fade-up">
+    <div className="grid grid-cols-12 gap-6 border-t border-line py-16 sm:py-20 lg:gap-10 animate-fade-up">
       <div className="col-span-12 lg:col-span-7">
         <p className="section-tag">{kicker || "Siguiente paso"}</p>
 
         <h2 className="text-h2 mt-5">{title}</h2>
 
-        <p className="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[#3D4046]">
+        <p className="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-soft">
           {body}
         </p>
       </div>

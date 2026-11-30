@@ -31,7 +31,7 @@ export default function CasosPage() {
       <Header />
       <main id="contenido">
         {/* ── Cabecera ───────────────────────────────────────────── */}
-        <section className="bg-white">
+        <section className="bg-page">
           <Container className="pt-14 pb-16 sm:pt-16 sm:pb-20">
             <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Casos de éxito" }]} />
 
@@ -41,7 +41,7 @@ export default function CasosPage() {
                 <h1 className="mt-7 text-h1">Casos de éxito</h1>
               </div>
               <div className="col-span-12 lg:col-span-5 lg:pt-3">
-                <p className="text-lg leading-relaxed text-[#3D4046]">
+                <p className="text-lg leading-relaxed text-soft">
                   Proyectos reales con resultados medibles. Cada caso refleja un problema concreto, la
                   solución aplicada y el impacto en el negocio.
                 </p>
@@ -51,41 +51,41 @@ export default function CasosPage() {
         </section>
 
         {/* ── Tarjetas de caso ───────────────────────────────────── */}
-        <section className="border-t border-[#E4E6EA] bg-[#F5F6F8]">
+        <section className="border-t border-line bg-surface">
           <Container className="py-16 sm:py-20">
-            <div className="grid gap-px border border-[#E4E6EA] bg-[#E4E6EA] sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
               {cases.map((c) => {
                 const [headline, ...secondary] = c.highlights;
 
                 return (
-                  <article key={c.client} className="flex flex-col bg-white p-8">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                  <article key={c.client} className="flex flex-col bg-page p-8">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
                       {c.sector} · {c.period}
                     </p>
 
-                    <h2 className="mt-3 text-xl font-semibold tracking-tight text-[#101014]">
+                    <h2 className="mt-3 text-xl font-semibold tracking-tight text-ink">
                       {c.client}
                     </h2>
 
-                    <p className="mt-4 flex-1 text-[15px] leading-relaxed text-[#3D4046]">
+                    <p className="mt-4 flex-1 text-[15px] leading-relaxed text-soft">
                       {c.challenge}
                     </p>
 
-                    <div className="mt-8 border-t border-[#E4E6EA] pt-6">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+                    <div className="mt-8 border-t border-line pt-6">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
                         Resultados clave
                       </p>
 
                       {headline ? (
-                        <p className="mt-4 text-2xl font-semibold leading-snug tracking-tight text-[#101014]">
+                        <p className="mt-4 text-2xl font-semibold leading-snug tracking-tight text-ink">
                           {headline}
                         </p>
                       ) : null}
 
                       {secondary.length > 0 ? (
-                        <ul className="mt-5 divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+                        <ul className="mt-5 divide-y divide-line border-t border-line">
                           {secondary.map((h) => (
-                            <li key={h} className="py-3 text-sm leading-snug text-[#3D4046]">
+                            <li key={h} className="py-3 text-sm leading-snug text-soft">
                               {h}
                             </li>
                           ))}
@@ -100,12 +100,12 @@ export default function CasosPage() {
         </section>
 
         {/* ── CTA final ──────────────────────────────────────────── */}
-        <section className="border-t border-[#E4E6EA] bg-white">
+        <section className="border-t border-line bg-page">
           <Container className="py-16 sm:py-20">
             <div className="grid grid-cols-12 gap-8 lg:items-end">
               <div className="col-span-12 lg:col-span-7">
                 <h2 className="text-h3">¿Quieres resultados similares?</h2>
-                <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#3D4046]">
+                <p className="mt-4 max-w-2xl text-base leading-relaxed text-soft">
                   Analizamos tu caso en 45 minutos. Sin compromiso, con propuesta clara.
                 </p>
               </div>

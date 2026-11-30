@@ -4,7 +4,7 @@
  * stack visible. Todo Server Component.
  */
 
-const LABEL = "text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]";
+const LABEL = "text-[11px] font-semibold uppercase tracking-[0.14em] text-mute";
 
 /* ────────────────────────────────────────────────────────────────
    LIGHTHOUSE PANEL — métrica grande con barras y diff
@@ -21,32 +21,32 @@ export function WebLighthousePanel() {
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
       <div className="animate-fade-up lg:col-span-4">
         <p className={LABEL}>Métricas reales · no sintéticas</p>
-        <p className="mt-4 text-base leading-relaxed text-[#3D4046]">
+        <p className="mt-4 text-base leading-relaxed text-soft">
           Los Core Web Vitals son lo que Google mide para decidir si tu web
           posiciona. Una plantilla WordPress típica falla en los cuatro.
           Una web a medida no debería.
         </p>
 
-        <div className="mt-8 grid grid-cols-2 divide-x divide-[#E4E6EA] border border-[#E4E6EA]">
-          <div className="bg-white p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
+        <div className="mt-8 grid grid-cols-2 divide-x divide-line border border-line">
+          <div className="bg-page p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
               Qubelia
             </div>
-            <div className="mt-1.5 text-3xl font-semibold tracking-tight tabular-nums text-[#101014]">
-              98<span className="text-base font-normal text-[#9DA0A6]">/100</span>
+            <div className="mt-1.5 text-3xl font-semibold tracking-tight tabular-nums text-ink">
+              98<span className="text-base font-normal text-faint">/100</span>
             </div>
           </div>
-          <div className="bg-[#F5F6F8] p-4">
+          <div className="bg-surface p-4">
             <div className={LABEL}>Plantilla</div>
-            <div className="mt-1.5 text-3xl font-semibold tracking-tight tabular-nums text-[#63666D]">
-              38<span className="text-base font-normal text-[#9DA0A6]">/100</span>
+            <div className="mt-1.5 text-3xl font-semibold tracking-tight tabular-nums text-mute">
+              38<span className="text-base font-normal text-mute">/100</span>
             </div>
           </div>
         </div>
       </div>
 
       <div className="lg:col-span-8">
-        <ul className="divide-y divide-[#E4E6EA] border-y border-[#E4E6EA]">
+        <ul className="divide-y divide-line border-y border-line">
           {metrics.map((m, i) => (
             <li
               key={m.name}
@@ -55,17 +55,17 @@ export function WebLighthousePanel() {
             >
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <div className="flex items-baseline gap-3">
-                  <span className="text-sm font-semibold text-[#101014]">{m.name}</span>
-                  <span className="text-[11px] uppercase tracking-[0.12em] text-[#63666D]">
+                  <span className="text-sm font-semibold text-ink">{m.name}</span>
+                  <span className="text-[11px] uppercase tracking-[0.12em] text-mute">
                     objetivo {m.target}
                   </span>
                 </div>
                 <div className="flex items-baseline gap-3 text-xs tabular-nums">
-                  <span className="font-semibold text-brand-600">{m.ours}</span>
-                  <span className="text-[#63666D]">vs {m.theirs}</span>
+                  <span className="font-semibold text-brand">{m.ours}</span>
+                  <span className="text-mute">vs {m.theirs}</span>
                 </div>
               </div>
-              <div className="h-1.5 w-full bg-[#E4E6EA]">
+              <div className="h-1.5 w-full bg-line">
                 <div className="h-full bg-brand-600" style={{ width: `${m.pct}%` }} />
               </div>
             </li>
@@ -100,21 +100,21 @@ export function WebStackSnapshot() {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-px border border-[#E4E6EA] bg-[#E4E6EA] md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-px border border-line bg-line md:grid-cols-2">
       {groups.map((g, i) => (
         <div
           key={g.label}
-          className="animate-fade-up bg-white p-6 sm:p-8"
+          className="animate-fade-up bg-page p-6 sm:p-8"
           style={{ animationDelay: `${i * 70}ms` }}
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
             {g.label}
           </p>
-          <ul className="mt-4 divide-y divide-[#E4E6EA]">
+          <ul className="mt-4 divide-y divide-line">
             {g.items.map((it) => (
               <li
                 key={it}
-                className="py-2.5 text-sm leading-relaxed text-[#3D4046] first:pt-0 last:pb-0"
+                className="py-2.5 text-sm leading-relaxed text-soft first:pt-0 last:pb-0"
               >
                 {it}
               </li>
@@ -159,9 +159,9 @@ export function WebVsTemplate() {
   ];
 
   return (
-    <div className="overflow-x-auto border border-[#E4E6EA]">
+    <div className="overflow-x-auto border border-line">
       <div className="min-w-[560px]">
-        <div className="grid grid-cols-12 border-b border-[#E4E6EA] bg-[#F5F6F8]">
+        <div className="grid grid-cols-12 border-b border-line bg-surface">
           <div className="col-span-4 px-4 py-3 sm:px-5">
             <span className={LABEL}>Eje</span>
           </div>
@@ -169,13 +169,13 @@ export function WebVsTemplate() {
             <span className={LABEL}>Plantilla / WordPress</span>
           </div>
           <div className="col-span-4 px-4 py-3 sm:px-5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
               Web a medida
             </span>
           </div>
         </div>
 
-        <ul className="divide-y divide-[#E4E6EA]">
+        <ul className="divide-y divide-line">
           {rows.map((r, i) => (
             <li
               key={r.axis}
@@ -183,17 +183,17 @@ export function WebVsTemplate() {
               style={{ animationDelay: `${i * 60}ms` }}
             >
               <div className="col-span-4 px-4 py-4 sm:px-5 sm:py-5">
-                <span className="text-[13px] font-medium text-[#101014] sm:text-sm">
+                <span className="text-[13px] font-medium text-ink sm:text-sm">
                   {r.axis}
                 </span>
               </div>
               <div className="col-span-4 px-4 py-4 sm:px-5 sm:py-5">
-                <span className="text-[13px] leading-relaxed text-[#63666D] sm:text-sm">
+                <span className="text-[13px] leading-relaxed text-mute sm:text-sm">
                   {r.theirs}
                 </span>
               </div>
-              <div className="col-span-4 bg-[#F5F6F8] px-4 py-4 sm:px-5 sm:py-5">
-                <span className="text-[13px] leading-relaxed text-[#3D4046] sm:text-sm">
+              <div className="col-span-4 bg-surface px-4 py-4 sm:px-5 sm:py-5">
+                <span className="text-[13px] leading-relaxed text-soft sm:text-sm">
                   {r.ours}
                 </span>
               </div>
@@ -223,17 +223,17 @@ export function WebSeoChecklist() {
   ];
 
   return (
-    <ul className="grid grid-cols-1 border-t border-[#E4E6EA] md:grid-cols-2 md:gap-x-12">
+    <ul className="grid grid-cols-1 border-t border-line md:grid-cols-2 md:gap-x-12">
       {items.map((it, i) => (
         <li
           key={it}
-          className="flex animate-fade-up gap-4 border-b border-[#E4E6EA] py-4"
+          className="flex animate-fade-up gap-4 border-b border-line py-4"
           style={{ animationDelay: `${i * 40}ms` }}
         >
-          <span className="mt-0.5 shrink-0 text-[11px] font-medium tabular-nums text-[#9DA0A6]">
+          <span className="mt-0.5 shrink-0 text-[11px] font-medium tabular-nums text-faint">
             {String(i + 1).padStart(2, "0")}
           </span>
-          <span className="text-sm leading-relaxed text-[#3D4046]">{it}</span>
+          <span className="text-sm leading-relaxed text-soft">{it}</span>
         </li>
       ))}
     </ul>

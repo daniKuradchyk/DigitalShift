@@ -17,14 +17,14 @@ export default function SectionIntro({ eyebrow, title, description, align = "lef
       </p>
 
       <div className="animate-fade-up delay-100">
-        <Heading className={`mt-6 ${Heading === "h1" ? "text-h1" : "text-h2"} text-[#101014]`}>
+        <Heading className={`mt-6 ${Heading === "h1" ? "text-h1" : "text-h2"} text-ink`}>
           {title}
         </Heading>
       </div>
 
       {description && (
         <p
-          className={`mt-5 max-w-2xl text-lg leading-relaxed text-[#3D4046] animate-fade-up delay-200 ${centered ? "mx-auto" : ""}`}
+          className={`mt-5 max-w-2xl text-lg leading-relaxed text-soft animate-fade-up delay-200 ${centered ? "mx-auto" : ""}`}
         >
           {description}
         </p>

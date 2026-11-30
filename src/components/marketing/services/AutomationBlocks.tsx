@@ -4,7 +4,7 @@
  * Server Components.
  */
 
-const LABEL = "text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]";
+const LABEL = "text-[11px] font-semibold uppercase tracking-[0.14em] text-mute";
 
 /* ────────────────────────────────────────────────────────────────
    BEFORE / AFTER — comparativa de pipeline
@@ -27,38 +27,38 @@ export function AutomationBeforeAfter() {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-px border border-[#E4E6EA] bg-[#E4E6EA] lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-px border border-line bg-line lg:grid-cols-2">
       {/* ANTES */}
-      <div className="animate-fade-up bg-white p-6 sm:p-8">
+      <div className="animate-fade-up bg-page p-6 sm:p-8">
         <p className={LABEL}>Antes · flujo manual</p>
 
         <div className="mt-6 space-y-3">
           {before.map((b) => (
             <div key={b.step}>
               <div className="flex items-center gap-3">
-                <span aria-hidden className="h-1.5 w-1.5 shrink-0 bg-[#C9CCD3]" />
-                <span className="text-[13px] leading-relaxed text-[#3D4046] sm:text-sm">
+                <span aria-hidden className="h-1.5 w-1.5 shrink-0 bg-line-strong" />
+                <span className="text-[13px] leading-relaxed text-soft sm:text-sm">
                   {b.step}
                 </span>
               </div>
               {b.note && (
-                <p className="mt-2 pl-[1.125rem] text-xs italic text-[#9DA0A6]">{b.note}</p>
+                <p className="mt-2 pl-[1.125rem] text-xs italic text-faint">{b.note}</p>
               )}
             </div>
           ))}
         </div>
 
-        <div className="mt-8 flex items-baseline gap-3 border-t border-[#E4E6EA] pt-6">
-          <span className="text-3xl font-semibold tabular-nums tracking-tight text-[#63666D]">
+        <div className="mt-8 flex items-baseline gap-3 border-t border-line pt-6">
+          <span className="text-3xl font-semibold tabular-nums tracking-tight text-mute">
             ~12 min
           </span>
-          <span className="text-xs text-[#63666D]">por lead · con error humano</span>
+          <span className="text-xs text-mute">por lead · con error humano</span>
         </div>
       </div>
 
       {/* DESPUÉS */}
-      <div className="animate-fade-up bg-[#F5F6F8] p-6 delay-100 sm:p-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
+      <div className="animate-fade-up bg-surface p-6 delay-100 sm:p-8">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
           Después · flujo orquestado
         </p>
 
@@ -66,23 +66,23 @@ export function AutomationBeforeAfter() {
           {after.map((a) => (
             <div key={a.step}>
               <div className="flex items-center gap-3">
-                <span aria-hidden className="h-1.5 w-1.5 shrink-0 bg-brand-600" />
-                <span className="text-[13px] leading-relaxed text-[#3D4046] sm:text-sm">
+                <span aria-hidden className="h-1.5 w-1.5 shrink-0 bg-brand" />
+                <span className="text-[13px] leading-relaxed text-soft sm:text-sm">
                   {a.step}
                 </span>
               </div>
               {a.note && (
-                <p className="mt-2 pl-[1.125rem] text-xs italic text-[#63666D]">{a.note}</p>
+                <p className="mt-2 pl-[1.125rem] text-xs italic text-mute">{a.note}</p>
               )}
             </div>
           ))}
         </div>
 
-        <div className="mt-8 flex items-baseline gap-3 border-t border-[#E4E6EA] pt-6">
-          <span className="text-3xl font-semibold tabular-nums tracking-tight text-[#101014]">
+        <div className="mt-8 flex items-baseline gap-3 border-t border-line pt-6">
+          <span className="text-3xl font-semibold tabular-nums tracking-tight text-ink">
             ~6 seg
           </span>
-          <span className="text-xs text-[#63666D]">por lead · con logs y reintentos</span>
+          <span className="text-xs text-mute">por lead · con logs y reintentos</span>
         </div>
       </div>
     </div>
@@ -121,8 +121,8 @@ export function AutomationRoiPanel() {
   ];
 
   return (
-    <div className="border border-[#E4E6EA]">
-      <div className="grid grid-cols-12 border-b border-[#E4E6EA] bg-[#F5F6F8]">
+    <div className="border border-line">
+      <div className="grid grid-cols-12 border-b border-line bg-surface">
         <div className="col-span-12 px-4 py-3 sm:col-span-5 sm:px-5">
           <span className={LABEL}>Flujo</span>
         </div>
@@ -133,13 +133,13 @@ export function AutomationRoiPanel() {
           <span className={LABEL}>Auto</span>
         </div>
         <div className="col-span-4 px-4 py-3 sm:col-span-3 sm:px-5">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
             Ahorro
           </span>
         </div>
       </div>
 
-      <ul className="divide-y divide-[#E4E6EA]">
+      <ul className="divide-y divide-line">
         {items.map((it, i) => (
           <li
             key={it.flow}
@@ -147,20 +147,20 @@ export function AutomationRoiPanel() {
             style={{ animationDelay: `${i * 60}ms` }}
           >
             <div className="col-span-12 px-4 pt-4 sm:col-span-5 sm:px-5 sm:py-5">
-              <span className="text-sm font-medium text-[#101014]">{it.flow}</span>
+              <span className="text-sm font-medium text-ink">{it.flow}</span>
             </div>
             <div className="col-span-4 px-4 py-4 sm:col-span-2 sm:px-5 sm:py-5">
-              <span className="text-[13px] tabular-nums text-[#63666D] sm:text-sm">
+              <span className="text-[13px] tabular-nums text-mute sm:text-sm">
                 {it.manual}
               </span>
             </div>
             <div className="col-span-4 px-4 py-4 sm:col-span-2 sm:px-5 sm:py-5">
-              <span className="text-[13px] tabular-nums text-[#3D4046] sm:text-sm">
+              <span className="text-[13px] tabular-nums text-soft sm:text-sm">
                 {it.auto}
               </span>
             </div>
-            <div className="col-span-4 px-4 py-4 sm:col-span-3 sm:bg-[#F5F6F8] sm:px-5 sm:py-5">
-              <span className="text-[13px] font-semibold tabular-nums text-[#101014] sm:text-sm">
+            <div className="col-span-4 px-4 py-4 sm:col-span-3 sm:bg-surface sm:px-5 sm:py-5">
+              <span className="text-[13px] font-semibold tabular-nums text-ink sm:text-sm">
                 {it.saving}
               </span>
             </div>
@@ -168,9 +168,9 @@ export function AutomationRoiPanel() {
         ))}
       </ul>
 
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-t border-[#E4E6EA] bg-[#F5F6F8] px-4 py-4 sm:px-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-t border-line bg-surface px-4 py-4 sm:px-5">
         <span className={LABEL}>Ahorro típico mensual acumulado</span>
-        <span className="text-lg font-semibold tabular-nums tracking-tight text-[#101014]">
+        <span className="text-lg font-semibold tabular-nums tracking-tight text-ink">
           70+ h/mes
         </span>
       </div>
@@ -220,36 +220,36 @@ export function AutomationAiHonestStance() {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-px border border-[#E4E6EA] bg-[#E4E6EA] lg:grid-cols-2">
-      <div className="animate-fade-up bg-white p-6 sm:p-8">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
-          <span aria-hidden className="inline-block h-px w-3 bg-brand-600" />
+    <div className="grid grid-cols-1 gap-px border border-line bg-line lg:grid-cols-2">
+      <div className="animate-fade-up bg-page p-6 sm:p-8">
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
+          <span aria-hidden className="inline-block h-px w-3 bg-brand" />
           Sí encaja
         </div>
-        <ul className="mt-5 divide-y divide-[#E4E6EA]">
+        <ul className="mt-5 divide-y divide-line">
           {yes.map((it) => (
             <li key={it.title} className="py-4 first:pt-0 last:pb-0">
-              <p className="text-base font-semibold tracking-tight text-[#101014]">
+              <p className="text-base font-semibold tracking-tight text-ink">
                 {it.title}
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#3D4046]">{it.desc}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-soft">{it.desc}</p>
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="animate-fade-up bg-[#F5F6F8] p-6 delay-100 sm:p-8">
+      <div className="animate-fade-up bg-surface p-6 delay-100 sm:p-8">
         <div className={`flex items-center gap-2 ${LABEL}`}>
-          <span aria-hidden className="inline-block h-px w-3 bg-[#C9CCD3]" />
+          <span aria-hidden className="inline-block h-px w-3 bg-line-strong" />
           Mejor no
         </div>
-        <ul className="mt-5 divide-y divide-[#E4E6EA]">
+        <ul className="mt-5 divide-y divide-line">
           {no.map((it) => (
             <li key={it.title} className="py-4 first:pt-0 last:pb-0">
-              <p className="text-base font-semibold tracking-tight text-[#101014]">
+              <p className="text-base font-semibold tracking-tight text-ink">
                 {it.title}
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#63666D]">{it.desc}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-mute">{it.desc}</p>
             </li>
           ))}
         </ul>

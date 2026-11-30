@@ -29,20 +29,20 @@ export default function NotFound() {
   return (
     <>
       <Header />
-      <main id="contenido" className="bg-white">
+      <main id="contenido" className="bg-page">
         <Container className="py-20 sm:py-28">
           <div className="max-w-3xl">
             <p
-              className="select-none text-[6rem] font-semibold leading-none tracking-tight tabular-nums text-[#101014] sm:text-[9rem]"
+              className="select-none text-[6rem] font-semibold leading-none tracking-tight tabular-nums text-ink sm:text-[9rem]"
               aria-hidden
             >
               404
             </p>
 
-            <div className="mt-10 border-t border-[#E4E6EA] pt-10">
+            <div className="mt-10 border-t border-line pt-10">
               <h1 className="text-h2">Página no encontrada</h1>
 
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#3D4046]">
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-soft">
                 La URL que has introducido no existe, ha sido movida o eliminada.
                 Puedes volver al inicio o explorar nuestros servicios.
               </p>
@@ -57,11 +57,11 @@ export default function NotFound() {
               </div>
             </div>
 
-            <nav aria-label="Enlaces útiles" className="mt-14 border-t border-[#E4E6EA] pt-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">
+            <nav aria-label="Enlaces útiles" className="mt-14 border-t border-line pt-8">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">
                 También te puede interesar
               </p>
-              <ul className="mt-5 divide-y divide-[#E4E6EA] border-t border-[#E4E6EA] sm:grid sm:grid-cols-2 sm:gap-x-10 sm:divide-y-0 sm:border-t-0">
+              <ul className="mt-5 divide-y divide-line border-t border-line sm:grid sm:grid-cols-2 sm:gap-x-10 sm:divide-y-0 sm:border-t-0">
                 {[
                   { label: "Software a medida", href: "/servicios/software-a-medida" },
                   { label: "Web a medida", href: "/servicios/web-a-medida" },
@@ -70,10 +70,10 @@ export default function NotFound() {
                   { label: "Labs", href: "/labs" },
                   { label: "Contacto", href: "/#contacto" },
                 ].map((link) => (
-                  <li key={link.href} className="sm:border-b sm:border-[#E4E6EA]">
+                  <li key={link.href} className="sm:border-b sm:border-line">
                     <Link
                       href={link.href}
-                      className="block py-3 text-[15px] text-[#3D4046] transition-colors hover:text-brand-600"
+                      className="block py-3 text-[15px] text-soft transition-colors hover:text-brand"
                     >
                       {link.label}
                     </Link>

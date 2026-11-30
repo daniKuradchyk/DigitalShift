@@ -100,18 +100,21 @@ function RadarChart({ scores, benchmarks }: { scores: RadarScores; benchmarks: R
   const gridLines = [25, 50, 75, 100];
   const benchVals = RADAR_AREAS.map(a => benchmarks[a.key] ?? 50);
   const scoreVals = RADAR_AREAS.map(a => scores[a.key] ?? 0);
+  // Colores con las variables del tema: el radar se lee en Día y en Noche.
+  // El viewBox deja margen a los rótulos: con «0 0 160 164» los laterales (Finanzas, Ventas) salían cortados.
+  // Al ser más ancho todo se dibuja más pequeño, así que el cuerpo de los rótulos sube de 7.5 a 9.5 para leerse igual.
   return (
-    <svg viewBox="0 0 160 164" className="w-full" aria-hidden>
-      {gridLines.map(g => <polygon key={g} points={toPoly(Array(n).fill(g))} fill="none" stroke="#E4E6EA" strokeWidth="0.7" />)}
-      {RADAR_AREAS.map((_, i) => { const p = radarPt(100, i, n, r, cx, cy); return <line key={i} x1={cx} y1={cy} x2={p.x} y2={p.y} stroke="#E4E6EA" strokeWidth="0.7" />; })}
-      <polygon points={toPoly(benchVals)} fill="none" stroke="#C9CCD3" strokeWidth="1" strokeDasharray="2,2" />
-      <polygon points={toPoly(scoreVals)} fill="rgba(44,75,196,0.10)" stroke="#2C4BC4" strokeWidth="1.5" />
-      {scoreVals.map((s, i) => { const p = radarPt(s, i, n, r, cx, cy); return <circle key={i} cx={p.x} cy={p.y} r={s > 0 ? 2.5 : 0} fill="#2C4BC4" />; })}
+    <svg viewBox="-22 -5 204 174" className="w-full" aria-hidden>
+      {gridLines.map(g => <polygon key={g} points={toPoly(Array(n).fill(g))} fill="none" stroke="var(--line)" strokeWidth="0.7" />)}
+      {RADAR_AREAS.map((_, i) => { const p = radarPt(100, i, n, r, cx, cy); return <line key={i} x1={cx} y1={cy} x2={p.x} y2={p.y} stroke="var(--line)" strokeWidth="0.7" />; })}
+      <polygon points={toPoly(benchVals)} fill="none" stroke="var(--line-strong)" strokeWidth="1" strokeDasharray="2,2" />
+      <polygon points={toPoly(scoreVals)} fill="var(--brand)" fillOpacity="0.12" stroke="var(--brand)" strokeWidth="1.5" />
+      {scoreVals.map((s, i) => { const p = radarPt(s, i, n, r, cx, cy); return <circle key={i} cx={p.x} cy={p.y} r={s > 0 ? 2.5 : 0} fill="var(--brand)" />; })}
       {RADAR_AREAS.map((a, i) => {
         const p = radarPt(115, i, n, lr, cx, cy);
         return (
           <text key={a.key} x={p.x} y={p.y} textAnchor="middle" dominantBaseline="middle"
-            fontSize="7.5" fill="#63666D" fontFamily="system-ui,sans-serif" fontWeight="500">
+            fontSize="9.5" fill="var(--mute)" fontFamily="system-ui,sans-serif" fontWeight="500">
             {a.label}
           </text>
         );
@@ -146,9 +149,9 @@ function RadioGrid({ children }: { children: React.ReactNode }) {
   return <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">{children}</div>;
 }
 
-const FIELD_LABEL = "block text-sm font-medium text-[#101014]";
-const FIELD_HINT  = "text-[13px] leading-snug text-[#63666D]";
-const FIELD_CTRL  = "w-full border border-[#C9CCD3] bg-white px-3 py-2.5 text-sm text-[#101014]";
+const FIELD_LABEL = "block text-sm font-medium text-ink";
+const FIELD_HINT  = "text-[13px] leading-snug text-mute";
+const FIELD_CTRL  = "w-full border border-line-strong bg-page px-3 py-2.5 text-sm text-ink";
 
 type RadioCardProps = {
   name: string; value: string; checked: boolean; onChange: () => void;
@@ -158,14 +161,14 @@ function RadioCard({ name, value, checked, onChange, title, description }: Radio
   return (
     <label className={`relative flex cursor-pointer items-start gap-3 border p-4 text-sm transition-colors ${
       checked
-        ? "border-[#101014] bg-[#F5F6F8]"
-        : "border-[#E4E6EA] bg-white hover:border-[#C9CCD3]"
+        ? "border-ink bg-surface"
+        : "border-line bg-page hover:border-line-strong"
     }`}>
       <input type="radio" name={name} value={value} checked={checked} onChange={onChange} className="sr-only" />
-      <span aria-hidden className={`mt-1 h-2 w-2 flex-none ${checked ? "bg-brand-600" : "bg-[#C9CCD3]"}`} />
+      <span aria-hidden className={`mt-1 h-2 w-2 flex-none ${checked ? "bg-brand" : "bg-line-strong"}`} />
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium leading-snug text-[#101014]">{title}</span>
-        {description && <span className="mt-1 block text-[13px] leading-snug text-[#63666D]">{description}</span>}
+        <span className="block text-sm font-medium leading-snug text-ink">{title}</span>
+        {description && <span className="mt-1 block text-[13px] leading-snug text-mute">{description}</span>}
       </span>
     </label>
   );
@@ -182,7 +185,7 @@ function SelectField({ id, label, hint, value, onChange, options }: SelectFieldP
           className={`${FIELD_CTRL} appearance-none pr-9`}>
           {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
-        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#63666D]">
+        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-mute">
           <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="m6 8 4 4 4-4" /></svg>
         </span>
       </div>
@@ -194,13 +197,13 @@ type ToggleCardProps = { label: string; description?: string; checked: boolean; 
 function ToggleCard({ label, description, checked, onChange }: ToggleCardProps) {
   return (
     <label className={`flex cursor-pointer items-center justify-between gap-4 border px-4 py-3.5 transition-colors ${
-      checked ? "border-[#101014] bg-[#F5F6F8]" : "border-[#E4E6EA] bg-white hover:border-[#C9CCD3]"
+      checked ? "border-ink bg-surface" : "border-line bg-page hover:border-line-strong"
     }`}>
       <span className="min-w-0">
-        <span className="block text-sm font-medium text-[#101014]">{label}</span>
-        {description && <span className="mt-1 block text-[13px] leading-snug text-[#63666D]">{description}</span>}
+        <span className="block text-sm font-medium text-ink">{label}</span>
+        {description && <span className="mt-1 block text-[13px] leading-snug text-mute">{description}</span>}
       </span>
-      <span aria-hidden className={`relative h-5 w-9 flex-none rounded-full transition-colors duration-200 ${checked ? "bg-brand-600" : "bg-[#C9CCD3]"}`}>
+      <span aria-hidden className={`relative h-5 w-9 flex-none rounded-full transition-colors duration-200 ${checked ? "bg-brand-600" : "bg-line-strong"}`}>
         <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform duration-200 ${checked ? "translate-x-4" : "translate-x-0.5"}`} />
       </span>
       <input type="checkbox" checked={checked} onChange={onChange} className="sr-only" />
@@ -234,14 +237,14 @@ function TextAreaInput({ id, label, hint, value, onChange, placeholder }: TextIn
 
 function StepHeader({ step, title, description }: { step: string; title: string; description: string }) {
   return (
-    <div className="flex items-start gap-4 border-b border-[#E4E6EA] pb-5">
-      <span className="flex h-10 w-10 flex-none items-center justify-center border border-[#E4E6EA] text-sm font-medium tabular-nums text-[#101014]">
+    <div className="flex items-start gap-4 border-b border-line pb-5">
+      <span className="flex h-10 w-10 flex-none items-center justify-center border border-line text-sm font-medium tabular-nums text-ink">
         {String(step).padStart(2, "0")}
       </span>
       <div>
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Paso {step} de 9</p>
-        <h4 className="text-lg font-semibold leading-snug tracking-tight text-[#101014]">{title}</h4>
-        <p className="mt-1 text-[13px] leading-relaxed text-[#3D4046]">{description}</p>
+        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Paso {step} de 9</p>
+        <h4 className="text-lg font-semibold leading-snug tracking-tight text-ink">{title}</h4>
+        <p className="mt-1 text-[13px] leading-relaxed text-soft">{description}</p>
       </div>
     </div>
   );
@@ -258,28 +261,28 @@ function ScoreBar({ label, value, benchmark }: { label: string; value: number; b
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <span className="truncate text-sm text-[#3D4046]">{label}</span>
+        <span className="truncate text-sm text-soft">{label}</span>
         <div className="ml-2 flex flex-none items-center gap-3">
-          <span className={`text-xs font-medium tabular-nums ${diff >= 0 ? "text-brand-600" : "text-[#9DA0A6]"}`}>
+          <span className={`text-xs font-medium tabular-nums ${diff >= 0 ? "text-brand" : "text-faint"}`}>
             {diff >= 0 ? "+" : ""}{diff}
           </span>
-          <span className="text-sm font-semibold tabular-nums text-[#101014]">{value}</span>
+          <span className="text-sm font-semibold tabular-nums text-ink">{value}</span>
         </div>
       </div>
-      <div className="relative h-1.5 w-full overflow-hidden bg-[#E4E6EA]">
+      <div className="relative h-1.5 w-full overflow-hidden bg-line">
         <motion.div className="h-full bg-brand-600" initial={{ width: 0 }} animate={{ width: `${value}%` }} transition={{ duration: 0.7, ease: "easeOut" }} />
-        <div className="absolute top-0 h-full w-px bg-[#101014]" style={{ left: `${benchmark}%` }} title={`Media sector: ${benchmark}`} />
+        <div className="absolute top-0 h-full w-px bg-ink" style={{ left: `${benchmark}%` }} title={`Media sector: ${benchmark}`} />
       </div>
-      <p className="mt-1.5 text-xs text-[#63666D]">Media sector: {benchmark}</p>
+      <p className="mt-1.5 text-xs text-mute">Media sector: {benchmark}</p>
     </div>
   );
 }
 
 function SeverityBadge({ severity }: { severity: WeakPoint["severity"] }) {
   const cfg = {
-    critical: { label: "Crítico", cls: "border-[#101014] text-[#101014]" },
-    high:     { label: "Alto",    cls: "border-[#C9CCD3] text-[#3D4046]" },
-    medium:   { label: "Medio",   cls: "border-[#E4E6EA] text-[#63666D]" },
+    critical: { label: "Crítico", cls: "border-ink text-ink" },
+    high:     { label: "Alto",    cls: "border-line-strong text-soft" },
+    medium:   { label: "Medio",   cls: "border-line text-mute" },
   }[severity];
   return (
     <span className={`inline-flex flex-none items-center border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] ${cfg.cls}`}>
@@ -290,7 +293,7 @@ function SeverityBadge({ severity }: { severity: WeakPoint["severity"] }) {
 
 function EffortBadge({ effort }: { effort: QuickWin["effort"] }) {
   return (
-    <span className="inline-flex flex-none items-center border border-[#E4E6EA] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#63666D]">
+    <span className="inline-flex flex-none items-center border border-line px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-mute">
       {effort === "low" ? "Fácil" : "Medio"}
     </span>
   );
@@ -299,27 +302,27 @@ function EffortBadge({ effort }: { effort: QuickWin["effort"] }) {
 function OpportunityCard({ opp, index }: { opp: Opportunity; index: number }) {
   return (
     <motion.div
-      className="border border-[#E4E6EA] bg-white p-5"
+      className="border border-line bg-page p-5"
       initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: index * 0.08 }}
     >
-      <p className="mb-3 text-sm font-medium tabular-nums text-[#9DA0A6]">{String(index + 1).padStart(2, "0")}</p>
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <h5 className="text-sm font-semibold leading-snug tracking-tight text-[#101014]">{opp.title}</h5>
-        <span className="whitespace-nowrap text-xs text-[#63666D]">{opp.timeframe}</span>
+      <p className="mb-3 text-sm font-medium tabular-nums text-faint">{String(index + 1).padStart(2, "0")}</p>
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+        <h5 className="text-sm font-semibold leading-snug tracking-tight text-ink">{opp.title}</h5>
+        <span className="whitespace-nowrap text-xs text-mute">{opp.timeframe}</span>
       </div>
-      <p className="mb-4 text-[13px] leading-relaxed text-[#3D4046]">{opp.description}</p>
-      <div className="border-t border-[#E4E6EA] pt-3">
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Impacto estimado</p>
-        <p className="text-sm font-semibold text-brand-600">{opp.estimatedImpact}</p>
+      <p className="mb-4 text-[13px] leading-relaxed text-soft">{opp.description}</p>
+      <div className="border-t border-line pt-3">
+        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Impacto estimado</p>
+        <p className="text-sm font-semibold text-brand">{opp.estimatedImpact}</p>
       </div>
     </motion.div>
   );
 }
 
 function MaturityInfo(score: number): { label: string; description: string; color: string } {
-  if (score >= 65) return { label: "Avanzado", description: "Base sólida para escalar.", color: "border-[#101014] text-[#101014]" };
-  if (score >= 45) return { label: "En progreso", description: "Prioridades claras y accionables.", color: "border-[#C9CCD3] text-[#101014]" };
-  return { label: "Base", description: "Refuerza fundamentos clave.", color: "border-[#E4E6EA] text-[#101014]" };
+  if (score >= 65) return { label: "Avanzado", description: "Base sólida para escalar.", color: "border-ink text-ink" };
+  if (score >= 45) return { label: "En progreso", description: "Prioridades claras y accionables.", color: "border-line-strong text-ink" };
+  return { label: "Base", description: "Refuerza fundamentos clave.", color: "border-line text-ink" };
 }
 
 // ── Draft type ────────────────────────────────────────────────────────────────
@@ -492,20 +495,20 @@ export default function AuditWizard() {
       {/* ── LEFT: Step tracker + Radar ───────────────────────────────── */}
       <aside className="order-2 lg:order-none lg:sticky lg:top-24 space-y-6">
         {/* Steps */}
-        <div className="border border-[#E4E6EA] bg-white p-5">
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Progreso</p>
-          <ol className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+        <div className="border border-line bg-page p-5">
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Progreso</p>
+          <ol className="divide-y divide-line border-t border-line">
             {steps.slice(0, 10).map((s, i) => {
               const done = i < step;
               const active = i === step;
               return (
                 <li key={s.id} className="flex items-center gap-3 py-2.5">
                   <span className={`flex h-5 w-5 flex-none items-center justify-center text-[10px] font-medium tabular-nums transition-colors ${
-                    done ? "bg-[#101014] text-white" : active ? "bg-brand-600 text-white" : "border border-[#E4E6EA] text-[#9DA0A6]"
+                    done ? "bg-ink text-page" : active ? "bg-brand-600 text-white" : "border border-line text-faint"
                   }`}>
                     {s.id}
                   </span>
-                  <span className={`text-xs leading-tight ${active ? "font-semibold text-[#101014]" : done ? "text-[#3D4046]" : "text-[#9DA0A6]"}`}>{s.title}</span>
+                  <span className={`text-xs leading-tight ${active ? "font-semibold text-ink" : done ? "text-soft" : "text-faint"}`}>{s.title}</span>
                 </li>
               );
             })}
@@ -514,12 +517,12 @@ export default function AuditWizard() {
 
         {/* Live Radar */}
         {draft.vertical && (
-          <div className="border border-[#E4E6EA] bg-white p-5">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Tu diagnóstico en tiempo real</p>
+          <div className="border border-line bg-page p-5">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Tu diagnóstico en tiempo real</p>
             <RadarChart scores={partialScores} benchmarks={benchmarks} />
             <div className="mt-2 flex items-center gap-4">
-              <div className="flex items-center gap-2"><span className="inline-block h-0.5 w-3 bg-brand-600" /><span className="text-[11px] text-[#63666D]">Tu negocio</span></div>
-              <div className="flex items-center gap-2"><span className="inline-block w-3 border-t border-dashed border-[#C9CCD3]" /><span className="text-[11px] text-[#63666D]">Media sector</span></div>
+              <div className="flex items-center gap-2"><span className="inline-block h-0.5 w-3 bg-brand" /><span className="text-[11px] text-mute">Tu negocio</span></div>
+              <div className="flex items-center gap-2"><span className="inline-block w-3 border-t border-dashed border-line-strong" /><span className="text-[11px] text-mute">Media sector</span></div>
             </div>
           </div>
         )}
@@ -527,9 +530,9 @@ export default function AuditWizard() {
 
       {/* ── CENTER: Main form ─────────────────────────────────────────── */}
       <main className="order-1 lg:order-none min-w-0">
-        <div className="border border-[#E4E6EA] bg-white">
+        <div className="border border-line bg-page">
           {/* Progress bar */}
-          <div className="h-1 bg-[#E4E6EA]">
+          <div className="h-1 bg-line">
             <motion.div className="h-full bg-brand-600" animate={{ width: `${progress}%` }} transition={{ duration: 0.4 }} />
           </div>
 
@@ -544,10 +547,10 @@ export default function AuditWizard() {
                       {/* h2, no h3: el encabezado anterior de la página es el h1.
                           La clase text-h3 mantiene la tipografía intacta. */}
                       <h2 className="text-h3 mb-2">Cuéntanos sobre tu negocio</h2>
-                      <p className="text-[15px] leading-relaxed text-[#3D4046]">El análisis se personaliza según tu sector y objetivo. Solo tarda 5-8 minutos.</p>
+                      <p className="text-[15px] leading-relaxed text-soft">El análisis se personaliza según tu sector y objetivo. Solo tarda 5-8 minutos.</p>
                     </div>
                     <div>
-                      <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">Tipo de negocio *</p>
+                      <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-mute">Tipo de negocio *</p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {VERTICAL_CONFIG.map(v => (
                           <RadioCard key={v.value} name="vertical" value={v.value} checked={draft.vertical === v.value}
@@ -556,7 +559,7 @@ export default function AuditWizard() {
                       </div>
                     </div>
                     <div>
-                      <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#63666D]">Objetivo principal *</p>
+                      <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-mute">Objetivo principal *</p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {GOAL_CONFIG.map(g => (
                           <RadioCard key={g.value} name="goal" value={g.value} checked={draft.goal === g.value}
@@ -856,7 +859,7 @@ export default function AuditWizard() {
                 {step === 8 && (
                   <div className="space-y-5">
                     <StepHeader step="8" title="Seguridad y Cumplimiento" description="Protección de datos, continuidad del negocio y cumplimiento legal." />
-                    <div className="mb-2 border-l-2 border-brand-600 bg-[#F5F6F8] px-4 py-3 text-[13px] leading-relaxed text-[#3D4046]">
+                    <div className="mb-2 border-l-2 border-brand bg-surface px-4 py-3 text-[13px] leading-relaxed text-soft">
                       El 60% de las pymes que sufren un ciberataque serio cierran en 6 meses. El RGPD puede suponer sanciones de hasta el 4% de la facturación global. Estos controles básicos son no negociables.
                     </div>
                     <div className="grid gap-2.5 sm:grid-cols-2">
@@ -881,7 +884,7 @@ export default function AuditWizard() {
                   <div className="space-y-6">
                     <div>
                       <h2 className="text-h3 mb-2">Análisis completado</h2>
-                      <p className="text-[15px] leading-relaxed text-[#3D4046]">Puedes ver el resultado en pantalla ahora mismo. Si quieres recibirlo por email en PDF, rellena los datos opcionales.</p>
+                      <p className="text-[15px] leading-relaxed text-soft">Puedes ver el resultado en pantalla ahora mismo. Si quieres recibirlo por email en PDF, rellena los datos opcionales.</p>
                     </div>
                     <ToggleCard label="Quiero recibir el informe completo por email (PDF)"
                       description="Sin registro. Solo si quieres conservarlo o compartirlo."
@@ -897,13 +900,13 @@ export default function AuditWizard() {
                         </div>
                         <label className="flex items-start gap-3 cursor-pointer">
                           <input type="checkbox" checked={draft.contact.consent} onChange={e => setDraft(p => ({ ...p, contact: { ...p.contact, consent: e.target.checked } }))} className="mt-1 h-4 w-4" />
-                          <span className="text-[13px] leading-relaxed text-[#3D4046]">
-                            He leído y acepto la <a href="/legal/privacidad" className="font-medium text-[#101014] underline decoration-[#C9CCD3] underline-offset-4 transition-colors hover:decoration-brand-600">Política de privacidad</a>. Qubelia usará estos datos solo para enviarme el informe y contactar si lo solicito.
+                          <span className="text-[13px] leading-relaxed text-soft">
+                            He leído y acepto la <a href="/legal/privacidad" className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-brand">Política de privacidad</a>. Qubelia usará estos datos solo para enviarme el informe y contactar si lo solicito.
                           </span>
                         </label>
                       </div>
                     )}
-                    <div className="border border-[#E4E6EA] bg-[#F5F6F8] p-4 text-[13px] leading-relaxed text-[#3D4046]">
+                    <div className="border border-line bg-surface p-4 text-[13px] leading-relaxed text-soft">
                       Sin PII en analytics. Email opcional y nunca obligatorio. El informe está disponible en pantalla sin registro.
                     </div>
                   </div>
@@ -912,7 +915,7 @@ export default function AuditWizard() {
                 {/* ── STEP 10: Resultado ───────────────────────────────── */}
                 {step === 10 && !result && (
                   <div className="flex items-center justify-center py-16">
-                    <p className="text-sm text-[#63666D]">Generando tu análisis...</p>
+                    <p className="text-sm text-mute">Generando tu análisis...</p>
                   </div>
                 )}
 
@@ -920,32 +923,32 @@ export default function AuditWizard() {
                   <div className="space-y-6">
                     {/* Hero score */}
                     <motion.div
-                      className="border border-[#E4E6EA] bg-white p-6"
+                      className="border border-line bg-page p-6"
                       initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-6">
                         <div>
-                          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Puntuación global</p>
+                          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Puntuación global</p>
                           <div className="flex items-baseline gap-2">
-                            <span className="text-6xl font-semibold tabular-nums tracking-tight text-[#101014]">
+                            <span className="text-6xl font-semibold tabular-nums tracking-tight text-ink">
                               <AnimatedCounter target={result.scores.total} />
                             </span>
-                            <span className="text-2xl font-semibold text-[#9DA0A6]">/100</span>
+                            <span className="text-2xl font-semibold text-faint">/100</span>
                           </div>
-                          <p className="mt-2 text-sm text-[#63666D]">{verticalLabel} · {goalLabel}</p>
+                          <p className="mt-2 text-sm text-mute">{verticalLabel} · {goalLabel}</p>
                         </div>
                         {maturity && (
                           <div className={`border px-4 py-3 ${maturity.color}`}>
-                            <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Nivel de madurez</p>
+                            <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Nivel de madurez</p>
                             <p className="text-lg font-semibold tracking-tight">{maturity.label}</p>
-                            <p className="mt-0.5 text-xs text-[#63666D]">{maturity.description}</p>
+                            <p className="mt-0.5 text-xs text-mute">{maturity.description}</p>
                           </div>
                         )}
                         <div className="w-full sm:w-52">
                           <RadarChart scores={result.scores} benchmarks={benchmarks} />
                         </div>
                       </div>
-                      <div className="mt-6 h-1.5 w-full overflow-hidden bg-[#E4E6EA]">
+                      <div className="mt-6 h-1.5 w-full overflow-hidden bg-line">
                         <motion.div
                           className="h-full bg-brand-600"
                           initial={{ width: 0 }} animate={{ width: `${result.scores.total}%` }} transition={{ duration: 0.9, ease: "easeOut", delay: 0.2 }}
@@ -954,11 +957,11 @@ export default function AuditWizard() {
                     </motion.div>
 
                     {/* Summary */}
-                    <div className="border border-[#E4E6EA] bg-white p-6">
-                      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Resumen ejecutivo</p>
-                      <ul className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+                    <div className="border border-line bg-page p-6">
+                      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Resumen ejecutivo</p>
+                      <ul className="divide-y divide-line border-t border-line">
                         {result.report.summary.map((item, i) => (
-                          <motion.li key={i} className="py-3 text-sm leading-relaxed text-[#3D4046]" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: i * 0.06 }}>
+                          <motion.li key={i} className="py-3 text-sm leading-relaxed text-soft" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: i * 0.06 }}>
                             {item}
                           </motion.li>
                         ))}
@@ -966,10 +969,10 @@ export default function AuditWizard() {
                     </div>
 
                     {/* Score breakdown */}
-                    <div className="border border-[#E4E6EA] bg-white p-6">
+                    <div className="border border-line bg-page p-6">
                       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Puntuación por área vs media del sector</p>
-                        <span className="text-xs text-[#9DA0A6]">Línea = media sectorial</span>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Puntuación por área vs media del sector</p>
+                        <span className="text-xs text-faint">Línea = media sectorial</span>
                       </div>
                       <div className="space-y-5">
                         {scoreCards.map(item => (
@@ -980,11 +983,11 @@ export default function AuditWizard() {
 
                     {/* Strengths */}
                     {result.report.strengths.length > 0 && (
-                      <div className="border border-[#E4E6EA] bg-white p-6">
-                        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Puntos fuertes detectados</p>
-                        <ul className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+                      <div className="border border-line bg-page p-6">
+                        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Puntos fuertes detectados</p>
+                        <ul className="divide-y divide-line border-t border-line">
                           {result.report.strengths.map((item, i) => (
-                            <li key={i} className="py-3 text-sm leading-relaxed text-[#3D4046]">
+                            <li key={i} className="py-3 text-sm leading-relaxed text-soft">
                               {item}
                             </li>
                           ))}
@@ -993,13 +996,13 @@ export default function AuditWizard() {
                     )}
 
                     {/* Weak points */}
-                    <div className="border border-[#E4E6EA] bg-white p-6">
-                      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Brechas identificadas por prioridad</p>
-                      <ul className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+                    <div className="border border-line bg-page p-6">
+                      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Brechas identificadas por prioridad</p>
+                      <ul className="divide-y divide-line border-t border-line">
                         {result.report.weakPoints.map((item, i) => (
                           <motion.li key={i} className="flex items-start gap-4 py-3.5" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: i * 0.05 }}>
-                            <span className="mt-0.5 flex-none text-sm font-medium tabular-nums text-[#9DA0A6]">{String(i + 1).padStart(2, "0")}</span>
-                            <p className="min-w-0 flex-1 text-sm leading-snug text-[#3D4046]">{item.text}</p>
+                            <span className="mt-0.5 flex-none text-sm font-medium tabular-nums text-faint">{String(i + 1).padStart(2, "0")}</span>
+                            <p className="min-w-0 flex-1 text-sm leading-snug text-soft">{item.text}</p>
                             <SeverityBadge severity={item.severity} />
                           </motion.li>
                         ))}
@@ -1008,7 +1011,7 @@ export default function AuditWizard() {
 
                     {/* Opportunities */}
                     <div>
-                      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Top 3 oportunidades de crecimiento</p>
+                      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Top 3 oportunidades de crecimiento</p>
                       <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-3">
                         {result.report.opportunities.map((opp, i) => (
                           <OpportunityCard key={i} opp={opp} index={i} />
@@ -1017,15 +1020,15 @@ export default function AuditWizard() {
                     </div>
 
                     {/* Quick wins */}
-                    <div className="border border-[#E4E6EA] bg-white p-6">
-                      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Quick wins — acciones para esta semana</p>
-                      <ul className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+                    <div className="border border-line bg-page p-6">
+                      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Quick wins — acciones para esta semana</p>
+                      <ul className="divide-y divide-line border-t border-line">
                         {result.report.quickWins.map((item, i) => (
                           <li key={i} className="flex items-start gap-4 py-3.5">
-                            <span className="mt-0.5 flex-none text-sm font-medium tabular-nums text-[#9DA0A6]">{String(i + 1).padStart(2, "0")}</span>
+                            <span className="mt-0.5 flex-none text-sm font-medium tabular-nums text-faint">{String(i + 1).padStart(2, "0")}</span>
                             <div className="min-w-0 flex-1">
-                              <p className="text-sm leading-snug text-[#3D4046]">{item.text}</p>
-                              <p className="mt-1 text-xs text-[#63666D]">{item.timeframe}</p>
+                              <p className="text-sm leading-snug text-soft">{item.text}</p>
+                              <p className="mt-1 text-xs text-mute">{item.timeframe}</p>
                             </div>
                             <EffortBadge effort={item.effort} />
                           </li>
@@ -1034,21 +1037,21 @@ export default function AuditWizard() {
                     </div>
 
                     {/* Roadmap */}
-                    <div className="border border-[#E4E6EA] bg-white p-6">
-                      <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Hoja de ruta 90 días</p>
-                      <div className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+                    <div className="border border-line bg-page p-6">
+                      <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Hoja de ruta 90 días</p>
+                      <div className="divide-y divide-line border-t border-line">
                         {result.report.roadmap.map((phase, pi) => (
                           <div key={pi} className="flex gap-5 py-5">
-                            <span className="flex-none text-2xl font-light leading-none tabular-nums text-[#9DA0A6]">
+                            <span className="flex-none text-2xl font-light leading-none tabular-nums text-faint">
                               {String(pi + 1).padStart(2, "0")}
                             </span>
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold tracking-tight text-[#101014]">{phase.title}</p>
-                              <p className="mt-1 mb-3 text-[13px] text-[#63666D]">{phase.goal}</p>
+                              <p className="text-sm font-semibold tracking-tight text-ink">{phase.title}</p>
+                              <p className="mt-1 mb-3 text-[13px] text-mute">{phase.goal}</p>
                               <ul className="space-y-1.5">
                                 {phase.tasks.map((task, ti) => (
-                                  <li key={ti} className="flex gap-2 text-[13px] leading-snug text-[#3D4046]">
-                                    <span aria-hidden className="text-brand-600">·</span>
+                                  <li key={ti} className="flex gap-2 text-[13px] leading-snug text-soft">
+                                    <span aria-hidden className="text-brand">·</span>
                                     <span>{task}</span>
                                   </li>
                                 ))}
@@ -1060,16 +1063,16 @@ export default function AuditWizard() {
                     </div>
 
                     {/* Impact matrix */}
-                    <div className="border border-[#E4E6EA] bg-white p-6">
-                      <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Matriz impacto vs esfuerzo</p>
-                      <div className="grid gap-px bg-[#E4E6EA] sm:grid-cols-2">
+                    <div className="border border-line bg-page p-6">
+                      <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Matriz impacto vs esfuerzo</p>
+                      <div className="grid gap-px bg-line sm:grid-cols-2">
                         {result.report.impactMatrix.map(group => (
-                          <div key={group.label} className="bg-white p-4">
-                            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#101014]">{group.label}</p>
+                          <div key={group.label} className="bg-page p-4">
+                            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">{group.label}</p>
                             <ul className="space-y-1.5">
                               {group.items.map(item => (
-                                <li key={item} className="flex gap-2 text-[13px] leading-snug text-[#3D4046]">
-                                  <span aria-hidden className="text-[#9DA0A6]">·</span>
+                                <li key={item} className="flex gap-2 text-[13px] leading-snug text-soft">
+                                  <span aria-hidden className="text-faint">·</span>
                                   <span>{item}</span>
                                 </li>
                               ))}
@@ -1084,7 +1087,7 @@ export default function AuditWizard() {
                       className="band-dark p-6 sm:p-8"
                       initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
                     >
-                      <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">Siguiente paso recomendado</p>
+                      <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">Siguiente paso recomendado</p>
                       <p className="mb-3 text-lg font-semibold leading-snug tracking-tight text-white">
                         {result.scores.total < 45
                           ? "Tu negocio tiene un potencial enorme sin explotar. En 90 días podemos transformar las brechas críticas en ventajas competitivas."
@@ -1094,9 +1097,10 @@ export default function AuditWizard() {
                       </p>
                       <p className="mb-6 text-sm leading-relaxed text-white/70">Agenda una llamada de 45 min con nuestro equipo — sin compromiso. Revisamos tu caso y te dejamos un plan accionable.</p>
                       <div className="flex flex-col gap-3 sm:flex-row">
+                        {/* Dentro del panel azul bg-page y text-ink se re-mapean (azul sobre azul): botón blanco fijo. */}
                         <a
                           href="/#contacto"
-                          className="inline-flex items-center justify-center rounded-[2px] bg-white px-6 py-3 text-sm font-medium tracking-tight text-[#101014] transition-colors hover:bg-white/90"
+                          className="inline-flex items-center justify-center rounded-[2px] bg-white px-6 py-3 text-sm font-medium tracking-tight text-brand-700 transition-colors hover:bg-white/90"
                         >
                           Agendar diagnóstico gratuito
                         </a>
@@ -1111,8 +1115,8 @@ export default function AuditWizard() {
                       </div>
                     </motion.div>
 
-                    {submitStatus === "saved" && <p className="text-xs text-[#63666D]">Análisis guardado.{emailSent ? " PDF enviado a tu email." : ""}</p>}
-                    {submitStatus === "error" && <p className="text-xs text-[#63666D]">No se pudo guardar el análisis. El PDF sigue disponible en pantalla.</p>}
+                    {submitStatus === "saved" && <p className="text-xs text-mute">Análisis guardado.{emailSent ? " PDF enviado a tu email." : ""}</p>}
+                    {submitStatus === "error" && <p className="text-xs text-mute">No se pudo guardar el análisis. El PDF sigue disponible en pantalla.</p>}
                   </div>
                 )}
 
@@ -1121,11 +1125,11 @@ export default function AuditWizard() {
 
             {/* Error */}
             {error && (
-              <div className="border-l-2 border-brand-600 bg-[#F5F6F8] px-4 py-3 text-sm text-[#101014]">{error}</div>
+              <div className="border-l-2 border-brand bg-surface px-4 py-3 text-sm text-ink">{error}</div>
             )}
 
             {/* Navigation */}
-            <div className="flex flex-col gap-3 border-t border-[#E4E6EA] pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
               <Button variant="ghost" onClick={goBack} disabled={step === 0} className="w-full sm:w-auto">Anterior</Button>
               {step < steps.length - 1 ? (
                 <Button variant="primary" onClick={goNext} className="w-full sm:w-auto">{nextLabel}</Button>
@@ -1139,9 +1143,9 @@ export default function AuditWizard() {
 
       {/* ── RIGHT: Summary + CTA ─────────────────────────────────────── */}
       <aside className="order-3 lg:order-none space-y-6 lg:sticky lg:top-24">
-        <div className="border border-[#E4E6EA] bg-white p-5">
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Tu análisis</p>
-          <dl className="divide-y divide-[#E4E6EA] border-t border-[#E4E6EA]">
+        <div className="border border-line bg-page p-5">
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Tu análisis</p>
+          <dl className="divide-y divide-line border-t border-line">
             {[
               { label: "Sector", value: verticalLabel },
               { label: "Objetivo", value: goalLabel },
@@ -1149,31 +1153,31 @@ export default function AuditWizard() {
               { label: "Score", value: result ? `${result.scores.total}/100` : "—" },
             ].map(row => (
               <div key={row.label} className="flex items-center justify-between gap-2 py-2.5 text-xs">
-                <dt className="text-[#63666D]">{row.label}</dt>
-                <dd className="max-w-[120px] truncate text-right font-medium text-[#101014]">{row.value}</dd>
+                <dt className="text-mute">{row.label}</dt>
+                <dd className="max-w-[120px] truncate text-right font-medium text-ink">{row.value}</dd>
               </div>
             ))}
           </dl>
           <div className="mt-5">
-            <div className="h-1 w-full overflow-hidden bg-[#E4E6EA]">
+            <div className="h-1 w-full overflow-hidden bg-line">
               <motion.div className="h-full bg-brand-600" animate={{ width: `${progress}%` }} transition={{ duration: 0.4 }} />
             </div>
-            <p className="mt-2 text-xs text-[#63666D]">{progress}% completado</p>
+            <p className="mt-2 text-xs text-mute">{progress}% completado</p>
           </div>
         </div>
 
-        <div className="border border-[#E4E6EA] bg-white p-5">
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">Privacidad</p>
-          <p className="mb-4 text-[13px] leading-relaxed text-[#3D4046]">Sin registro. Email opcional. Tus datos no se usan en analytics sin consentimiento.</p>
-          <p className="border-l-2 border-brand-600 bg-[#F5F6F8] px-3 py-2.5 text-xs text-[#3D4046]">
+        <div className="border border-line bg-page p-5">
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Privacidad</p>
+          <p className="mb-4 text-[13px] leading-relaxed text-soft">Sin registro. Email opcional. Tus datos no se usan en analytics sin consentimiento.</p>
+          <p className="border-l-2 border-brand bg-surface px-3 py-2.5 text-xs text-soft">
             Sin PII en eventos analíticos
           </p>
         </div>
 
         {step < 10 && (
-          <div className="border border-[#E4E6EA] bg-white p-5">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#63666D]">¿Prefieres hablar?</p>
-            <p className="mb-5 text-[13px] leading-relaxed text-[#3D4046]">45 min con nuestro equipo. Dejamos un plan accionable — sin compromiso.</p>
+          <div className="border border-line bg-page p-5">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">¿Prefieres hablar?</p>
+            <p className="mb-5 text-[13px] leading-relaxed text-soft">45 min con nuestro equipo. Dejamos un plan accionable — sin compromiso.</p>
             <Button as="a" href="/#contacto" variant="primary" size="sm" className="w-full">Agendar ahora</Button>
           </div>
         )}

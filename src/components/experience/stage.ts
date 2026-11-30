@@ -1,0 +1,713 @@
+/**
+ * Motor de la pieza de Qubelia.
+ *
+ * 125 vóxeles dibujados en un <canvas> 2D con proyección isométrica real
+ * (rotación 3D, sombreado por cara y orden de pintor). La escultura cambia
+ * de forma según el scroll: cada ancla `data-stage="…"` de la página fija
+ * una escena y el motor interpola entre ellas, vóxel a vóxel.
+ *
+ * La forma base es el logo: un cubo de 5×5×5 al que le falta la esquina
+ * que mira al espectador (98 vóxeles) y la pieza que la completa (27).
+ * Sin dependencias: ni three.js ni WebGL.
+ *
+ * Además: se puede arrastrar para girarla, cambia de paleta al cambiar
+ * de tema (día/noche) y, cuando la pieza encaja, una onda recorre el cubo.
+ */
+
+export type Tone3 = readonly [string, string, string]; // sombra, medio, luz
+
+export type StageTheme = {
+  /** Fondo de la página: hacia él se atenúa la pieza cuando pasa a segundo plano. */
+  bg: string;
+  /** Fondo del panel de contacto. */
+  bgAlt: string;
+  body: Tone3;
+  accent: Tone3;
+  /** Paletas sobre el panel de contacto (tono = 1). */
+  bodyAlt: Tone3;
+  accentAlt: Tone3;
+  shadow: number;
+  /** Atenuado extra de la pieza cuando hace de fondo (0 = ninguno). Sobre claro se nota más y pide más. */
+  haze: number;
+};
+
+export type SceneKey = "hero" | "cloud" | "layers" | "flow" | "columns" | "window" | "floor" | "cta" | "out";
+
+/**
+ * Canal mínimo entre la interfaz y el motor.
+ * - slot: el botón de contacto encaja la pieza (0 suelta, 1 encajada).
+ * - dragYaw / dragPitch: giro añadido al arrastrar la pieza, en radianes.
+ * - dragging / velYaw: mientras se arrastra manda la mano; al soltar queda la inercia.
+ */
+export const stageBus = { slot: 0, dragYaw: 0, dragPitch: 0, velYaw: 0, dragging: false };
+
+const N_BASE = 98;
+const N_ACC = 27;
+const N = N_BASE + N_ACC;
+const STRIDE = 5; // x, y, z, escala, giro propio
+
+type Cell = [number, number, number, number];
+type Rgb = [number, number, number];
+type Place = { x: number; y: number; size: number };
+type Live = { slot: number };
+
+type SceneDef = {
+  key: SceneKey;
+  pts: Float32Array;
+  dyn?: (j: number, t: number, o: Float32Array, k: number, live: Live) => void;
+  desk: Place;
+  mob: Place;
+  alpha: number;
+  /** Cuánto se funde la pieza con el fondo (0 = color pleno). Opaco: no deja ver lo de detrás. */
+  dim: number;
+  mobDim: number;
+  yaw: number;
+  pitch: number;
+  tone: number;
+  shadow: number;
+  /** A qué distancia cae la sombra bajo el centro, en radios de escena. */
+  drop: number;
+};
+
+/* ── utilidades ─────────────────────────────────────────────────── */
+
+function mulberry32(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const smooth = (a: number, b: number, v: number) => {
+  const t = clamp01((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
+
+const hex = (h: string): Rgb => {
+  const v = parseInt(h.slice(1), 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+};
+const mix = (a: Rgb, b: Rgb, t: number): Rgb => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const css = (c: Rgb) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+
+/* ── escenas ────────────────────────────────────────────────────── */
+
+/** Ordena de abajo arriba y de izquierda a derecha, y rellena con vóxeles ocultos. */
+function pack(base: Cell[], acc: Cell[], radius: number): Float32Array {
+  const out = new Float32Array(N * 4);
+  const key = (c: Cell) => c[1] * 1000 + (c[0] - c[2]) * 10 + (c[0] + c[2]) * 0.1;
+  const fill = (cells: Cell[], n: number, off: number) => {
+    const vis = [...cells].sort((a, b) => key(a) - key(b));
+    for (let i = 0; i < n; i++) {
+      const visible = i < vis.length;
+      const src: Cell = visible ? vis[i] : vis.length ? vis[(i * 7) % vis.length] : [0, 0, 0, 0];
+      const o = (off + i) * 4;
+      out[o] = src[0] / radius;
+      out[o + 1] = src[1] / radius;
+      out[o + 2] = src[2] / radius;
+      out[o + 3] = visible ? src[3] / radius : 0;
+    }
+  };
+  fill(base, N_BASE, 0);
+  fill(acc, N_ACC, N_BASE);
+  return out;
+}
+
+function buildScenes(): SceneDef[] {
+  const rnd = mulberry32(11);
+
+  /* 1 · Cubo con muesca y la pieza que falta */
+  const cubeBase: Cell[] = [];
+  const cubeAcc: Cell[] = [];
+  for (let x = -2; x <= 2; x++)
+    for (let y = -2; y <= 2; y++)
+      for (let z = -2; z <= 2; z++) (x >= 0 && y >= 0 && z >= 0 ? cubeAcc : cubeBase).push([x, y, z, 1]);
+  const RC = 5.5;
+  const cubePts = pack(cubeBase, cubeAcc, RC);
+  const lifted =
+    (amount: number): SceneDef["dyn"] =>
+    (j, t, o, k, live) => {
+      if (j < N_BASE) return;
+      const free = 1 - live.slot;
+      o[k + 1] += ((amount + Math.sin(t * 1.25) * 0.16) * free) / RC;
+      o[k + 4] = Math.sin(t * 0.5) * 0.1 * free;
+    };
+
+  /* 2 · Nube: las piezas sueltas */
+  const cloud: Cell[] = [];
+  for (let i = 0; i < N; i++) {
+    const u = rnd() * 2 - 1;
+    const th = rnd() * Math.PI * 2;
+    const r = Math.cbrt(rnd());
+    const q = Math.sqrt(1 - u * u);
+    cloud.push([q * Math.cos(th) * r * 12, u * r * 7, q * Math.sin(th) * r * 12, 0.5 + rnd() * 0.45]);
+  }
+  const RCL = 13;
+  const cloudPts = pack(cloud.slice(0, N_BASE), cloud.slice(N_BASE), RCL);
+  const spins = Array.from({ length: N }, () => (rnd() - 0.5) * 0.9);
+  const drift: SceneDef["dyn"] = (j, t, o, k) => {
+    o[k] += Math.sin(t * 0.23 + j) * 0.014;
+    o[k + 1] += Math.cos(t * 0.19 + j * 1.7) * 0.018;
+    o[k + 4] = t * spins[j];
+  };
+
+  /* 3 · Capas: interfaz, reglas y datos */
+  const layBase: Cell[] = [];
+  const layAcc: Cell[] = [];
+  for (let x = -3; x <= 3; x++)
+    for (let z = -3; z <= 3; z++) {
+      layBase.push([x, 0, z, 1]);
+      layBase.push([x, -4.5, z, 1]);
+    }
+  for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) layAcc.push([x, 4.5, z, 1]);
+  const RL = 7.4;
+  const layPts = pack(layBase, layAcc, RL);
+  const breathe: SceneDef["dyn"] = (j, t, o, k) => {
+    o[k + 1] *= 1 + Math.sin(t * 0.9) * 0.035;
+    if (j >= N_BASE) o[k + 1] += (Math.sin(t * 0.9) * 0.22) / RL;
+  };
+
+  /* 4 · Flujo: tres sistemas y el dato que viaja entre ellos */
+  const flowBase: Cell[] = [];
+  const stations = [-1, 0, 1].map((s) => [s * 5, 0, -s * 5] as const);
+  for (const c of stations)
+    for (let x = -1; x <= 1; x++)
+      for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) flowBase.push([c[0] + x, c[1] + y, c[2] + z, 1]);
+  const RF = 9.6;
+  const packet = (j: number, t: number): Cell => {
+    const u = ((j - N_BASE) / N_ACC + t * 0.06) % 1;
+    const leg = u < 0.5 ? 0 : 1;
+    const v = (u * 2) % 1;
+    const a = stations[leg];
+    const b = stations[leg + 1];
+    const arc = Math.sin(Math.PI * v);
+    return [lerp(a[0], b[0], v), 1.9 + arc * 2.7, lerp(a[2], b[2], v), 0.46 * Math.pow(arc, 0.4)];
+  };
+  const flowAcc: Cell[] = Array.from({ length: N_ACC }, (_, i) => packet(N_BASE + i, 0));
+  const flowPts = pack(flowBase, flowAcc, RF);
+  const stream: SceneDef["dyn"] = (j, t, o, k) => {
+    if (j < N_BASE) return;
+    const c = packet(j, t);
+    o[k] = c[0] / RF;
+    o[k + 1] = c[1] / RF;
+    o[k + 2] = c[2] / RF;
+    o[k + 3] = c[3] / RF;
+    o[k + 4] = t * 1.4 + j;
+  };
+
+  /* 5 · Columnas: tareas apiladas y la que está en curso */
+  const colBase: Cell[] = [];
+  const colAcc: Cell[] = [];
+  const card = (col: number, level: number, into: Cell[]) => {
+    for (let x = 0; x < 4; x++)
+      for (let z = 0; z < 3; z++) into.push([col * 4.4 + x - 1.5, level * 1.5 - 2.3, -col * 4.4 + z - 1, 1]);
+  };
+  [3, 2, 3].forEach((h, i) => {
+    for (let l = 0; l < h; l++) card(i - 1, l, colBase);
+  });
+  card(-1, 3, colAcc);
+  card(0, 2, colAcc);
+  const RCO = 9.2;
+  const colPts = pack(colBase, colAcc, RCO);
+  const hover: SceneDef["dyn"] = (j, t, o, k) => {
+    if (j < N_BASE) return;
+    o[k + 1] += (0.55 + Math.sin(t * 1.3 + o[k] * 9) * 0.28) / RCO;
+  };
+
+  /* 6 · Ventana: una web y su versión de móvil */
+  const winBase: Cell[] = [];
+  const winAcc: Cell[] = [];
+  for (let x = -6; x <= 2; x++) for (let y = -3; y <= 2; y++) winBase.push([x, y, 0, 1]);
+  for (let x = 4; x <= 6; x++) for (let y = -3; y <= 1; y++) winBase.push([x, y, 1.6, 1]);
+  for (let x = -6; x <= 2; x++) winAcc.push([x, 3, 0, 1]);
+  for (let x = -5; x <= -2; x++) for (let y = 0; y <= 1; y++) winAcc.push([x, y, 1, 1]);
+  winAcc.push([-5, -2, 1, 1], [-4, -2, 1, 1]);
+  for (let x = 4; x <= 6; x++) winAcc.push([x, 2, 1.6, 1]);
+  const RW = 7.9;
+  const winPts = pack(winBase, winAcc, RW);
+  const pop: SceneDef["dyn"] = (j, t, o, k) => {
+    if (j < N_BASE || Math.abs(o[k + 2] * RW - 1) > 0.01) return;
+    o[k + 2] += (Math.sin(t * 1.1) * 0.22) / RW;
+  };
+
+  /* 7 · Suelo: retícula en calma detrás de las cifras */
+  const floorCells: Cell[] = [];
+  for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) floorCells.push([i * 2.1, -2.5, j * 2.1, 0.6]);
+  const RFL = 15.5;
+  const floorPts = pack(floorCells.slice(0, N_BASE), floorCells.slice(N_BASE), RFL);
+  const wave: SceneDef["dyn"] = (_j, t, o, k) => {
+    o[k + 1] += Math.sin(t * 0.8 + (o[k] + o[k + 2]) * 9) * 0.022;
+  };
+
+  /* 9 · Salida: todo se dispersa y desaparece */
+  const outPts = new Float32Array(cloudPts);
+  for (let i = 0; i < N; i++) {
+    outPts[i * 4] *= 1.9;
+    outPts[i * 4 + 1] *= 1.9;
+    outPts[i * 4 + 2] *= 1.9;
+    outPts[i * 4 + 3] = 0;
+  }
+
+  const side: Place = { x: 0.745, y: 0.5, size: 0.345 };
+  const sideMob: Place = { x: 0.5, y: 0.31, size: 0.4 };
+  const common = { alpha: 1, dim: 0, mobDim: 0, yaw: 0, pitch: 0, tone: 0, shadow: 1, drop: 0.86 };
+
+  return [
+    { ...common, key: "hero", pts: cubePts, dyn: lifted(3.3), desk: { x: 0.745, y: 0.5, size: 0.37 }, mob: { x: 0.5, y: 0.31, size: 0.46 } },
+    { ...common, key: "cloud", pts: cloudPts, dyn: drift, desk: { x: 0.68, y: 0.5, size: 0.7 }, mob: { x: 0.5, y: 0.5, size: 1.1 }, dim: 0.6, mobDim: 0.8, shadow: 0 },
+    { ...common, key: "layers", pts: layPts, dyn: breathe, desk: side, mob: sideMob },
+    { ...common, key: "flow", pts: flowPts, dyn: stream, desk: { x: 0.735, y: 0.5, size: 0.3 }, mob: { ...sideMob, size: 0.5 }, shadow: 0.7, drop: 0.5 },
+    { ...common, key: "columns", pts: colPts, dyn: hover, desk: { x: 0.735, y: 0.5, size: 0.3 }, mob: { ...sideMob, size: 0.46 }, shadow: 0.8, drop: 0.66 },
+    { ...common, key: "window", pts: winPts, dyn: pop, desk: side, mob: sideMob, yaw: 0.42, shadow: 0.6, drop: 0.72 },
+    { ...common, key: "floor", pts: floorPts, dyn: wave, desk: { x: 0.7, y: 0.6, size: 0.92 }, mob: { x: 0.5, y: 0.6, size: 1.3 }, dim: 0.8, mobDim: 0.9, pitch: 0.1, shadow: 0 },
+    { ...common, key: "cta", pts: cubePts, dyn: lifted(3.6), desk: { x: 0.5, y: 0.29, size: 0.2 }, mob: { x: 0.5, y: 0.2, size: 0.28 }, tone: 1, shadow: 0.5 },
+    { ...common, key: "out", pts: outPts, desk: { x: 0.5, y: 0.29, size: 0.5 }, mob: { x: 0.5, y: 0.2, size: 0.6 }, alpha: 0, tone: 1, shadow: 0 },
+  ];
+}
+
+/* ── motor ──────────────────────────────────────────────────────── */
+
+export type StageHandle = { destroy: () => void; setTheme: (theme: StageTheme) => void };
+
+export function createStage(
+  canvas: HTMLCanvasElement,
+  theme: StageTheme,
+  hooks: { onScene?: (key: SceneKey) => void; onAngles?: (yaw: number, pitch: number) => void } = {},
+): StageHandle {
+  const maybeCtx = canvas.getContext("2d");
+  if (!maybeCtx) return { destroy: () => {}, setTheme: () => {} };
+  const ctx: CanvasRenderingContext2D = maybeCtx;
+
+  stageBus.slot = 0;
+  stageBus.dragYaw = 0;
+  stageBus.dragPitch = 0;
+  stageBus.velYaw = 0;
+  stageBus.dragging = false;
+  const scenes = buildScenes();
+  const sceneIndex = new Map(scenes.map((s, i) => [s.key, i]));
+  const rnd = mulberry32(5);
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  // Retardo de cada vóxel dentro de una transición: ola de abajo arriba con algo de azar.
+  const delay = new Float32Array(N);
+  const turns = new Float32Array(N);
+  const introDelay = new Float32Array(N);
+  for (let j = 0; j < N; j++) {
+    const g = j < N_BASE ? j / N_BASE : (j - N_BASE) / N_ACC;
+    delay[j] = g * 0.68 + rnd() * 0.32;
+    turns[j] = (Math.floor(rnd() * 4) - 2 || 1) * (Math.PI / 2);
+    introDelay[j] = rnd();
+  }
+
+  // Distancia de cada vóxel a la esquina de la muesca: marca el orden de la onda al encajar.
+  const ring = new Float32Array(N);
+  {
+    const cube = scenes[0].pts;
+    const corner = 2.5 / 5.5;
+    let far = 0;
+    for (let j = 0; j < N; j++) {
+      ring[j] = Math.hypot(cube[j * 4] - corner, cube[j * 4 + 1] - corner, cube[j * 4 + 2] - corner);
+      if (ring[j] > far) far = ring[j];
+    }
+    for (let j = 0; j < N; j++) ring[j] /= far;
+  }
+
+  type Palette = {
+    body: Rgb[];
+    accent: Rgb[];
+    bodyAlt: Rgb[];
+    accentAlt: Rgb[];
+    bg: Rgb;
+    bgAlt: Rgb;
+    shadow: number;
+    haze: number;
+  };
+  const parse = (th: StageTheme): Palette => ({
+    body: th.body.map(hex),
+    accent: th.accent.map(hex),
+    bodyAlt: th.bodyAlt.map(hex),
+    accentAlt: th.accentAlt.map(hex),
+    bg: hex(th.bg),
+    bgAlt: hex(th.bgAlt),
+    shadow: th.shadow,
+    haze: th.haze,
+  });
+  const blend = (a: Palette, b: Palette, k: number): Palette => ({
+    body: a.body.map((c, i) => mix(c, b.body[i], k)),
+    accent: a.accent.map((c, i) => mix(c, b.accent[i], k)),
+    bodyAlt: a.bodyAlt.map((c, i) => mix(c, b.bodyAlt[i], k)),
+    accentAlt: a.accentAlt.map((c, i) => mix(c, b.accentAlt[i], k)),
+    bg: mix(a.bg, b.bg, k),
+    bgAlt: mix(a.bgAlt, b.bgAlt, k),
+    shadow: lerp(a.shadow, b.shadow, k),
+    haze: lerp(a.haze, b.haze, k),
+  });
+  // Paleta en uso; al cambiar de tema se funde de la anterior a la nueva.
+  let palettes = parse(theme);
+  let paletteFrom = palettes;
+  let paletteTo = palettes;
+  let themeMix = 1;
+
+  const LEVELS = 24;
+  const lut = {
+    body: [] as string[],
+    accent: [] as string[],
+    bodyEdge: [] as string[],
+    accentEdge: [] as string[],
+    tone: -1,
+    dim: -1,
+  };
+  const ramp = (p: Rgb[], i: number): Rgb => (i < 0.5 ? mix(p[0], p[1], i * 2) : mix(p[1], p[2], (i - 0.5) * 2));
+  function buildLut(tone: number, dim: number) {
+    if (Math.abs(tone - lut.tone) < 0.004 && Math.abs(dim - lut.dim) < 0.004) return;
+    lut.tone = tone;
+    lut.dim = dim;
+    const back = mix(palettes.bg, palettes.bgAlt, tone);
+    for (let l = 0; l <= LEVELS; l++) {
+      const i = l / LEVELS;
+      const b = mix(mix(ramp(palettes.body, i), ramp(palettes.bodyAlt, i), tone), back, dim);
+      const a = mix(mix(ramp(palettes.accent, i), ramp(palettes.accentAlt, i), tone), back, dim);
+      lut.body[l] = css(b);
+      lut.accent[l] = css(a);
+      lut.bodyEdge[l] = css(mix(b, mix(mix(palettes.body[0], palettes.bodyAlt[0], tone), back, dim), 0.42));
+      lut.accentEdge[l] = css(mix(a, mix(mix(palettes.accent[0], palettes.accentAlt[0], tone), back, dim), 0.42));
+    }
+  }
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let mobile = false;
+  let anchors: Array<{ y: number; scene: number }> = [];
+
+  // El mismo corte que el CSS (51.25rem), para que maquetación y pieza cambien a la vez.
+  const mobileQuery = window.matchMedia("(max-width: 51.25rem)");
+
+  function resize() {
+    const w = window.innerWidth;
+    // El alto sale del lienzo (100lvh): no cambia cuando el móvil esconde la barra de direcciones.
+    const h = canvas.clientHeight || window.innerHeight;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    mobile = mobileQuery.matches;
+    if (w !== width || h !== height || d !== dpr) {
+      width = w;
+      height = h;
+      dpr = d;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      // Cambiar el tamaño vacía el lienzo: se repinta en el acto para que no parpadee.
+      if (started) draw(performance.now());
+    }
+    readAnchors();
+  }
+
+  function readAnchors() {
+    anchors = Array.from(document.querySelectorAll<HTMLElement>("[data-stage]"))
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return { y: r.top + window.scrollY + r.height / 2, scene: sceneIndex.get(el.dataset.stage as SceneKey) ?? 0 };
+      })
+      .sort((a, b) => a.y - b.y);
+  }
+
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+  const onPointer = (e: PointerEvent) => {
+    pointer.x = (e.clientX / width) * 2 - 1;
+    pointer.y = (e.clientY / height) * 2 - 1;
+  };
+
+  const bufA = new Float32Array(N * STRIDE);
+  const bufB = new Float32Array(N * STRIDE);
+  const VIEW = 6;
+  const view = new Float32Array(N * VIEW); // x, y, profundidad, escala, giro, brillo añadido
+  let pulseAt = -10; // instante en que encajó la pieza
+  let wasSlotted = false;
+  const order = Array.from({ length: N }, (_, i) => i);
+  const live: Live = { slot: 0 };
+  const L = [-0.34, 0.66, 0.67]; // luz fija respecto a la cámara
+  const BASE_YAW = -Math.PI / 4;
+  const BASE_PITCH = Math.atan(1 / Math.SQRT2);
+
+  let sigma = -1; // sin fijar: el primer fotograma arranca en la escena que toque por scroll
+  let started = 0;
+  let last = 0;
+  let raf = 0;
+  let frame = 0;
+  let currentScene = -1;
+
+  function sample(scene: SceneDef, t: number, out: Float32Array) {
+    const p = scene.pts;
+    for (let j = 0; j < N; j++) {
+      const k = j * STRIDE;
+      const s = j * 4;
+      out[k] = p[s];
+      out[k + 1] = p[s + 1];
+      out[k + 2] = p[s + 2];
+      out[k + 3] = p[s + 3];
+      out[k + 4] = 0;
+      if (scene.dyn && !reduce) scene.dyn(j, t, out, k, live);
+    }
+  }
+
+  function tick(now: number) {
+    raf = requestAnimationFrame(tick);
+    draw(now);
+  }
+
+  function draw(now: number) {
+    if (!started) started = now;
+    const t = (now - started) / 1000;
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    last = now;
+    frame++;
+
+    /* escena actual según el scroll */
+    let target = 0;
+    if (anchors.length > 1) {
+      const focus = window.scrollY + height * 0.5;
+      if (focus >= anchors[anchors.length - 1].y) target = anchors.length - 1;
+      else if (focus > anchors[0].y) {
+        let i = 0;
+        while (i < anchors.length - 2 && focus > anchors[i + 1].y) i++;
+        target = i + (focus - anchors[i].y) / Math.max(1, anchors[i + 1].y - anchors[i].y);
+      }
+    }
+    if (sigma < 0) sigma = target;
+    sigma = reduce ? target : sigma + (target - sigma) * (1 - Math.exp(-dt * 7));
+    const iA = Math.min(Math.max(0, Math.floor(sigma)), Math.max(0, anchors.length - 2));
+    const frac = clamp01(sigma - iA);
+    const T = reduce ? Math.round(frac) : smooth(0.2, 0.8, frac);
+    const A = scenes[anchors[iA]?.scene ?? 0];
+    const B = scenes[anchors[Math.min(iA + 1, anchors.length - 1)]?.scene ?? 0];
+    const nearest = anchors[Math.round(sigma)]?.scene ?? 0;
+    if (nearest !== currentScene) {
+      currentScene = nearest;
+      hooks.onScene?.(scenes[nearest].key);
+    }
+
+    live.slot += (stageBus.slot - live.slot) * (1 - Math.exp(-dt * 9));
+    // La pieza acaba de encajar: sale una onda desde la esquina.
+    const slotted = live.slot > 0.9;
+    if (slotted && !wasSlotted) pulseAt = t;
+    wasSlotted = slotted;
+
+    if (themeMix < 1) {
+      themeMix = Math.min(1, themeMix + dt / 0.75);
+      palettes = blend(paletteFrom, paletteTo, easeInOut(themeMix));
+      lut.tone = -1;
+    }
+
+    // Giro a mano: al soltar queda la inercia y después vuelve despacio a su sitio.
+    if (!stageBus.dragging) {
+      stageBus.dragYaw += stageBus.velYaw * dt;
+      stageBus.velYaw *= Math.exp(-dt * 2.4);
+      if (Math.abs(stageBus.velYaw) < 0.25) {
+        const turn = Math.PI / 2; // el cubo es igual cada cuarto de vuelta: vuelve al más cercano
+        const rest = Math.round(stageBus.dragYaw / turn) * turn;
+        stageBus.dragYaw += (rest - stageBus.dragYaw) * (1 - Math.exp(-dt * 1.6));
+        stageBus.dragPitch += (0 - stageBus.dragPitch) * (1 - Math.exp(-dt * 1.6));
+      }
+    }
+
+    /* posición de cada vóxel */
+    sample(A, t, bufA);
+    const same = A === B || T === 0;
+    if (!same) sample(B, t, bufB);
+    const E = easeInOut(T);
+    const pa = mobile ? A.mob : A.desk;
+    const pb = mobile ? B.mob : B.desk;
+    // En tableta vertical la pieza no debe crecer con el ancho: se limita a 600 px.
+    const unit = mobile ? Math.min(width, height * 0.95, 600) : Math.min(width, height * 1.25);
+    const sizePx = lerp(pa.size, pb.size, E) * unit;
+    const cx = lerp(pa.x, pb.x, E) * width;
+    const cy = lerp(pa.y, pb.y, E) * height;
+    const alpha = lerp(A.alpha, B.alpha, E);
+    const dimBase = lerp(mobile ? A.mobDim : A.dim, mobile ? B.mobDim : B.dim, E);
+    const dim = Math.min(0.95, dimBase * (1 + palettes.haze));
+    const tone = lerp(A.tone, B.tone, E);
+    const shadow = lerp(A.shadow, B.shadow, E) * palettes.shadow;
+    const drop = lerp(A.drop, B.drop, E);
+
+    pointer.sx += (pointer.x - pointer.sx) * (1 - Math.exp(-dt * 4));
+    pointer.sy += (pointer.y - pointer.sy) * (1 - Math.exp(-dt * 4));
+    const idle = reduce ? 0 : Math.sin(t * 0.33) * 0.055;
+    const parallax = finePointer && !reduce;
+    const yaw = BASE_YAW + lerp(A.yaw, B.yaw, E) + idle + (parallax ? pointer.sx * 0.2 : 0) + stageBus.dragYaw;
+    const pitch = BASE_PITCH + lerp(A.pitch, B.pitch, E) + (parallax ? pointer.sy * -0.09 : 0) + stageBus.dragPitch;
+    const cyw = Math.cos(yaw);
+    const syw = Math.sin(yaw);
+    const cp = Math.cos(pitch);
+    const sp = Math.sin(pitch);
+    // R = Rx(pitch) · Ry(yaw)
+    const r00 = cyw, r02 = syw;
+    const r10 = sp * syw, r11 = cp, r12 = -sp * cyw;
+    const r20 = -cp * syw, r21 = sp, r22 = cp * cyw;
+
+    const intro = reduce ? 1 : clamp01((t - 0.1) / 2);
+    const out = scenes[scenes.length - 1].pts;
+
+    // Onda al encajar y barrido de luz cada ocho segundos (solo a pleno color).
+    const pulse = reduce ? 9 : (t - pulseAt) / 0.85;
+    const cycle = (t % 8) / 8;
+    const sweep = reduce || dim > 0.05 || cycle > 0.24 ? 99 : -1.6 + (cycle / 0.24) * 3.2;
+
+    for (let j = 0; j < N; j++) {
+      const k = j * STRIDE;
+      let x = bufA[k], y = bufA[k + 1], z = bufA[k + 2], s = bufA[k + 3], spin = bufA[k + 4];
+      if (!same) {
+        const e = easeInOut(clamp01(T * 1.55 - delay[j] * 0.55));
+        const bx = bufB[k], by = bufB[k + 1], bz = bufB[k + 2];
+        const dist = Math.hypot(bx - x, by - y, bz - z);
+        x = lerp(x, bx, e);
+        y = lerp(y, by, e) + Math.sin(Math.PI * e) * 0.17 * Math.min(1, dist * 1.3);
+        z = lerp(z, bz, e);
+        s = lerp(s, bufB[k + 3], e);
+        spin = lerp(spin, bufB[k + 4], e) + turns[j] * e;
+      }
+      if (intro < 1) {
+        const e = easeOut(clamp01(intro * 1.6 - introDelay[j] * 0.6));
+        x = lerp(out[j * 4] * 1.4, x, e);
+        y = lerp(out[j * 4 + 1] * 1.4 + 0.4, y, e);
+        z = lerp(out[j * 4 + 2] * 1.4, z, e);
+        s *= e;
+        spin += (1 - e) * Math.PI;
+      }
+      let boost = 0;
+      if (pulse < 2.2) {
+        const w = pulse * 1.7 - ring[j] * 0.85;
+        if (w > 0 && w < 1) {
+          const bump = Math.sin(Math.PI * w);
+          s *= 1 + bump * 0.085;
+          boost += bump * 0.3;
+        }
+      }
+      const v = j * VIEW;
+      view[v] = r00 * x + r02 * z;
+      view[v + 1] = r10 * x + r11 * y + r12 * z;
+      view[v + 2] = r20 * x + r21 * y + r22 * z;
+      view[v + 3] = s;
+      view[v + 4] = spin;
+      if (sweep < 9) boost += Math.max(0, 1 - Math.abs(view[v] * 0.9 + view[v + 1] * 0.6 - sweep) / 0.32) * 0.2;
+      view[v + 5] = boost;
+    }
+    order.sort((a, b) => view[a * VIEW + 2] - view[b * VIEW + 2]);
+
+    /* dibujo */
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    if (alpha < 0.004) return;
+
+    if (shadow > 0.01) {
+      const sy0 = cy + sizePx * drop;
+      ctx.save();
+      ctx.translate(cx, sy0);
+      ctx.scale(1, 0.2);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, sizePx * 0.85);
+      g.addColorStop(0, `rgba(0,0,0,${0.55 * shadow * alpha})`);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, sizePx * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    buildLut(tone, dim);
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = alpha;
+
+    const face = (
+      ox: number, oy: number,
+      ux: number, uy: number, wx: number, wy: number,
+      nx: number, ny: number, nz: number,
+      accent: boolean,
+      boost: number,
+    ) => {
+      ctx.beginPath();
+      ctx.moveTo(ox + ux + wx, oy + uy + wy);
+      ctx.lineTo(ox - ux + wx, oy - uy + wy);
+      ctx.lineTo(ox - ux - wx, oy - uy - wy);
+      ctx.lineTo(ox + ux - wx, oy + uy - wy);
+      ctx.closePath();
+      const i = clamp01((nx * L[0] + ny * L[1] + nz * L[2]) / 0.93 + boost);
+      const l = Math.round(i * LEVELS);
+      ctx.fillStyle = accent ? lut.accent[l] : lut.body[l];
+      ctx.strokeStyle = accent ? lut.accentEdge[l] : lut.bodyEdge[l];
+      ctx.fill();
+      ctx.stroke();
+    };
+
+    for (let n = 0; n < N; n++) {
+      const j = order[n];
+      const v = j * VIEW;
+      const boost = view[v + 5];
+      const h = view[v + 3] * sizePx * 0.5;
+      if (h < 0.35) continue;
+      const px = cx + view[v] * sizePx;
+      const py = cy - view[v + 1] * sizePx;
+      const spin = view[v + 4];
+      const c = Math.cos(spin);
+      const sn = Math.sin(spin);
+      // ejes locales del vóxel (giro propio sobre Y) llevados a la vista
+      const ax = r00 * c - r02 * sn, ay = r10 * c - r12 * sn, az = r20 * c - r22 * sn;
+      const bx = 0, by = r11, bz = r21;
+      const gx = r00 * sn + r02 * c, gy = r10 * sn + r12 * c, gz = r20 * sn + r22 * c;
+      const accent = j >= N_BASE;
+      const sa = az >= 0 ? 1 : -1;
+      const sb = bz >= 0 ? 1 : -1;
+      const sg = gz >= 0 ? 1 : -1;
+      // cara ±X, cara ±Y, cara ±Z: solo las que miran a la cámara
+      face(px + sa * ax * h, py - sa * ay * h, bx * h, -by * h, gx * h, -gy * h, sa * ax, sa * ay, sa * az, accent, boost);
+      face(px + sg * gx * h, py - sg * gy * h, ax * h, -ay * h, bx * h, -by * h, sg * gx, sg * gy, sg * gz, accent, boost);
+      face(px + sb * bx * h, py - sb * by * h, ax * h, -ay * h, gx * h, -gy * h, sb * bx, sb * by, sb * bz, accent, boost);
+    }
+    ctx.globalAlpha = 1;
+
+    if (hooks.onAngles && frame % 5 === 0) hooks.onAngles((-yaw * 180) / Math.PI, (pitch * 180) / Math.PI);
+  }
+
+  const onVisibility = () => {
+    cancelAnimationFrame(raf);
+    if (!document.hidden) {
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+  };
+
+  resize();
+  const ro = new ResizeObserver(() => readAnchors());
+  ro.observe(document.body);
+  window.addEventListener("resize", resize);
+  if (finePointer) window.addEventListener("pointermove", onPointer, { passive: true });
+  document.addEventListener("visibilitychange", onVisibility);
+  raf = requestAnimationFrame(tick);
+
+  return {
+    setTheme(next: StageTheme) {
+      paletteFrom = palettes;
+      paletteTo = parse(next);
+      themeMix = reduce ? 1 : 0;
+      if (reduce) {
+        palettes = paletteTo;
+        lut.tone = -1;
+      }
+    },
+    destroy() {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onPointer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    },
+  };
+}
