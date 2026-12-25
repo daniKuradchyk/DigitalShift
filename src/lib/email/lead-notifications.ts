@@ -11,7 +11,7 @@ export type LeadNotificationPayload = {
   company?: string | null;
   budget?: string | null;
   objective?: string | null;
-  /** true si el lead NO pudo guardarse en el CRM y este email es la única copia. */
+  /** true si no consta que el lead se guardara en el CRM (fallo o plazo agotado): este email puede ser la única copia. */
   storageFailed?: boolean;
 };
 
@@ -216,7 +216,7 @@ function renderInternalLeadEmail(payload: LeadNotificationPayload) {
   const storageWarningHtml = payload.storageFailed
     ? `
       <div style="margin:0 0 18px;padding:14px 16px;border:1px solid #E8C9CB;background:#F7E4E5;border-radius:2px;color:#B4232B;font-size:14px;font-weight:600;">
-        ⚠ Este lead NO se pudo guardar en el CRM (error de base de datos). Este correo es la única copia: registrarlo a mano.
+        ⚠ No consta que este lead se guardara en el CRM (la base de datos falló o tardó demasiado). Búscalo por su email y, si no está o le faltan datos, regístralo a mano: este correo puede ser la única copia.
       </div>
     `
     : "";
@@ -225,7 +225,7 @@ function renderInternalLeadEmail(payload: LeadNotificationPayload) {
     subject: `${payload.storageFailed ? "⚠ " : ""}Nuevo lead - ${payload.name}`,
     text: [
       payload.storageFailed
-        ? "AVISO: el lead NO se guardó en el CRM (error de base de datos). Este correo es la única copia."
+        ? "AVISO: no consta que este lead se guardara en el CRM (la base de datos falló o tardó demasiado). Búscalo por su email y, si no está o le faltan datos, regístralo a mano: este correo puede ser la única copia."
         : "",
       "Nuevo lead recibido en Qubelia.",
       `Fuente: ${sourceLabel(payload.source)}`,

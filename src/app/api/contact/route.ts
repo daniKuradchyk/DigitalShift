@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { fetchWithDbTimeout } from "@/lib/db-timeout";
 import {
   sendCustomerLeadAcknowledgement,
   sendInternalLeadNotification,
@@ -28,7 +29,10 @@ function getSupabase() {
   const url = process.env.SUPABASE_URL;
   const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceRole) throw new Error("Missing Supabase env");
-  return createClient(url, serviceRole, { auth: { persistSession: false } });
+  return createClient(url, serviceRole, {
+    auth: { persistSession: false },
+    global: { fetch: fetchWithDbTimeout() },
+  });
 }
 
 export async function POST(request: Request) {

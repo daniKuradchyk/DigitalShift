@@ -140,9 +140,9 @@ export const auditAnswersSchema = z.object({
 
 const contactSchema = z.object({
   wantsEmail:  z.boolean(),
-  contactName: z.string().trim().max(120).optional(),
+  contactName: z.string().trim().max(120, "Texto demasiado largo").optional(),
   email:       z.string().trim().optional(),
-  companyName: z.string().trim().max(120).optional(),
+  companyName: z.string().trim().max(120, "Texto demasiado largo").optional(),
   website:     z.string().trim().optional(),
   phone:       z.string().trim().optional(),
   consent:     z.boolean(),
@@ -164,7 +164,7 @@ const contactSchema = z.object({
   const website = value.website?.trim();
   if (website) {
     try {
-      const parsed = new URL(website.startsWith("http") ? website : `https://${website}`);
+      const parsed = new URL(/^https?:\/\//i.test(website) ? website : `https://${website}`);
       if (!parsed.hostname.includes(".")) throw new Error("invalid");
     } catch {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "La web no es válida", path: ["website"] });
