@@ -48,6 +48,7 @@ const NO_SCRIPT_CSS =
   ".xp-rise__w>span,.xp-fade{transform:none!important;opacity:1!important;animation:none!important}" +
   ".xp-mani__text span,.xp-method__steps li{opacity:1!important}" +
   ".xp-faq__a{grid-template-rows:1fr!important;visibility:visible!important}" +
+  ".xp-cta__bg{clip-path:none!important}" +
   ".xp-nav__menu,.xp-theme{display:none!important}";
 
 export const metadata: Metadata = {

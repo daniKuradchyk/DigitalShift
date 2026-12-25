@@ -856,4 +856,6 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
 @media (prefers-reduced-motion: reduce) {
   .xp-rise__w > span, .xp-fade { transform: none; opacity: 1; }
   .xp-hero__scroll { animation: none; }
+  /* El servidor manda el panel recortado (CtaPanel) y React no retira ese estilo al hidratar. */
+  .xp-cta__bg { clip-path: none !important; }
 }

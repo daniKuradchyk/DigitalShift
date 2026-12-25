@@ -15,6 +15,8 @@ Autodiagnóstico de 5-8 min con scoring determinista, informe en pantalla y PDF 
 2. Si el usuario deja email/datos de contacto, crea o actualiza un lead en `leads` para que aparezca en la intranet
 3. Envía el PDF por email si `LABS_AUDIT_EMAIL_ENABLED=true`
 
+Si la base de datos falla, o sus consultas no terminan en 5 segundos en total, y hay email de contacto, el aviso interno sale igualmente y advierte de que el lead puede no estar en el CRM. Solo devuelve error si no se ha guardado el informe y tampoco sale ese aviso.
+
 ## Variables de entorno
 
 - `SUPABASE_URL`

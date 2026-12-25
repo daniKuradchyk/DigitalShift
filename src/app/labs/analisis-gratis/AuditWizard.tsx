@@ -152,6 +152,9 @@ function RadioGrid({ children }: { children: React.ReactNode }) {
 const FIELD_LABEL = "block text-sm font-medium text-ink";
 const FIELD_HINT  = "text-[13px] leading-snug text-mute";
 const FIELD_CTRL  = "w-full border border-line-strong bg-page px-3 py-2.5 text-sm text-ink";
+const FIELD_ERROR = "text-[13px] leading-snug text-danger";
+// En línea a propósito: la regla global de los campos (sin capa) gana a border-danger.
+const ERROR_BORDER = { borderColor: "var(--danger)" } as const;
 
 type RadioCardProps = {
   name: string; value: string; checked: boolean; onChange: () => void;
@@ -211,25 +214,27 @@ function ToggleCard({ label, description, checked, onChange }: ToggleCardProps) 
   );
 }
 
-type TextInputProps = { id: string; label: string; hint?: string; value: string; onChange: (v: string) => void; placeholder?: string; inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"] };
-function TextInput({ id, label, hint, value, onChange, placeholder, inputMode = "text" }: TextInputProps) {
+type TextInputProps = { id: string; label: string; hint?: string; error?: string; value: string; onChange: (v: string) => void; placeholder?: string; inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"] };
+function TextInput({ id, label, hint, error, value, onChange, placeholder, inputMode = "text" }: TextInputProps) {
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className={FIELD_LABEL}>{label}</label>
       {hint && <p className={FIELD_HINT}>{hint}</p>}
       <input id={id} type="text" inputMode={inputMode} value={value} onChange={e => onChange(e.target.value)}
-        placeholder={placeholder}
-        className={FIELD_CTRL} />
+        placeholder={placeholder} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined}
+        className={FIELD_CTRL} style={error ? ERROR_BORDER : undefined} />
+      {error && <p id={`${id}-error`} className={FIELD_ERROR}>{error}</p>}
     </div>
   );
 }
 
-function TextAreaInput({ id, label, hint, value, onChange, placeholder }: TextInputProps) {
+type TextAreaInputProps = Omit<TextInputProps, "error" | "inputMode"> & { maxLength?: number };
+function TextAreaInput({ id, label, hint, value, onChange, placeholder, maxLength }: TextAreaInputProps) {
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className={FIELD_LABEL}>{label}</label>
       {hint && <p className={FIELD_HINT}>{hint}</p>}
-      <textarea id={id} value={value} onChange={e => onChange(e.target.value)} rows={3} placeholder={placeholder}
+      <textarea id={id} value={value} onChange={e => onChange(e.target.value)} rows={3} maxLength={maxLength} placeholder={placeholder}
         className={`${FIELD_CTRL} resize-none`} />
     </div>
   );
@@ -343,6 +348,8 @@ type AuditDraft = {
   contact:         AuditContact;
 };
 
+type ContactErrors = Partial<Record<keyof AuditContact, string>>;
+
 const initialDraft: AuditDraft = {
   vertical: "", goal: "", companySize: "2-5", yearsInBusiness: "1-3",
   digital: { websiteStatus: "basic", websiteSpeed: "ok", mobileOptimized: false, seoStrategy: "none", valuePropClarity: false, ctaClarity: false, brandConsistency: "none", googlePresence: false },
@@ -389,8 +396,9 @@ export default function AuditWizard() {
   const [draft, setDraft] = useState<AuditDraft>(initialDraft);
   const [result, setResult] = useState<AuditResult | null>(null);
   const [error, setError] = useState("");
+  const [contactErrors, setContactErrors] = useState<ContactErrors>({});
   const [submitStatus, setSubmitStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  const [emailSent, setEmailSent] = useState(false);
+  const [pdfSent, setPdfSent] = useState(false);
   const [pdfStatus, setPdfStatus] = useState<"idle" | "loading" | "done">("idle");
 
   const verticalLabel = draft.vertical ? VERTICAL_LABELS[draft.vertical] : "—";
@@ -411,9 +419,28 @@ export default function AuditWizard() {
     { label: "Seguridad y Compliance", value: result.scores.risk,    bench: benchmarks["risk"] ?? 0 },
   ] : [];
 
+  // Al corregir un campo del contacto se retira su aviso.
+  function setContact<K extends keyof AuditContact>(key: K, value: AuditContact[K]) {
+    setDraft(p => ({ ...p, contact: { ...p.contact, [key]: value } }));
+    setContactErrors(p => ({ ...p, [key]: undefined }));
+    setError("");
+  }
+
   function validate(): boolean {
     setError("");
+    setContactErrors({});
     if (step === 0 && (!draft.vertical || !draft.goal)) { setError("Selecciona tipo de negocio y objetivo principal."); return false; }
+    if (step === steps.length - 2 && draft.contact.wantsEmail) {
+      const parsed = auditSubmissionSchema.shape.contact.safeParse(draft.contact);
+      if (!parsed.success) {
+        const found: ContactErrors = {};
+        for (const issue of parsed.error.issues) found[issue.path[0] as keyof AuditContact] ??= issue.message;
+        setContactErrors(found);
+        setError("Revisa los campos marcados.");
+        setTimeout(() => wizardRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 50);
+        return false;
+      }
+    }
     return true;
   }
 
@@ -437,17 +464,18 @@ export default function AuditWizard() {
     setTimeout(() => wizardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
 
-  function goBack() { setStep(s => Math.max(s - 1, 0)); }
+  function goBack() { setError(""); setStep(s => Math.max(s - 1, 0)); }
 
   async function submit(answers: AuditAnswers, calc: AuditResult) {
     setSubmitStatus("saving");
     try {
-      const payload = { ...answers, contact: draft.contact };
+      // Con «Quiero recibir el informe» apagado no se envía lo que se hubiera escrito antes.
+      const payload = { ...answers, contact: draft.contact.wantsEmail ? draft.contact : initialDraft.contact };
       const parsed = auditSubmissionSchema.safeParse(payload);
-      if (!parsed.success) { setSubmitStatus("idle"); return; }
+      if (!parsed.success) { setSubmitStatus("error"); return; }
       const res = await fetch("/api/labs/analisis-gratis/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const json = await res.json();
-      if (json.ok) { setSubmitStatus("saved"); setEmailSent(json.emailSent ?? false); }
+      if (json.ok) { setSubmitStatus("saved"); setPdfSent(json.pdfSent === true); }
       else setSubmitStatus("error");
     } catch { setSubmitStatus("error"); }
   }
@@ -739,7 +767,7 @@ export default function AuditWizard() {
                     </div>
                     <TextAreaInput id="bottleneck" label="¿Cuál es tu mayor cuello de botella? (opcional)" value={draft.operations.bottleneck ?? ""}
                       onChange={v => setDraft(p => ({ ...p, operations: { ...p.operations, bottleneck: v } }))}
-                      placeholder="Ej: tardamos demasiado en consolidar datos de ventas y generar informes para el cliente..." hint="Una frase. Max 200 caracteres." />
+                      placeholder="Ej: tardamos demasiado en consolidar datos de ventas y generar informes para el cliente..." hint="Una frase. Max 200 caracteres." maxLength={200} />
                   </div>
                 )}
 
@@ -888,22 +916,24 @@ export default function AuditWizard() {
                     </div>
                     <ToggleCard label="Quiero recibir el informe completo por email (PDF)"
                       description="Sin registro. Solo si quieres conservarlo o compartirlo."
-                      checked={draft.contact.wantsEmail} onChange={() => setDraft(p => ({ ...p, contact: { ...p.contact, wantsEmail: !p.contact.wantsEmail } }))} />
+                      checked={draft.contact.wantsEmail} onChange={() => setContact("wantsEmail", !draft.contact.wantsEmail)} />
                     {draft.contact.wantsEmail && (
                       <div className="space-y-4">
                         <div className="grid gap-3.5 sm:grid-cols-2">
-                          <TextInput id="contactName" label="Nombre" value={draft.contact.contactName ?? ""} onChange={v => setDraft(p => ({ ...p, contact: { ...p.contact, contactName: v } }))} placeholder="Ana García" />
-                          <TextInput id="email" label="Email *" value={draft.contact.email ?? ""} onChange={v => setDraft(p => ({ ...p, contact: { ...p.contact, email: v } }))} placeholder="ana@empresa.com" inputMode="email" />
-                          <TextInput id="company" label="Empresa" value={draft.contact.companyName ?? ""} onChange={v => setDraft(p => ({ ...p, contact: { ...p.contact, companyName: v } }))} placeholder="Mi Empresa SL" />
-                          <TextInput id="website" label="Web" value={draft.contact.website ?? ""} onChange={v => setDraft(p => ({ ...p, contact: { ...p.contact, website: v } }))} placeholder="miempresa.es" />
-                          <TextInput id="phone" label="Teléfono" value={draft.contact.phone ?? ""} onChange={v => setDraft(p => ({ ...p, contact: { ...p.contact, phone: v } }))} placeholder="+34 600 000 000" inputMode="tel" />
+                          <TextInput id="contactName" label="Nombre" value={draft.contact.contactName ?? ""} onChange={v => setContact("contactName", v)} error={contactErrors.contactName} placeholder="Ana García" />
+                          <TextInput id="email" label="Email *" value={draft.contact.email ?? ""} onChange={v => setContact("email", v)} error={contactErrors.email} placeholder="ana@empresa.com" inputMode="email" />
+                          <TextInput id="company" label="Empresa" value={draft.contact.companyName ?? ""} onChange={v => setContact("companyName", v)} error={contactErrors.companyName} placeholder="Mi Empresa SL" />
+                          <TextInput id="website" label="Web" value={draft.contact.website ?? ""} onChange={v => setContact("website", v)} error={contactErrors.website} placeholder="miempresa.es" />
+                          <TextInput id="phone" label="Teléfono" value={draft.contact.phone ?? ""} onChange={v => setContact("phone", v)} error={contactErrors.phone} placeholder="+34 600 000 000" inputMode="tel" />
                         </div>
                         <label className="flex items-start gap-3 cursor-pointer">
-                          <input type="checkbox" checked={draft.contact.consent} onChange={e => setDraft(p => ({ ...p, contact: { ...p.contact, consent: e.target.checked } }))} className="mt-1 h-4 w-4" />
+                          <input type="checkbox" checked={draft.contact.consent} onChange={e => setContact("consent", e.target.checked)} className="mt-1 h-4 w-4 flex-none"
+                            aria-invalid={contactErrors.consent ? true : undefined} aria-describedby={contactErrors.consent ? "consent-error" : undefined} />
                           <span className="text-[13px] leading-relaxed text-soft">
                             He leído y acepto la <a href="/legal/privacidad" className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-brand">Política de privacidad</a>. Qubelia usará estos datos solo para enviarme el informe y contactar si lo solicito.
                           </span>
                         </label>
+                        {contactErrors.consent && <p id="consent-error" className={`${FIELD_ERROR} -mt-2 pl-7`}>{contactErrors.consent}</p>}
                       </div>
                     )}
                     <div className="border border-line bg-surface p-4 text-[13px] leading-relaxed text-soft">
@@ -1115,7 +1145,13 @@ export default function AuditWizard() {
                       </div>
                     </motion.div>
 
-                    {submitStatus === "saved" && <p className="text-xs text-mute">Análisis guardado.{emailSent ? " PDF enviado a tu email." : ""}</p>}
+                    {submitStatus === "saved" && (
+                      <p className="text-xs text-mute">
+                        Análisis recibido.
+                        {pdfSent && " PDF enviado a tu email."}
+                        {!pdfSent && draft.contact.wantsEmail && " El PDF no se ha enviado por email: descárgalo con el botón de arriba."}
+                      </p>
+                    )}
                     {submitStatus === "error" && <p className="text-xs text-mute">No se pudo guardar el análisis. El PDF sigue disponible en pantalla.</p>}
                   </div>
                 )}

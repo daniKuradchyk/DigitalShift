@@ -4,6 +4,7 @@ import { createHash } from "crypto";
 import { readFileSync } from "fs";
 import { join } from "path";
 import AuditReportPdf from "@/app/labs/analisis-gratis/AuditReportPdf";
+import { fetchWithDbTimeout } from "@/lib/db-timeout";
 import { auditSubmissionSchema, calculateAuditResult, type AuditSubmission } from "@/lib/labs/audit";
 import {
   sendCustomerLeadAcknowledgement,
@@ -69,7 +70,14 @@ function getSupabase() {
   }
   return createClient(url, serviceRole, {
     auth: { persistSession: false },
+    global: { fetch: fetchWithDbTimeout() },
   });
+}
+
+// Los errores de Supabase (PostgrestError) no son instancias de Error:
+// serializamos para no perder code/message/details en el log.
+function describeError(error: unknown) {
+  return error instanceof Error ? error.message : JSON.stringify(error, Object.getOwnPropertyNames(Object(error)));
 }
 
 function scoreToLeadScore(total: number): "alto" | "medio" | "bajo" {
@@ -188,7 +196,8 @@ async function syncLeadFromAudit(
 }
 
 async function maybeSendEmail(submission: AuditSubmission, report: ReturnType<typeof calculateAuditResult>) {
-  if (!submission.contact.email || !submission.contact.consent) return false;
+  const notSent = { emailSent: false, pdfSent: false };
+  if (!submission.contact.email || !submission.contact.consent) return notSent;
 
   try {
     const attachmentEnabled = process.env.LABS_AUDIT_EMAIL_ENABLED === "true";
@@ -227,7 +236,8 @@ async function maybeSendEmail(submission: AuditSubmission, report: ReturnType<ty
       };
     }
 
-    await sendCustomerLeadAcknowledgement(
+    // Devuelve false, sin lanzar, si falta la configuración de correo.
+    const emailSent = await sendCustomerLeadAcknowledgement(
       {
         source: "free_audit",
         name: contactName,
@@ -240,29 +250,43 @@ async function maybeSendEmail(submission: AuditSubmission, report: ReturnType<ty
       { attachment }
     );
 
-    return true;
+    return { emailSent, pdfSent: emailSent && attachment !== null };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("Audit email error:", message);
-    return false;
+    return notSent;
   }
 }
 
-async function maybeSendInternalLeadAlert(leadSyncResult: Awaited<ReturnType<typeof syncLeadFromAudit>>) {
-  if (!leadSyncResult?.created) return false;
+async function maybeSendInternalLeadAlert(
+  submission: AuditSubmission,
+  report: ReturnType<typeof calculateAuditResult>,
+  leadSyncResult: Awaited<ReturnType<typeof syncLeadFromAudit>>
+) {
+  const context = leadSyncResult?.context ?? buildAuditLeadContext(submission, report);
+  if (!context.email) return false; // análisis sin datos de contacto
+  if (leadSyncResult && !leadSyncResult.created) return false; // ya estaba en el CRM: allí queda actualizado
+
+  // Hay contacto y no consta que haya llegado al CRM (la base de datos falla o tarda, entera o solo `leads`):
+  // el email puede ser la única copia, así que lleva también la nota del CRM y el cuello de botella.
+  const storageFailed = !leadSyncResult;
+  const { bottleneck } = submission.operations;
+  const objective = storageFailed
+    ? [context.leadMessage, context.note, bottleneck && `Cuello de botella: ${bottleneck}`].filter(Boolean).join("\n\n")
+    : context.leadMessage;
 
   try {
-    await sendInternalLeadNotification({
+    // Devuelve false, sin lanzar, si falta la configuración de correo.
+    return await sendInternalLeadNotification({
       source: "free_audit",
-      name: leadSyncResult.context.contactName,
-      email: leadSyncResult.context.email,
-      phone: leadSyncResult.context.phone,
-      company: leadSyncResult.context.companyName,
+      name: context.contactName,
+      email: context.email,
+      phone: context.phone,
+      company: context.companyName,
       budget: null,
-      objective: leadSyncResult.context.leadMessage,
+      objective,
+      storageFailed,
     });
-
-    return true;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("Audit internal lead email error:", message);
@@ -335,21 +359,22 @@ export async function POST(request: Request) {
       leadSyncResult = await syncLeadFromAudit(supabase, submission, report);
       leadSynced = Boolean(leadSyncResult);
     } catch (leadError) {
-      const message = leadError instanceof Error ? leadError.message : String(leadError);
-      console.error("Audit CRM sync error:", message);
+      console.error("Audit CRM sync error:", describeError(leadError));
     }
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error("Audit insert error:", message);
+    console.error("Audit insert error:", describeError(err));
     insertFailed = true;
   }
 
-  if (insertFailed) {
+  const alertSent = await maybeSendInternalLeadAlert(submission, report, leadSyncResult);
+
+  // Como en /api/contact: solo devolvemos error si no ha quedado copia ni en la base ni por email.
+  // Va antes del acuse para no decirle a nadie «lo hemos recibido» si se ha perdido.
+  if (insertFailed && !alertSent) {
     return NextResponse.json({ ok: false, message: "No se pudo guardar el informe" }, { status: 500 });
   }
 
-  await maybeSendInternalLeadAlert(leadSyncResult);
-  const emailSent = await maybeSendEmail(submission, report);
+  const { emailSent, pdfSent } = await maybeSendEmail(submission, report);
 
   return NextResponse.json({
     ok: true,
@@ -357,6 +382,7 @@ export async function POST(request: Request) {
     report: report.report,
     scores: report.scores,
     emailSent,
+    pdfSent,
     leadSynced,
   });
 }
