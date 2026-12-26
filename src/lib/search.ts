@@ -90,11 +90,11 @@ function buildIndex(): IndexEntry[] {
       keywords: "analisis auditoria gratis diagnostico operativa digital informe",
     },
     {
-      title: "Calculadora de IRPF para autónomos",
+      title: "Calculadora de IRPF para autónomos y asalariados",
       href: "/herramientas/calculadora-irpf",
-      excerpt: "Estima tu cuota anual de IRPF como autónomo en estimación directa o por módulos.",
+      excerpt: "Estima tu IRPF de 2024, 2025 y 2026 con nómina, como autónomo o con las dos cosas.",
       type: "Herramienta",
-      keywords: "irpf autonomos impuestos cuota estimacion directa modulos hacienda",
+      keywords: "irpf autonomos impuestos cuota estimacion directa modulos hacienda renta declaracion sueldo pluriactividad",
     },
     {
       title: "Proyectos",

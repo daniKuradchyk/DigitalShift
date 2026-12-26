@@ -40,7 +40,7 @@ const DETAILS: Record<string, { needs: string; gets: string }> = {
   },
   "calculadora-irpf-autonomos": {
     needs: "Tus ingresos del año, los gastos deducibles, las cuotas a la Seguridad Social y las retenciones.",
-    gets: "Una estimación de lo que sale a pagar o a devolver en 2024 o 2025. No cubre País Vasco ni Navarra.",
+    gets: "Una estimación de lo que sale a pagar o a devolver en 2024, 2025 o 2026. No cubre País Vasco ni Navarra.",
   },
 };
 

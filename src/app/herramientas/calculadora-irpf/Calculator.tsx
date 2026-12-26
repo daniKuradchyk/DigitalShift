@@ -1,19 +1,19 @@
 ﻿"use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Button from "@/components/common/Button";
-import { calculateTax, getRules, type Bracket, type TaxInput, type TaxYear } from "@/lib/tax-engine";
+import { calculateTax, getRules, TAX_YEARS, type Bracket, type TaxInput, type TaxYear } from "@/lib/tax-engine";
 import {
   calculateModulosAssisted,
   calculateModulosSimple,
+  daysInYear,
   estimateModelo131Payments,
   estimateWithholding1Percent,
   getModulosDataset,
-  isWithholding1PercentActivity,
-  listWithholdingActivities,
   type ModulosActivity,
-  type ModulosYear,
 } from "@/lib/tax-engine/modulos";
+import { echoNumber, parseNumber } from "@/lib/numbers";
 
 type Situation = "employee" | "autonomo" | "pluri";
 type RetaMode = "annual" | "monthly";
@@ -57,14 +57,21 @@ const currencyFormatter = new Intl.NumberFormat("es-ES", {
   currency: "EUR",
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
+  useGrouping: "always",
 });
 
 const numberFormatter = new Intl.NumberFormat("es-ES", {
   minimumFractionDigits: 0,
   maximumFractionDigits: 2,
+  useGrouping: "always",
 });
 
 const CCAA_SCALES: Record<string, Bracket[] | undefined> = {};
+
+const jointHelp: Record<string, string> = {
+  marriage: "Suma los ingresos, los gastos y las retenciones de los dos. Si uno tiene nómina y el otro es autónomo, elige «Pluriactividad» en el paso A.",
+  singleParent: "Solo si tienes hijos menores contigo y no convives con el otro progenitor.",
+};
 
 const Icons = {
   user: (
@@ -133,24 +140,6 @@ const Icons = {
       <path d="M15 3h3a2 2 0 0 1 2 2v15" />
     </svg>
   ),
-  list: (
-    <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M8 6h13M8 12h13M8 18h13" />
-      <path d="M3 6h.01M3 12h.01M3 18h.01" />
-    </svg>
-  ),
-  alert: (
-    <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 8v5" />
-      <path d="M12 16h.01" />
-    </svg>
-  ),
-  check: (
-    <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m5 13 4 4L19 7" />
-    </svg>
-  ),
   plus: (
     <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 5v14M5 12h14" />
@@ -167,18 +156,11 @@ function formatNumber(value: number) {
 }
 
 function formatPercent(rate: number) {
-  return `${(rate * 100).toFixed(2).replace(/\\.00$/, "")}%`;
+  return `${formatNumber(rate * 100)} %`;
 }
 
 function toPositiveNumber(value: string) {
-  const normalized = value.replace(",", ".");
-  const parsed = Number.parseFloat(normalized);
-  if (!Number.isFinite(parsed)) return 0;
-  return Math.max(0, parsed);
-}
-
-function toOptionalNumber(value: string) {
-  return value.trim() === "" ? undefined : toPositiveNumber(value);
+  return parseNumber(value) ?? 0;
 }
 
 function clampInt(value: string, min: number, max: number) {
@@ -192,7 +174,7 @@ function createId() {
 
 /* ── Clases compartidas del sistema corporativo ───────────────── */
 const fieldLabel = "block text-sm font-medium text-ink";
-const fieldInput = "h-10 w-full px-3 text-sm text-ink disabled:opacity-50";
+const fieldInput = "h-10 w-full px-3 text-sm text-ink";
 const fieldHelp = "text-xs leading-relaxed text-mute";
 const eyebrow = "text-xs font-semibold uppercase tracking-[0.14em] text-mute";
 const panelCard = "rounded-[4px] border border-line bg-page p-5";
@@ -209,12 +191,11 @@ type NumberFieldProps = {
   onChange: (value: string) => void;
   help?: string;
   placeholder?: string;
-  min?: number;
-  step?: string;
+  integer?: boolean;
   suffix?: string;
-  disabled?: boolean;
 };
 
+// type="text": con type="number" el navegador lee «18.000» como 18.
 function NumberField({
   id,
   label,
@@ -222,10 +203,8 @@ function NumberField({
   onChange,
   help,
   placeholder,
-  min = 0,
-  step = "0.01",
+  integer = false,
   suffix,
-  disabled,
 }: NumberFieldProps) {
   return (
     <div className="space-y-1.5">
@@ -235,14 +214,14 @@ function NumberField({
       <div className="relative">
         <input
           id={id}
-          type="number"
-          inputMode="decimal"
-          min={min}
-          step={step}
+          type="text"
+          inputMode={integer ? "numeric" : "decimal"}
+          autoComplete="off"
           value={value}
-          disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
+          onBlur={() => onChange(echoNumber(value, integer))}
           placeholder={placeholder}
+          aria-describedby={help ? `${id}-help` : undefined}
           className={`${fieldInput} ${suffix ? "pr-12" : ""}`}
         />
         {suffix ? (
@@ -251,7 +230,7 @@ function NumberField({
           </span>
         ) : null}
       </div>
-      {help ? <p className={fieldHelp}>{help}</p> : null}
+      {help ? <p id={`${id}-help`} className={fieldHelp}>{help}</p> : null}
     </div>
   );
 }
@@ -263,9 +242,7 @@ type TextFieldProps = {
   onChange: (value: string) => void;
   help?: string;
   placeholder?: string;
-  disabled?: boolean;
   listId?: string;
-  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
 };
 
 function TextField({
@@ -275,9 +252,7 @@ function TextField({
   onChange,
   help,
   placeholder,
-  disabled,
   listId,
-  inputMode = "text",
 }: TextFieldProps) {
   return (
     <div className="space-y-1.5">
@@ -287,15 +262,14 @@ function TextField({
       <input
         id={id}
         type="text"
-        inputMode={inputMode}
         value={value}
-        disabled={disabled}
         list={listId}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
+        aria-describedby={help ? `${id}-help` : undefined}
         className={fieldInput}
       />
-      {help ? <p className={fieldHelp}>{help}</p> : null}
+      {help ? <p id={`${id}-help`} className={fieldHelp}>{help}</p> : null}
     </div>
   );
 }
@@ -320,6 +294,7 @@ function SelectField({ id, label, value, onChange, options, help }: SelectFieldP
           id={id}
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          aria-describedby={help ? `${id}-help` : undefined}
           className={`${fieldInput} appearance-none pr-10`}
         >
           {options.map((option) => (
@@ -334,7 +309,7 @@ function SelectField({ id, label, value, onChange, options, help }: SelectFieldP
           </svg>
         </span>
       </div>
-      {help ? <p className={fieldHelp}>{help}</p> : null}
+      {help ? <p id={`${id}-help`} className={fieldHelp}>{help}</p> : null}
     </div>
   );
 }
@@ -448,9 +423,10 @@ function StepHeader({ stepId, title, description, icon }: StepHeaderProps) {
 }
 
 export default function Calculator() {
+  const panel = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [situation, setSituation] = useState<Situation>("employee");
-  const [year, setYear] = useState<TaxYear>(2024);
+  const [year, setYear] = useState<TaxYear>(TAX_YEARS[0]);
   const [region, setRegion] = useState("comun");
   const [ccaa, setCcaa] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -461,6 +437,7 @@ export default function Calculator() {
   const [workExpenses, setWorkExpenses] = useState("");
   const [otherPayers, setOtherPayers] = useState<OtherPayer[]>([]);
   const [savingsIncome, setSavingsIncome] = useState("");
+  const [savingsWithhold, setSavingsWithhold] = useState("");
 
   const [autoIncome, setAutoIncome] = useState("");
   const [autoExpenses, setAutoExpenses] = useState("");
@@ -468,15 +445,14 @@ export default function Calculator() {
   const [autoModelo130, setAutoModelo130] = useState("");
   const [autonomoMode, setAutonomoMode] = useState<"directa" | "modulos">("directa");
   const [modulosMode, setModulosMode] = useState<"simple" | "asistido">("simple");
-  const [modulosYear, setModulosYear] = useState<ModulosYear>(2025);
   const [modulosNetAnnual, setModulosNetAnnual] = useState("");
-  const [modulosDays, setModulosDays] = useState("365");
+  const [modulosQuarter, setModulosQuarter] = useState("1");
+  const [modulosDays, setModulosDays] = useState("");
   const [modulosNetProrated, setModulosNetProrated] = useState(false);
   const [modulosPayments131, setModulosPayments131] = useState("");
   const [modulosRetentions, setModulosRetentions] = useState("");
   const [modulosWithholdingApplies, setModulosWithholdingApplies] = useState(false);
   const [modulosWithholdingBase, setModulosWithholdingBase] = useState("");
-  const [modulosWithholdingSearch, setModulosWithholdingSearch] = useState("");
   const [modulosEmployeeCount, setModulosEmployeeCount] = useState("0");
   const [modulosIncomeTotal, setModulosIncomeTotal] = useState("");
   const [modulosInvoiceTotal, setModulosInvoiceTotal] = useState("");
@@ -491,9 +467,12 @@ export default function Calculator() {
   const [retaMonthly, setRetaMonthly] = useState("");
 
   const [age, setAge] = useState("30");
+  const [spouseAge, setSpouseAge] = useState("");
   const [jointType, setJointType] = useState("individual");
   const [dependents, setDependents] = useState("0");
   const [dependentsUnder3, setDependentsUnder3] = useState("0");
+  const [dependentsSharedChoice, setDependentsShared] = useState("");
+  const dependentsShared = dependentsSharedChoice || (jointType === "singleParent" ? "alone" : "shared");
   const [otherIncome, setOtherIncome] = useState("");
 
   const [officeArea, setOfficeArea] = useState("");
@@ -511,7 +490,7 @@ export default function Calculator() {
   const showWork = situation === "employee" || situation === "pluri";
   const showAutonomo = situation === "autonomo" || situation === "pluri";
   const isModulos = showAutonomo && autonomoMode === "modulos";
-  const modulosDataset = useMemo(() => getModulosDataset(modulosYear), [modulosYear]);
+  const modulosDataset = useMemo(() => getModulosDataset(year), [year]);
   const modulosActivities = modulosDataset.activities;
   const modulosActivity = useMemo<ModulosActivity | null>(() => {
     if (!modulosActivityIae) return null;
@@ -533,23 +512,10 @@ export default function Calculator() {
   const workGrossTotal = toPositiveNumber(workGross) + otherTotals.gross;
   const workWithholdTotal = toPositiveNumber(workWithhold) + otherTotals.withhold;
   const workSsTotal = toPositiveNumber(workSs) + otherTotals.ss;
-  const modulosDaysValue = clampInt(modulosDays, 0, 365);
-  const modulosEmployeesValue = clampInt(modulosEmployeeCount, 0, 99);
-  const modulosWithholdingList = useMemo(() => listWithholdingActivities(modulosYear), [modulosYear]);
-  const modulosWithholdingMatches = useMemo(() => {
-    const query = modulosWithholdingSearch.trim().toLowerCase();
-    if (!query) return [];
-    return modulosWithholdingList.filter((item) => {
-      return item.iaeGroupOrEpigrafe.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
-    }).slice(0, 6);
-  }, [modulosWithholdingList, modulosWithholdingSearch]);
+  const modulosDaysValue = parseNumber(modulosDays);
   const modulosActivityOptions = useMemo(() => {
     return modulosActivities.map((activity) => `${activity.iae} - ${activity.name}`);
   }, [modulosActivities]);
-  const modulosWithholdingOptions = useMemo(() => {
-    return modulosWithholdingList.map((item) => `${item.iaeGroupOrEpigrafe} - ${item.name}`);
-  }, [modulosWithholdingList]);
-  const modulosActivityHasWithholding = modulosActivity ? isWithholding1PercentActivity(modulosActivity.iae, modulosYear) : false;
   const modulosModuleValuesNumeric = useMemo(() => {
     if (!modulosActivity) return {};
     return modulosActivity.modules.reduce<Record<string, number>>((acc, module) => {
@@ -557,44 +523,37 @@ export default function Calculator() {
       return acc;
     }, {});
   }, [modulosActivity, modulosModuleValues]);
-  const modulosIndexMultipliers = useMemo(() => {
-    if (!modulosActivity?.specialIndices?.length) return {};
-    return modulosActivity.specialIndices.reduce<Record<string, number>>((acc, index) => {
-      const fallback = index.options[0]?.multiplier ?? 1;
-      acc[index.key] = toPositiveNumber(modulosIndexValues[index.key] ?? String(fallback)) || fallback;
-      return acc;
-    }, {});
-  }, [modulosActivity, modulosIndexValues]);
   const modulosAssistedResult = useMemo(() => {
     if (!modulosActivity) return null;
     return calculateModulosAssisted({
-      year: modulosYear,
+      year,
       activity: modulosActivity,
       moduleValues: modulosModuleValuesNumeric,
-      indexMultipliers: modulosIndexMultipliers,
+      indexValues: modulosIndexValues,
       daysActive: modulosDaysValue,
       minorations: toPositiveNumber(modulosMinorations),
       amortizations: toPositiveNumber(modulosAmortizations),
     });
   }, [
     modulosActivity,
-    modulosYear,
+    year,
     modulosModuleValuesNumeric,
-    modulosIndexMultipliers,
+    modulosIndexValues,
     modulosDaysValue,
     modulosMinorations,
     modulosAmortizations,
   ]);
   const modulosSimpleResult = useMemo(() => {
     return calculateModulosSimple({
+      year,
       netAnnual: toPositiveNumber(modulosNetAnnual),
+      quarter: modulosQuarter === "4" ? 4 : 1,
       daysActive: modulosDaysValue,
       isProrated: modulosNetProrated,
     });
-  }, [modulosNetAnnual, modulosDaysValue, modulosNetProrated]);
-  const modulosNetValue = isModulos
-    ? (modulosMode === "simple" ? modulosSimpleResult.net : modulosAssistedResult?.net ?? 0)
-    : 0;
+  }, [year, modulosNetAnnual, modulosQuarter, modulosDaysValue, modulosNetProrated]);
+  const modulosResult = modulosMode === "simple" ? modulosSimpleResult : modulosAssistedResult;
+  const modulosNetValue = isModulos ? (modulosResult?.net ?? 0) : 0;
   const modulosWithholdingManual = toPositiveNumber(modulosRetentions);
   const modulosWithholdingManualProvided = modulosRetentions.trim() !== "";
   const modulosWithholdingEstimate = modulosWithholdingApplies
@@ -603,12 +562,12 @@ export default function Calculator() {
   const modulosWithholdingTotal = modulosWithholdingManualProvided ? modulosWithholdingManual : modulosWithholdingEstimate;
   const modulosPaymentsManual = toPositiveNumber(modulosPayments131);
   const modulosPaymentsManualProvided = modulosPayments131.trim() !== "";
-  const modulosPaymentBase = modulosMode === "simple" ? modulosSimpleResult.base : modulosAssistedResult?.reduced ?? 0;
-  const modulosPaymentsEstimate = estimateModelo131Payments({
-    rendimiento: modulosPaymentBase,
-    daysActive: modulosMode === "simple" && modulosNetProrated ? 365 : modulosDaysValue,
-    employees: modulosEmployeesValue,
-  });
+  const modulosEmployeesValue = modulosMode === "simple"
+    ? toPositiveNumber(modulosEmployeeCount)
+    : (modulosModuleValuesNumeric.personal_asalariado ?? 0);
+  const modulosPaymentsEstimate = modulosResult
+    ? estimateModelo131Payments(modulosResult, modulosEmployeesValue, year, modulosWithholdingTotal)
+    : 0;
   const modulosPaymentsTotal = modulosPaymentsManualProvided ? modulosPaymentsManual : modulosPaymentsEstimate;
 
   const officeDeduction = useMemo(() => {
@@ -631,32 +590,33 @@ export default function Calculator() {
       + abroadOver * limits.abroadOvernight;
   }, [mealsSpainNoOvernight, mealsSpainOvernight, mealsAbroadNoOvernight, mealsAbroadOvernight, rules]);
 
+  const modulosQuartersDiffer = new Set(rules.modulos.installmentReductions).size > 1;
+
   const helpersTotal = autonomoMode === "directa" ? (includeOffice ? officeDeduction : 0) + (includeMeals ? mealsDeduction : 0) : 0;
   const autoExpensesTotal = autonomoMode === "directa" ? toPositiveNumber(autoExpenses) + helpersTotal : 0;
 
   const retaAnnualValue = retaMode === "monthly" ? toPositiveNumber(retaMonthly) * 12 : toPositiveNumber(retaAnnual);
   const retaValue = autonomoMode === "directa" ? retaAnnualValue : 0;
-  const dependentsCount = clampInt(dependents, 0, 4);
-  const dependentsUnder3Count = clampInt(dependentsUnder3, 0, dependentsCount);
+  const dependentsUnder3Count = clampInt(dependentsUnder3, 0, 20);
+  const dependentsCount = clampInt(dependents, dependentsUnder3Count, 20);
 
-  const ccaaScale = ccaa ? CCAA_SCALES[ccaa] : undefined;
-  const useCombinedScale = !ccaaScale;
+  const regionalScale = ccaa ? CCAA_SCALES[ccaa] : undefined;
 
   const autoIncomeValue = autonomoMode === "modulos" ? modulosNetValue : toPositiveNumber(autoIncome);
-  const canCalculate = region === "comun" && (workGrossTotal > 0 || autoIncomeValue > 0 || toPositiveNumber(savingsIncome) > 0);
+  const canCalculate = region === "comun" && ((showWork && workGrossTotal > 0) || (showAutonomo && autoIncomeValue !== 0) || toPositiveNumber(savingsIncome) > 0);
 
   const taxInput = useMemo<TaxInput>(() => {
     return {
       year,
-      useCombinedScale,
-      generalScaleOverride: ccaaScale,
+      regionalScale,
       savingsIncome: toPositiveNumber(savingsIncome),
+      savingsWithhold: toPositiveNumber(savingsWithhold),
       work: showWork
         ? {
             gross: workGrossTotal,
             withhold: workWithholdTotal,
             ss: workSsTotal,
-            otherExpenses: toOptionalNumber(workExpenses),
+            otherExpenses: toPositiveNumber(workExpenses),
           }
         : null,
       autonomo: showAutonomo
@@ -680,18 +640,20 @@ export default function Calculator() {
             }
         : null,
       personal: {
-        age: Math.max(0, Math.floor(toPositiveNumber(age))),
+        age: Math.floor(toPositiveNumber(age)),
+        spouseAge: Math.floor(toPositiveNumber(spouseAge)),
         dependents: dependentsCount,
         dependentsUnder3: dependentsUnder3Count,
+        dependentsShared: dependentsShared === "shared",
         jointType: jointType as "individual" | "marriage" | "singleParent",
         otherIncome: toPositiveNumber(otherIncome),
       },
     };
   }, [
     year,
-    useCombinedScale,
-    ccaaScale,
+    regionalScale,
     savingsIncome,
+    savingsWithhold,
     showWork,
     showAutonomo,
     workGrossTotal,
@@ -708,8 +670,10 @@ export default function Calculator() {
     modulosPaymentsTotal,
     modulosNetValue,
     age,
+    spouseAge,
     dependentsCount,
     dependentsUnder3Count,
+    dependentsShared,
     jointType,
     otherIncome,
   ]);
@@ -722,27 +686,50 @@ export default function Calculator() {
   const warnings = useMemo(() => {
     const list: string[] = [];
     if (region !== "comun") {
-      list.push("Régimen foral no soportado. Este estimador solo cubre régimen común (AEAT).");
+      list.push("País Vasco y Navarra tienen su propio impuesto: esta calculadora solo cubre el régimen común (AEAT).");
     }
     if (isModulos) {
-      list.push("Módulo seleccionado: el rendimiento se estima por parámetros, no por ingresos y gastos reales.");
-      const totalIncome = toPositiveNumber(modulosIncomeTotal);
-      const invoiceIncome = toPositiveNumber(modulosInvoiceTotal);
-      if (totalIncome > 150000) {
-        list.push("Aviso: ingresos totales superiores a 150.000 EUR pueden excluir de módulos.");
+      const { maxIncome, maxBusinessIncome } = rules.modulos;
+      list.push("En módulos, el rendimiento sale de los parámetros de la actividad, no de los ingresos y gastos reales.");
+      if (toPositiveNumber(modulosIncomeTotal) > maxIncome) {
+        list.push(`Con más de ${formatNumber(maxIncome)} EUR de ingresos al año, quedas fuera de módulos el año siguiente.`);
       }
-      if (invoiceIncome > 75000) {
-        list.push("Aviso: ingresos a empresas/profesionales superiores a 75.000 EUR pueden excluir de módulos.");
+      if (toPositiveNumber(modulosInvoiceTotal) > maxBusinessIncome) {
+        list.push(`Con más de ${formatNumber(maxBusinessIncome)} EUR facturados a empresas o profesionales, quedas fuera de módulos el año siguiente.`);
+      }
+      const staff = (modulosModuleValuesNumeric.personal_asalariado ?? 0) + (modulosModuleValuesNumeric.personal_no_asalariado ?? 0);
+      if (modulosMode === "asistido" && modulosActivity?.maxStaff && staff > modulosActivity.maxStaff) {
+        list.push(`Esta actividad admite como máximo ${modulosActivity.maxStaff} personas, contando al titular, para seguir en módulos.`);
+      }
+      if (modulosMode === "asistido" && modulosIndexValues.pequena_dimension?.startsWith("sin-") && (modulosModuleValuesNumeric.personal_asalariado ?? 0) > 0) {
+        list.push("Has puesto personal asalariado y el índice «sin asalariados»: con una o dos personas contratadas es 0,90.");
       }
     }
     if (showAutonomo && helpersTotal > 0) {
       list.push("Has sumado suministros o manutención: revisa que los importes sean correctos y se puedan justificar.");
     }
+    if (result && dependentsCount > 0) {
+      list.push("Aquí no se calculan otras ayudas por hijos: la deducción por maternidad (si alguno tuvo menos de 3 años en algún mes del año), la de familia numerosa y la de familia monoparental con dos hijos.");
+    }
     if (result?.warnings?.length) {
       list.push(...result.warnings);
     }
     return list;
-  }, [region, showAutonomo, helpersTotal, isModulos, modulosIncomeTotal, modulosInvoiceTotal, result]);
+  }, [
+    region,
+    showAutonomo,
+    helpersTotal,
+    isModulos,
+    rules,
+    modulosMode,
+    modulosActivity,
+    modulosModuleValuesNumeric,
+    modulosIndexValues,
+    modulosIncomeTotal,
+    modulosInvoiceTotal,
+    dependentsCount,
+    result,
+  ]);
 
   function addOtherPayer() {
     setOtherPayers((prev) => [...prev, { id: createId(), gross: "", withhold: "", ss: "" }]);
@@ -768,11 +755,11 @@ export default function Calculator() {
 
   function validateStep(current: number) {
     if (current === 1) {
-      if (showWork && workGrossTotal <= 0) {
+      if (showWork && workGrossTotal <= 0 && !(situation === "employee" && toPositiveNumber(savingsIncome) > 0)) {
         return "Introduce el salario bruto anual para cuenta ajena.";
       }
       if (showAutonomo) {
-        if (autonomoMode === "directa" && toPositiveNumber(autoIncome) <= 0) {
+        if (autonomoMode === "directa" && toPositiveNumber(autoIncome) <= 0 && !(showWork && workGrossTotal > 0 && autoExpensesTotal + retaValue > 0)) {
           return "Introduce los ingresos anuales de autónomo.";
         }
         if (autonomoMode === "modulos") {
@@ -786,11 +773,20 @@ export default function Calculator() {
       }
     }
     if (current === 2) {
-      if (toPositiveNumber(age) <= 0) {
+      if (toPositiveNumber(age) <= 0 || toPositiveNumber(age) > 120 || (jointType === "marriage" && toPositiveNumber(spouseAge) > 120)) {
         return "Introduce una edad válida.";
       }
     }
     return null;
+  }
+
+  function goTo(next: number) {
+    flushSync(() => {
+      setError(null);
+      setStep(next);
+    });
+    panel.current?.focus({ preventScroll: true });
+    panel.current?.scrollIntoView();
   }
 
   function goNext() {
@@ -799,13 +795,11 @@ export default function Calculator() {
       setError(message);
       return;
     }
-    setError(null);
-    setStep((prev) => Math.min(prev + 1, steps.length - 1));
+    goTo(Math.min(step + 1, steps.length - 1));
   }
 
   function goBack() {
-    setError(null);
-    setStep((prev) => Math.max(prev - 1, 0));
+    goTo(Math.max(step - 1, 0));
   }
 
   const nextLabel = step === steps.length - 2 ? "Ver resultado" : "Siguiente";
@@ -834,7 +828,7 @@ export default function Calculator() {
                 <li key={s.id}>
                   <button
                     type="button"
-                    onClick={() => setStep(index)}
+                    onClick={() => { setError(null); setStep(index); }}
                     className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
                       isActive ? "bg-surface" : "hover:bg-surface"
                     }`}
@@ -866,7 +860,7 @@ export default function Calculator() {
         <p className="mt-3 text-xs leading-relaxed text-mute">Sin registro. Datos calculados en tu navegador.</p>
       </nav>
 
-      <div className="order-2 min-w-0 xl:order-none">
+      <div ref={panel} tabIndex={-1} role="group" aria-label={`Paso ${steps[step].id}: ${steps[step].title}`} className="order-2 min-w-0 scroll-mt-24 outline-none xl:order-none">
         <div className="rounded-[4px] border border-line bg-page">
           {/* Cabecera del panel con progreso */}
           <div className="border-b border-line">
@@ -893,6 +887,7 @@ export default function Calculator() {
                 icon={Icons.user}
               />
               <fieldset className="grid gap-3 xl:grid-cols-3">
+                <legend className="sr-only">Situación</legend>
                 <RadioCard
                   name="situation"
                   value="employee"
@@ -928,10 +923,7 @@ export default function Calculator() {
                   label="Año fiscal"
                   value={String(year)}
                   onChange={(value) => setYear(Number(value) as TaxYear)}
-                  options={[
-                    { value: "2024", label: "2024" },
-                    { value: "2025", label: "2025" },
-                  ]}
+                  options={TAX_YEARS.map((option) => ({ value: String(option), label: String(option) }))}
                 />
                 <SelectField
                   id="region"
@@ -940,7 +932,7 @@ export default function Calculator() {
                   onChange={setRegion}
                   options={[
                     { value: "comun", label: "Régimen común (AEAT)" },
-                    { value: "foral", label: "País Vasco / Navarra (no soportado)" },
+                    { value: "foral", label: "Foral (País Vasco y Navarra)" },
                   ]}
                 />
               </div>
@@ -951,12 +943,12 @@ export default function Calculator() {
                 value={ccaa}
                 onChange={setCcaa}
                 options={ccaaOptions}
-                help="Todavía no cambia el resultado: la parte autonómica se calcula igual que la estatal."
+                help="Todavía no cambia el resultado: la parte autonómica se calcula con la escala general, la misma para todas."
               />
 
               {region !== "comun" ? (
                 <div className="border-l-2 border-brand bg-surface px-4 py-3 text-sm leading-relaxed text-soft">
-                  Régimen foral no soportado. La herramienta está preparada solo para régimen común.
+                  País Vasco y Navarra tienen su propio impuesto: esta calculadora solo cubre el régimen común (AEAT).
                 </div>
               ) : null}
             </div>
@@ -979,7 +971,7 @@ export default function Calculator() {
                     <div className="flex items-start gap-3">
                       <IconBadge>{Icons.briefcase}</IconBadge>
                       <div>
-                        <h5 className="text-base font-semibold tracking-tight text-ink">Cuenta ajena</h5>
+                        <h5 aria-level={3} className="text-base font-semibold tracking-tight text-ink">Cuenta ajena</h5>
                         <p className="mt-0.5 text-xs leading-relaxed text-mute">Incluye nómina principal y otros pagadores.</p>
                       </div>
                     </div>
@@ -992,11 +984,10 @@ export default function Calculator() {
                       <NumberField id="work-ss" label="Cotizaciones SS trabajador" value={workSs} onChange={setWorkSs} suffix="EUR" />
                       <NumberField
                         id="work-expenses"
-                        label="Otros gastos deducibles"
+                        label="Sindicato, colegio y defensa jurídica"
                         value={workExpenses}
                         onChange={setWorkExpenses}
-                        placeholder={String(rules.defaultWorkExpense)}
-                        help="Si lo dejas vacío, se usan 2000 EUR por defecto."
+                        help={`Aparte de los ${formatNumber(rules.generalWorkExpense)} EUR generales, que ya se restan. Topes: colegio obligatorio, 500 EUR; defensa jurídica, 300 EUR.`}
                         suffix="EUR"
                       />
                     </div>
@@ -1016,7 +1007,7 @@ export default function Calculator() {
                       ) : (
                         <div className="space-y-3">
                           {otherPayers.map((payer, index) => (
-                            <div key={payer.id} className="grid gap-3 xl:grid-cols-[1fr_1fr_1fr_auto] items-end">
+                            <div key={payer.id} role="group" aria-label={`Pagador ${index + 2}`} className="grid gap-3 xl:grid-cols-[1fr_1fr_1fr_auto] items-end">
                               <NumberField
                                 id={`payer-${payer.id}-gross`}
                                 label={`Pagador ${index + 2} - bruto`}
@@ -1065,7 +1056,7 @@ export default function Calculator() {
                     <div className="flex items-start gap-3">
                       <IconBadge>{Icons.bolt}</IconBadge>
                       <div>
-                        <h5 className="text-base font-semibold tracking-tight text-ink">Autónomo</h5>
+                        <h5 aria-level={3} className="text-base font-semibold tracking-tight text-ink">Autónomo</h5>
                         <p className="mt-0.5 text-xs leading-relaxed text-mute">Selecciona si tributas en estimación directa o por módulos.</p>
                       </div>
                     </div>
@@ -1076,17 +1067,15 @@ export default function Calculator() {
                     <button
                       type="button"
                       onClick={() => setAutonomoMode("directa")}
+                      aria-pressed={autonomoMode === "directa"}
                       className={`${chipBase} ${autonomoMode === "directa" ? chipOn : chipOff}`}
                     >
-                      Estimación directa
+                      Estimación directa simplificada
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setAutonomoMode("modulos");
-                        setIncludeOffice(false);
-                        setIncludeMeals(false);
-                      }}
+                      onClick={() => setAutonomoMode("modulos")}
+                      aria-pressed={autonomoMode === "modulos"}
                       className={`${chipBase} ${autonomoMode === "modulos" ? chipOn : chipOff}`}
                     >
                       Módulos (estimación objetiva)
@@ -1116,6 +1105,7 @@ export default function Calculator() {
                             <button
                               type="button"
                               onClick={() => setRetaMode("annual")}
+                              aria-pressed={retaMode === "annual"}
                               className={`${chipBase} ${retaMode === "annual" ? chipOn : chipOff}`}
                             >
                               Total anual
@@ -1123,6 +1113,7 @@ export default function Calculator() {
                             <button
                               type="button"
                               onClick={() => setRetaMode("monthly")}
+                              aria-pressed={retaMode === "monthly"}
                               className={`${chipBase} ${retaMode === "monthly" ? chipOn : chipOff}`}
                             >
                               Estimar con cuota mensual
@@ -1138,7 +1129,7 @@ export default function Calculator() {
                             value={retaMonthly}
                             onChange={setRetaMonthly}
                             suffix="EUR"
-                            help="Se calcula anual = mensual x 12. Consulta la tabla oficial si lo necesitas."
+                            help="Multiplicamos la cuota mensual por 12."
                           />
                         )}
                       </div>
@@ -1154,19 +1145,13 @@ export default function Calculator() {
                       </div>
 
                       <div className="grid gap-4 xl:grid-cols-2">
-                        <SelectField
-                          id="modulos-year"
-                          label="Año fiscal (módulos)"
-                          value={String(modulosYear)}
-                          onChange={(value) => setModulosYear(Number(value) as ModulosYear)}
-                          options={[{ value: "2025", label: "2025" }]}
-                        />
                         <div className="space-y-2">
                           <p className="text-sm font-semibold text-ink">Modo de entrada</p>
                           <div className="flex flex-wrap gap-2">
                             <button
                               type="button"
                               onClick={() => setModulosMode("simple")}
+                              aria-pressed={modulosMode === "simple"}
                               className={`${chipBase} ${modulosMode === "simple" ? chipOn : chipOff}`}
                             >
                               Simple (recomendado)
@@ -1174,12 +1159,13 @@ export default function Calculator() {
                             <button
                               type="button"
                               onClick={() => setModulosMode("asistido")}
+                              aria-pressed={modulosMode === "asistido"}
                               className={`${chipBase} ${modulosMode === "asistido" ? chipOn : chipOff}`}
                             >
                               Asistido
                             </button>
                           </div>
-                          <p className={fieldHelp}>El modo simple usa tu rendimiento anual del Modelo 131.</p>
+                          <p className={fieldHelp}>El modo simple usa tu rendimiento anual del Modelo 131. No sirve para actividades agrícolas, ganaderas ni forestales.</p>
                         </div>
                       </div>
 
@@ -1193,12 +1179,27 @@ export default function Calculator() {
                               onChange={setModulosNetAnnual}
                               suffix="EUR"
                             />
+                            {modulosQuartersDiffer ? (
+                              <SelectField
+                                id="modulos-quarter"
+                                label="Trimestre del que sale ese dato"
+                                value={modulosQuarter}
+                                onChange={setModulosQuarter}
+                                options={[
+                                  { value: "1", label: "Primero, segundo o tercero" },
+                                  { value: "4", label: "Cuarto" },
+                                ]}
+                                help={`En ${year} el cuarto ya lleva la reducción del ${formatPercent(rules.modulos.generalReduction)}; los otros, la del ${formatPercent(rules.modulos.installmentReductions[0])}.`}
+                              />
+                            ) : null}
                             <NumberField
                               id="modulos-days"
                               label="Días de actividad en el año"
                               value={modulosDays}
                               onChange={setModulosDays}
-                              step="1"
+                              placeholder={String(daysInYear(year))}
+                              help="Vacío, cuenta el año entero."
+                              integer
                             />
                           </div>
                           <Toggle
@@ -1236,26 +1237,29 @@ export default function Calculator() {
                                     value={modulosModuleValues[module.key] ?? ""}
                                     onChange={(value) => setModulosModuleValues((prev) => ({ ...prev, [module.key]: value }))}
                                     suffix={module.unit}
-                                    step="0.01"
                                   />
                                 ))}
                               </div>
 
-                              {modulosActivity.specialIndices?.length ? (
-                                <div className="grid gap-4 xl:grid-cols-2">
-                                  {modulosActivity.specialIndices.map((index) => (
-                                    <SelectField
-                                      key={index.key}
-                                      id={`indice-${index.key}`}
-                                      label={index.label}
-                                      value={modulosIndexValues[index.key] ?? String(index.options[0]?.multiplier ?? 1)}
-                                      onChange={(value) => setModulosIndexValues((prev) => ({ ...prev, [index.key]: value }))}
-                                      options={index.options.map((option) => ({
-                                        value: String(option.multiplier),
-                                        label: `${option.label} (${formatPercent(option.multiplier)})`,
-                                      }))}
-                                    />
-                                  ))}
+                              {modulosActivity.indices?.length ? (
+                                <div className="grid gap-4">
+                                  {modulosActivity.indices.map((index) => {
+                                    const chosen =
+                                      index.options.find((option) => option.value === modulosIndexValues[index.key]) ?? index.options[0];
+                                    const effect =
+                                      chosen.multiplier === 1 ? "No cambia el rendimiento." : `Multiplica el rendimiento por ${formatNumber(chosen.multiplier)}.`;
+                                    return (
+                                      <SelectField
+                                        key={index.key}
+                                        id={`indice-${index.key}`}
+                                        label={index.label}
+                                        value={chosen.value}
+                                        onChange={(value) => setModulosIndexValues((prev) => ({ ...prev, [index.key]: value }))}
+                                        options={index.options}
+                                        help={index.help ? `${effect} ${index.help}` : effect}
+                                      />
+                                    );
+                                  })}
                                 </div>
                               ) : null}
 
@@ -1282,20 +1286,15 @@ export default function Calculator() {
                                   label="Días de actividad en el año"
                                   value={modulosDays}
                                   onChange={setModulosDays}
-                                  step="1"
-                                />
-                                <NumberField
-                                  id="modulos-employee-count"
-                                  label="Personas asalariadas (para estimar pagos 131)"
-                                  value={modulosEmployeeCount}
-                                  onChange={setModulosEmployeeCount}
-                                  step="1"
+                                  placeholder={String(daysInYear(year))}
+                                  help="Vacío, cuenta el año entero. Escribe personas (1 = 1.800 horas al año) y superficie como si abrieras todo el año: se prorratean por estos días. La electricidad, la consumida."
+                                  integer
                                 />
                               </div>
                             </div>
                           ) : (
                             <div className={mutedBlock}>
-                              Selecciona una actividad para mostrar los módulos. El listado es parcial y ampliable en el dataset.
+                              De momento solo está el quiosco de prensa (659.4). Para otras actividades, usa el modo simple.
                             </div>
                           )}
                         </div>
@@ -1312,7 +1311,7 @@ export default function Calculator() {
                             value={modulosPayments131}
                             onChange={setModulosPayments131}
                             suffix="EUR"
-                            help="Si lo dejas vacío, se estiman según el rendimiento."
+                            help="Los cuatro trimestres. Si lo dejas vacío, se estiman con el rendimiento de este año, ya restadas las retenciones."
                           />
                           <NumberField
                             id="modulos-retentions"
@@ -1327,7 +1326,6 @@ export default function Calculator() {
                               label="Personas asalariadas (para estimar pagos 131)"
                               value={modulosEmployeeCount}
                               onChange={setModulosEmployeeCount}
-                              step="1"
                             />
                           ) : null}
                         </div>
@@ -1335,22 +1333,14 @@ export default function Calculator() {
                         <div className="mt-3">
                           <Toggle
                             label="Mi actividad aplica retención del 1% en módulos"
-                            description="Solo algunas actividades empresariales."
+                            description="Solo el transporte de mercancías por carretera (722) y las mudanzas (757)."
                             checked={modulosWithholdingApplies}
                             onChange={() => setModulosWithholdingApplies((prev) => !prev)}
                           />
                         </div>
 
-                        <div className="mt-3 grid gap-4 xl:grid-cols-2">
-                          <TextField
-                            id="modulos-withholding-search"
-                            label="Buscar actividad con retención 1% (opcional)"
-                            value={modulosWithholdingSearch}
-                            onChange={setModulosWithholdingSearch}
-                            listId="modulos-withholding-list"
-                            placeholder="IAE o actividad"
-                          />
-                          {modulosWithholdingApplies ? (
+                        {modulosWithholdingApplies ? (
+                          <div className="mt-3 grid gap-4 xl:grid-cols-2">
                             <NumberField
                               id="modulos-withholding-base"
                               label="Base facturada sujeta a retención 1%"
@@ -1358,23 +1348,6 @@ export default function Calculator() {
                               onChange={setModulosWithholdingBase}
                               suffix="EUR"
                             />
-                          ) : null}
-                        </div>
-                        <datalist id="modulos-withholding-list">
-                          {modulosWithholdingOptions.map((option) => (
-                            <option key={option} value={option} />
-                          ))}
-                        </datalist>
-
-                        {modulosWithholdingMatches.length > 0 ? (
-                          <div className={`mt-3 ${mutedBlock}`}>
-                            Coincidencias:{" "}
-                            {modulosWithholdingMatches.map((item) => `${item.iaeGroupOrEpigrafe} ${item.name}`).join(" | ")}
-                          </div>
-                        ) : null}
-                        {modulosActivityHasWithholding ? (
-                          <div className={`mt-3 ${noteBlock}`}>
-                            Esta actividad aparece en la lista de retención 1%. Activa la retención si aplica a tu facturación.
                           </div>
                         ) : null}
                       </div>
@@ -1397,7 +1370,7 @@ export default function Calculator() {
                       </div>
 
                       <div className={noteBlock}>
-                        Rendimiento estimado: {formatCurrency(modulosNetValue)}. Pagos 131 estimados: {formatCurrency(modulosPaymentsManualProvided ? modulosPaymentsManual : modulosPaymentsEstimate)}.
+                        Rendimiento estimado: {formatCurrency(modulosNetValue)}. {modulosPaymentsManualProvided ? "Pagos 131" : "Pagos 131 estimados"}: {formatCurrency(modulosPaymentsTotal)}.
                       </div>
                     </div>
                   )}
@@ -1409,12 +1382,20 @@ export default function Calculator() {
                 <div className="flex items-start gap-3">
                   <IconBadge>{Icons.banknote}</IconBadge>
                   <div>
-                    <h5 className="text-base font-semibold tracking-tight text-ink">Rentas del ahorro (opcional)</h5>
+                    <h5 aria-level={3} className="text-base font-semibold tracking-tight text-ink">Rentas del ahorro (opcional)</h5>
                     <p className="mt-0.5 text-xs leading-relaxed text-mute">Intereses, dividendos, fondos o plusvalías.</p>
                   </div>
                 </div>
-                <div className="mt-3">
+                <div className="mt-3 grid gap-4 xl:grid-cols-2">
                   <NumberField id="savings" label="Base del ahorro" value={savingsIncome} onChange={setSavingsIncome} suffix="EUR" />
+                  <NumberField
+                    id="savings-withhold"
+                    label="Retenciones del ahorro"
+                    value={savingsWithhold}
+                    onChange={setSavingsWithhold}
+                    suffix="EUR"
+                    help="Lo que ya te retuvo el banco o el fondo, normalmente el 19 %."
+                  />
                 </div>
               </div>
             </div>
@@ -1429,7 +1410,7 @@ export default function Calculator() {
               />
 
               <div className="grid gap-4 xl:grid-cols-2">
-                <NumberField id="age" label="Edad" value={age} onChange={setAge} step="1" suffix="años" />
+                <NumberField id="age" label="Edad" value={age} onChange={setAge} integer suffix="años" help={`A 31 de diciembre de ${year}.`} />
                 <SelectField
                   id="joint"
                   label="Tributación"
@@ -1440,24 +1421,49 @@ export default function Calculator() {
                     { value: "marriage", label: "Conjunta (matrimonio)" },
                     { value: "singleParent", label: "Conjunta (monoparental)" },
                   ]}
+                  help={jointHelp[jointType]}
                 />
-                <NumberField id="dependents" label="Número de descendientes (0-4)" value={dependents} onChange={setDependents} step="1" />
+                {jointType === "marriage" ? (
+                  <NumberField id="spouse-age" label="Edad del cónyuge" value={spouseAge} onChange={setSpouseAge} integer suffix="años" help={`A 31 de diciembre de ${year}.`} />
+                ) : null}
+                <NumberField
+                  id="dependents"
+                  label="Número de descendientes"
+                  value={dependents}
+                  onChange={setDependents}
+                  integer
+                  help={`Menores de 25 años (o con discapacidad) que viven contigo, ganan 8.000 € o menos y no presentan declaración con más de 1.800 €, a 31 de diciembre de ${year}.`}
+                />
                 <NumberField
                   id="dependents-under3"
                   label="Descendientes menores de 3 años"
                   value={dependentsUnder3}
                   onChange={setDependentsUnder3}
-                  step="1"
+                  integer
+                  help="Cuéntalos también en el número de descendientes."
                 />
+                {jointType !== "marriage" && dependentsCount > 0 ? (
+                  <SelectField
+                    id="dependents-shared"
+                    label="Quién aplica el mínimo por hijos"
+                    value={dependentsShared}
+                    onChange={setDependentsShared}
+                    options={[
+                      { value: "shared", label: "A medias con el otro progenitor" },
+                      { value: "alone", label: "Solo yo" },
+                    ]}
+                    help="A medias si los dos convivís con ellos o tenéis custodia compartida, aunque el otro no declare."
+                  />
+                ) : null}
               </div>
 
               <NumberField
                 id="other-income"
-                label="Otras rentas no trabajo (estimación)"
+                label="Otras rentas del año (alquileres, ganancias…)"
                 value={otherIncome}
                 onChange={setOtherIncome}
                 suffix="EUR"
-                help="Solo se usa para validar reducción por rendimientos del trabajo."
+                help="Solo decide si te corresponden las ventajas por rentas bajas: no suma a la cuota. La actividad y el ahorro ya se cuentan."
               />
             </div>
           )}
@@ -1489,22 +1495,24 @@ export default function Calculator() {
                       <div className="flex items-start gap-3">
                         <IconBadge>{Icons.home}</IconBadge>
                         <div>
-                          <h5 className="text-base font-semibold tracking-tight text-ink">Oficina en casa</h5>
+                          <h5 aria-level={3} className="text-base font-semibold tracking-tight text-ink">Oficina en casa</h5>
                           <p className="mt-0.5 text-xs leading-relaxed text-mute">
                             Deducible = suministros x (m2 afectos / m2 vivienda) x 30%.
                           </p>
                         </div>
                       </div>
                       <div className="mt-3 grid gap-3 xl:grid-cols-2">
-                        <NumberField id="office-area" label="m2 afectos" value={officeArea} onChange={setOfficeArea} step="0.1" />
-                        <NumberField id="home-area" label="m2 vivienda" value={homeArea} onChange={setHomeArea} step="0.1" />
-                        <NumberField
-                          id="home-supplies"
-                          label="Gasto anual suministros"
-                          value={homeSupplies}
-                          onChange={setHomeSupplies}
-                          suffix="EUR"
-                        />
+                        <NumberField id="office-area" label="m2 afectos" value={officeArea} onChange={setOfficeArea} />
+                        <NumberField id="home-area" label="m2 vivienda" value={homeArea} onChange={setHomeArea} />
+                        <div className="xl:col-span-2">
+                          <NumberField
+                            id="home-supplies"
+                            label="Gasto anual suministros"
+                            value={homeSupplies}
+                            onChange={setHomeSupplies}
+                            suffix="EUR"
+                          />
+                        </div>
                       </div>
                       <div className={`mt-3 ${mutedBlock}`}>
                         Deducible estimado: {formatCurrency(officeDeduction)}.
@@ -1523,9 +1531,9 @@ export default function Calculator() {
                       <div className="flex items-start gap-3">
                         <IconBadge>{Icons.meal}</IconBadge>
                         <div>
-                          <h5 className="text-base font-semibold tracking-tight text-ink">Manutención (máximos)</h5>
+                          <h5 aria-level={3} className="text-base font-semibold tracking-tight text-ink">Manutención (máximos)</h5>
                           <p className="mt-0.5 text-xs leading-relaxed text-mute">
-                            Calcula el límite deducible según días y pernocta.
+                            Es el máximo por día, no lo que gastaste. Si gastaste menos, no lo incluyas: suma lo que pagaste a los gastos del paso B.
                           </p>
                         </div>
                       </div>
@@ -1535,28 +1543,28 @@ export default function Calculator() {
                           label="Días sin pernocta (España)"
                           value={mealsSpainNoOvernight}
                           onChange={setMealsSpainNoOvernight}
-                          step="1"
+                          integer
                         />
                         <NumberField
                           id="meals-spain-yes"
                           label="Días con pernocta (España)"
                           value={mealsSpainOvernight}
                           onChange={setMealsSpainOvernight}
-                          step="1"
+                          integer
                         />
                         <NumberField
                           id="meals-abroad-no"
                           label="Días sin pernocta (Extranjero)"
                           value={mealsAbroadNoOvernight}
                           onChange={setMealsAbroadNoOvernight}
-                          step="1"
+                          integer
                         />
                         <NumberField
                           id="meals-abroad-yes"
                           label="Días con pernocta (Extranjero)"
                           value={mealsAbroadOvernight}
                           onChange={setMealsAbroadOvernight}
-                          step="1"
+                          integer
                         />
                       </div>
                       <div className={`mt-3 ${mutedBlock}`}>
@@ -1565,7 +1573,7 @@ export default function Calculator() {
                       <div className="mt-3">
                         <Toggle
                           label="Incluir manutención en gastos deducibles"
-                          description="Solo si cumple requisitos de factura y medio de pago."
+                          description="Solo comidas en bares o restaurantes, con factura y pagadas con tarjeta u otro medio electrónico."
                           checked={includeMeals}
                           onChange={() => setIncludeMeals((prev) => !prev)}
                         />
@@ -1631,7 +1639,7 @@ export default function Calculator() {
                     </div>
                     <div className="border-b border-line py-5 sm:border-r sm:pr-6">
                       <p className={eyebrow}>Deducciones</p>
-                      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink">{formatCurrency(result.deduccion340)}</p>
+                      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink">{formatCurrency(result.workDeduction)}</p>
                       <p className="mt-1 text-xs text-mute">Cuota íntegra: {formatCurrency(result.cuotaIntegra)}</p>
                     </div>
                     <div className="border-b border-line py-5 sm:pl-6">
@@ -1658,8 +1666,12 @@ export default function Calculator() {
                         <SummaryRow label="Reducción trabajo" value={formatCurrency(result.workReduction)} />
                         <SummaryRow label="Rendimiento actividad" value={formatCurrency(result.autonomoNet)} />
                         <SummaryRow label="Gasto difícil justificación" value={formatCurrency(result.difficultJustification)} />
+                        {result.lowIncomeReduction > 0 ? (
+                          <SummaryRow label="Reducción por rentas de menos de 12.000 EUR" value={formatCurrency(result.lowIncomeReduction)} />
+                        ) : null}
                         <SummaryRow label="Reducción conjunta aplicada" value={formatCurrency(result.jointReductionApplied)} />
-                        <SummaryRow label="Mínimo personal aplicado" value={formatCurrency(result.personalMinimumApplied)} />
+                        <SummaryRow label="Mínimo personal y familiar" value={formatCurrency(result.personalMinimum)} />
+                        <SummaryRow label="Cuota que ahorra el mínimo" value={formatCurrency(result.minimumQuotaGeneral + result.minimumQuotaSavings)} />
                       </div>
                     </details>
 
@@ -1707,7 +1719,7 @@ export default function Calculator() {
                   </div>
 
                   <p className="text-xs leading-relaxed text-mute">
-                    Estimación orientativa. No sustituye asesoramiento profesional. Normativa cambia por año y CCAA.
+                    Estimación orientativa. No sustituye asesoramiento profesional. La normativa cambia cada año y en cada comunidad.
                   </p>
                 </div>
               ) : null}

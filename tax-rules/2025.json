@@ -8,7 +8,13 @@
     { "upto": 300000, "rate": 0.225 },
     { "upto": null, "rate": 0.245 }
   ],
-  "combinedFactor": 2,
+  "generalScaleRegional": [
+    { "upto": 12450, "rate": 0.095 },
+    { "upto": 20200, "rate": 0.12 },
+    { "upto": 35200, "rate": 0.15 },
+    { "upto": 60000, "rate": 0.185 },
+    { "upto": null, "rate": 0.225 }
+  ],
   "savingsScale": [
     { "upto": 6000, "rate": 0.19 },
     { "upto": 50000, "rate": 0.21 },
@@ -33,6 +39,19 @@
     "difficultJustificationRate": 0.05,
     "difficultJustificationMax": 2000
   },
+  "lowIncomeReduction": {
+    "maxIncome": 12000,
+    "fullUpTo": 8000,
+    "amount": 1620,
+    "rate": 0.405,
+    "maxWithWorkReduction": 3700
+  },
+  "modulos": {
+    "generalReduction": 0.05,
+    "installmentReductions": [0.05, 0.05, 0.05, 0.05],
+    "maxIncome": 250000,
+    "maxBusinessIncome": 125000
+  },
   "jointReduction": {
     "marriage": 3400,
     "singleParent": 2150
@@ -49,14 +68,14 @@
     "fourth": 4500,
     "under3Extra": 2800
   },
-  "deduction340": {
-    "threshold1": 16576,
-    "threshold2": 18276,
+  "workDeduction": {
+    "fullUpTo": 16576,
+    "upTo": 18276,
     "max": 340,
     "slope": 0.2,
     "maxOtherIncome": 6500
   },
-  "defaultWorkExpense": 2000,
+  "generalWorkExpense": 2000,
   "mealLimits": {
     "spainNoOvernight": 26.67,
     "spainOvernight": 53.34,
