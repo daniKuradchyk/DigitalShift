@@ -5,7 +5,7 @@
   publish = ".next"  # El runtime de Netlify para Next se encarga del resto
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "24"
   NEXT_PUBLIC_SITE_URL = "https://qubelia.es"
   NEXT_TELEMETRY_DISABLED = "1"
 

@@ -3,9 +3,11 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  // Con esto y con `agentUpgrade`, `next dev` no escribe un AGENTS.md en el repositorio. A cambio, Next no avisa si la versión
+  // instalada tiene un fallo de seguridad.
+  agentRules: false,
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
   },
   async redirects() {
     return [
@@ -107,6 +109,12 @@ const nextConfig = {
   experimental: {
     ppr: false,
     optimizePackageImports: ["react", "react-dom", "framer-motion", "lucide-react"],
+    // En Netlify, las precargas nuevas de Next 16.3 pueden repetirse sin parar: opennextjs/opennextjs-netlify#3573.
+    // Con estos tres ajustes se quedan como en 16.0.
+    prefetchInlining: false,
+    optimisticRouting: false,
+    validateRSCRequestHeaders: false,
+    agentUpgrade: false,
   },
 };
 

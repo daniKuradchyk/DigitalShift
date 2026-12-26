@@ -3,34 +3,34 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.30.3",
+  "engines": { "node": "24.x" },
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "dev:local": "next dev --port 3000"
   },
   "dependencies": {
-    "@next/third-parties": "^16.2.2",
+    "@next/third-parties": "^16.5.3",
     "@react-pdf/renderer": "^4.3.2",
     "@supabase/supabase-js": "^2.90.1",
     "framer-motion": "^12.23.12",
     "lucide-react": "^1.7.0",
-    "next": "^16.0.10",
+    "next": "^16.5.3",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "resend": "^6.2.2",
     "zod": "^4.3.5"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.16",
-    "@types/node": "^20",
+    "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "^16.0.10",
+    "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
