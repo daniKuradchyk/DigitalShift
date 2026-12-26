@@ -18,7 +18,7 @@ const steps = [
   { value: "A", label: "Paso A - Situación" },
   { value: "B", label: "Paso B - Ingresos" },
   { value: "C", label: "Paso C - Personal" },
-  { value: "D", label: "Paso D - Helpers" },
+  { value: "D", label: "Paso D - Otros gastos" },
   { value: "E", label: "Paso E - Resultado" },
 ] as const;
 
@@ -82,8 +82,8 @@ export default function FeedbackForm() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    });
-    if (res.ok) {
+    }).catch(() => null);
+    if (res?.ok) {
       setStatus("ok");
       setMessage("Gracias. Revisaremos el error en breve.");
       setForm({
@@ -106,7 +106,7 @@ export default function FeedbackForm() {
     <form onSubmit={onSubmit} className="rounded-[4px] border border-line bg-page p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Feedback</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Avisos</p>
           <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">¿Detectaste un error en el estimador?</h3>
           <p className="mt-1.5 text-sm leading-relaxed text-soft">Tu feedback nos ayuda a mejorar el resultado.</p>
         </div>
@@ -229,7 +229,7 @@ export default function FeedbackForm() {
           {message}
         </p>
       </div>
-      <p className="mt-4 text-xs leading-relaxed text-mute">Email opcional solo si quieres respuesta. No compartimos datos con terceros.</p>
+      <p className="mt-4 text-xs leading-relaxed text-mute">El correo es opcional: solo lo usamos para contestarte. Responsable: Daniil Kuradchik Pekarskaya (Qubelia). Finalidad: corregir el error y contestarte. Derechos: acceso, rectificación y supresión, en hola@qubelia.es.</p>
     </form>
   );
 }

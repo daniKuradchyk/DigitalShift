@@ -4,9 +4,9 @@ import GoogleTagManagerLoader from "@/components/analytics/GoogleTagManagerLoade
 import LazyCookieBanner from "@/components/cookies/LazyCookieBanner";
 import { CookieConsentProvider } from "@/components/cookies/CookieConsentProvider";
 import { THEME_BOOT } from "@/components/experience/themes";
-import { CONTACT } from "@/config/contact";
-import { organizationJsonLd, professionalServiceJsonLd, websiteJsonLd } from "@/lib/jsonld";
-import { BASE_URL, SITE_NAME, SITE_TAGLINE, openGraphImage, titleTemplate } from "@/lib/seo";
+import JsonLd from "@/components/marketing/JsonLd";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/jsonld";
+import { BASE_URL, SITE_NAME, openGraphImage, titleTemplate } from "@/lib/seo";
 import "./globals.css";
 import "./experience.css";
 
@@ -50,13 +50,16 @@ const NO_SCRIPT_CSS =
   ".xp-faq__a{grid-template-rows:1fr!important;visibility:visible!important}" +
   ".xp-cta__bg{clip-path:none!important}" +
   ".xp-half,.xp-half__in{min-height:0!important}.xp-half{padding-top:0!important}.xp-half__in{padding-block:5rem!important}.xp-name{height:auto!important}" +
+  ".xp-svc,.xp-svc__sticky{position:relative!important;height:auto!important}.xp-svc__list{margin-block:2rem!important}.xp-svc__list li{position:relative!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;white-space:normal!important;opacity:1!important}" +
   ".xp-nav__menu,.xp-theme{display:none!important}";
+
+const DESCRIPTION =
+  "Empresa de software a medida en Sevilla: aplicaciones internas, CRM, integraciones y automatización. Alcance, plazo y precio cerrados antes de empezar.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: titleTemplate(),
-  description:
-    "Ingeniería de software, web, automatización y sistemas internos a medida para empresas B2B españolas. Con IA cuando aporta, sin IA cuando no.",
+  description: DESCRIPTION,
   icons: {
     icon: [
       { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
@@ -66,8 +69,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: SITE_NAME,
-    description:
-      "Ingeniería B2B en España. Software, web, automatización y sistemas internos a medida — con IA cuando aporta, sin IA cuando no.",
+    description: DESCRIPTION,
     url: BASE_URL,
     siteName: SITE_NAME,
     images: openGraphImage(),
@@ -77,8 +79,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: SITE_NAME,
-    description:
-      "Ingeniería B2B en España. Software, web, automatización y sistemas internos a medida — con IA cuando aporta, sin IA cuando no.",
+    description: DESCRIPTION,
     images: openGraphImage(),
   },
   alternates: { canonical: BASE_URL },
@@ -91,41 +92,13 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const socialLinks = [
-    "https://www.linkedin.com/company/qubelia",
-    "https://www.instagram.com/qubelia.tech",
-    "https://github.com/daniKuradchyk",
-  ];
-  const org = organizationJsonLd({
-    name: SITE_NAME,
-    url: BASE_URL,
-    logoUrl: `${BASE_URL}/brand/logo-qubelia-512.png`,
-    sameAs: socialLinks,
-  });
-  const professionalService = professionalServiceJsonLd({
-    name: SITE_NAME,
-    url: BASE_URL,
-    logoUrl: `${BASE_URL}/brand/logo-qubelia-512.png`,
-    telephone: CONTACT.phone,
-    address: {
-      addressLocality: CONTACT.city,
-      addressRegion: "Andalucía",
-      addressCountry: CONTACT.country,
-    },
-    sameAs: socialLinks,
-  });
-  const site = websiteJsonLd({
-    name: SITE_NAME,
-    description: SITE_TAGLINE,
-    url: BASE_URL,
-  });
-
   return (
     // data-theme lo corrige el script de <head> antes de pintar (elección guardada
     // o preferencia del sistema); por eso React no debe avisar si difiere.
     <html
       lang="es"
       data-theme="dia"
+      data-scroll-behavior="smooth" // al cambiar de página se sube de golpe, sin recorrerla
       className={`${geist.variable} ${geistMono.variable} ${newsreader.variable} ${archivo.variable}`}
       suppressHydrationWarning
     >
@@ -138,6 +111,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript>
           <style>{NO_SCRIPT_CSS}</style>
         </noscript>
+        {/* En papel tampoco: si no, faltaría lo que aún no se ha recorrido. */}
+        <style media="print">{NO_SCRIPT_CSS}</style>
       </head>
       <body className="antialiased">
         <CookieConsentProvider>
@@ -150,9 +125,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </a>
           {children}
           <LazyCookieBanner />
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(professionalService) }} />
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(site) }} />
+          <JsonLd id="ld-empresa" data={[organizationJsonLd(), websiteJsonLd()]} />
         </CookieConsentProvider>
       </body>
     </html>

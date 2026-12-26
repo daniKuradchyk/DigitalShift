@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Container from "@/components/common/Container";
-import Button from "@/components/common/Button";
-import Logo from "@/components/common/Logo";
-import ThemeToggle from "@/components/experience/ThemeToggle";
+import Breadcrumbs from "@/components/marketing/Breadcrumbs";
 import Footer from "@/components/sections/Footer";
+import Header from "@/components/sections/Header";
 import RoiCalculator from "./RoiCalculator";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { canonical, openGraphImage, titleTemplate } from "@/lib/seo";
 
-const pageTitle = "Calculadora de ROI de automatización";
+const pageTitle = "Calculadora de ROI de automatización de procesos";
 const pageDescription =
-  "Modelo financiero para estimar el retorno de automatizar procesos: ahorro anual, payback, VAN a 3 años y rango de confianza. Benchmarks UiPath y McKinsey.";
+  "Calcula cuánto te cuesta hoy un proceso manual, cuánto ahorras al automatizarlo y en cuántos meses recuperas la inversión. Con tus datos y sin registro.";
 
 export const metadata: Metadata = {
   title: titleTemplate(pageTitle),
@@ -38,9 +36,9 @@ export const metadata: Metadata = {
 export const revalidate = 86400;
 
 const TRUST_STATS = [
-  { k: "Modelo financiero", v: "VAN + payback + ROI" },
-  { k: "Fuentes citadas", v: "UiPath, McKinsey, APQC" },
-  { k: "Privacidad", v: "Solo en tu navegador" },
+  { k: "Qué calcula", v: "Ahorro, plazo para recuperar la inversión y valor a 3 años" },
+  { k: "Cifras de partida", v: "Supuestos nuestros. Cámbialos por tus datos." },
+  { k: "Privacidad", v: "Se calcula en tu navegador" },
 ];
 
 const breadcrumbLd = breadcrumbJsonLd([
@@ -53,6 +51,7 @@ export default function RoiPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      <Header />
       <main id="contenido" className="bg-page">
       <style
         dangerouslySetInnerHTML={{
@@ -60,6 +59,7 @@ export default function RoiPage() {
             @media print {
               .no-print { display: none !important; }
               main { background: #FFFFFF !important; }
+              main > div { padding-bottom: 0 !important; } /* si no, sale una hoja en blanco al final */
               .print-break-inside-avoid { break-inside: avoid; }
             }
           `,
@@ -67,48 +67,22 @@ export default function RoiPage() {
       />
 
       <Container className="pb-20 sm:pb-24">
-        {/* Top nav */}
-        <nav className="no-print flex flex-wrap items-center justify-between gap-4 border-b border-line py-5">
-          <Link href="/" aria-label="Ir a inicio" className="inline-flex items-center">
-            <Logo className="scale-90 origin-left" />
-          </Link>
-          <div className="flex flex-wrap items-center gap-4">
-            <ThemeToggle />
-            <Link
-              href="/labs"
-              className="inline-flex items-center gap-2 text-sm font-medium text-soft transition-colors hover:text-brand"
-            >
-              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                <path d="M10 4L6 8l4 4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Labs
-            </Link>
-            <Button as="a" href="/#contacto" variant="primary" size="sm">
-              Hablar con un consultor
-            </Button>
-          </div>
-        </nav>
+        <div className="no-print pt-14 sm:pt-16">
+          <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Labs", href: "/labs" }, { label: "Calculadora de ROI" }]} />
+        </div>
 
         {/* Hero editorial */}
-        <header className="pt-16 sm:pt-20">
+        <header>
           <div className="max-w-4xl">
-            <div className="flex flex-wrap items-center gap-4">
-              <p className="section-tag">Herramienta gratuita · sin registro</p>
-              <span aria-hidden className="hidden h-3 w-px bg-line sm:block" />
-              <span className="text-xs font-medium uppercase tracking-[0.14em] text-faint">
-                Benchmarks 2024
-              </span>
-            </div>
+            <p className="section-tag">Gratis y sin registro</p>
 
             <h1 className="mt-8 text-display">
-              Calcula el ROI real de automatizar tus procesos manuales.
+              Calcula el ROI de automatizar tus procesos manuales.
             </h1>
 
             <p className="mt-7 max-w-2xl text-lg leading-relaxed text-soft">
-              Modelo financiero que estima <span className="font-semibold text-ink">ahorro anual</span>,{" "}
-              <span className="font-semibold text-ink">payback</span> y{" "}
-              <span className="font-semibold text-ink">VAN a 3 años</span> con rango de confianza.
-              Listo para presentar al comité de inversión en menos de 3 minutos.
+              Pon las horas, las personas y los errores de un proceso. Verás cuánto ahorras al año, en cuántos meses
+              recuperas la inversión y cuánto vale el proyecto a tres años.
             </p>
           </div>
 

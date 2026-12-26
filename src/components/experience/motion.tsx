@@ -447,7 +447,8 @@ export function CtaPanel({ id = "contacto", side = 12, children }: { id?: string
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.12"] });
   const clipPath = useTransform(scrollYProgress, (v) => {
     const k = 1 - Math.min(1, Math.max(0, v));
-    return `inset(${k * 9}% ${k * side}% 0% round ${k * 56}px ${k * 56}px 0px 0px)`;
+    // El tope en svh es para ventanas bajas: ahí el 9 % de la sección pasaba del titular y lo dejaba fuera del azul.
+    return `inset(min(${k * 9}%, ${k * 20}svh) ${k * side}% 0% round ${k * 56}px ${k * 56}px 0px 0px)`;
   });
   return (
     <section ref={ref} id={id} className="xp-cta">

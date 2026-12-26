@@ -11,7 +11,7 @@ type NavItem = { label: string; home?: string; inner?: string; href?: string };
 
 const NAV: NavItem[] = [
   { label: "Servicios", home: "#servicios", inner: "/servicios" },
-  { label: "Trabajos", home: "#resultados", inner: "/casos" },
+  { label: "Proyectos", home: "#resultados", inner: "/casos" },
   { label: "Método", home: "#metodologia", inner: "/#metodologia" },
   { label: "Blog", href: "/blog" },
   { label: "Labs", href: "/labs" },
@@ -19,7 +19,7 @@ const NAV: NavItem[] = [
 ];
 
 /* Páginas con portada a pantalla completa: la cabecera va encima, sin fondo. */
-const FULL_BLEED = ["/", "/trabaja-con-nosotros"];
+const FULL_BLEED = /^\/$|^\/area\/sevilla$|^\/sobre-qubelia$|^\/trabaja-con-nosotros$|^\/servicios\/./;
 
 const hrefOf = (item: NavItem, isHome: boolean) => item.href ?? (isHome ? item.home! : item.inner!);
 
@@ -65,7 +65,7 @@ export default function Header() {
 
   return (
     <>
-      <NavShell overlay={FULL_BLEED.includes(pathname)} pinned={open}>
+      <NavShell overlay={FULL_BLEED.test(pathname)} pinned={open}>
         <Link href="/" className="xp-nav__brand" aria-label="Qubelia, inicio">
           <Image src="/brand/logo-qubelia-512.png" width={200} height={63} alt="" className="xp-logo xp-logo--dia" priority />
           <Image src="/brand/logo-qubelia-512-dark.png" width={200} height={63} alt="" className="xp-logo xp-logo--noche" loading="eager" />

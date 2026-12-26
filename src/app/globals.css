@@ -65,7 +65,7 @@ html[data-theme="dia"] {
   --h1-lh: 0.9;
   --h2: clamp(2.4rem, 5.2vw, 5.4rem);
   --svc: clamp(1.8rem, 3.4vw, 3.7rem);
-  --cta: clamp(2.9rem, 7.2vw, 8rem);
+  --cta: clamp(2.9rem, min(7.2vw, 23.6svh - 5.7rem), 8rem);
   --mark: 27.5vw;
 
   --shadow-sm: 0 1px 2px rgba(11, 16, 36, 0.05);
@@ -98,7 +98,7 @@ html[data-theme="noche"] {
   --h1-lh: 0.96;
   --h2: clamp(2.1rem, 4.5vw, 4.6rem);
   --svc: clamp(1.5rem, 2.85vw, 3.05rem);
-  --cta: clamp(2.5rem, 6.2vw, 6.75rem);
+  --cta: clamp(2.5rem, min(6.2vw, 22svh - 5.3rem), 6.75rem);
   --mark: 24vw;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -253,6 +253,11 @@ html {
   background-color: var(--bg);
 }
 
+/* Al retroceder con el teclado sale la cabecera: que no tape lo que tiene el foco. */
+main :focus-visible {
+  scroll-margin-top: 6rem;
+}
+
 body {
   font-family: var(--font-sans);
   font-size: 1.0625rem;
@@ -300,7 +305,8 @@ h1, h2, h3,
    TYPOGRAPHY
    ════════════════════════════════════════════════════════════════ */
 
-.text-display, .text-h1, .text-h2 { text-wrap: balance; }
+h1, h2, h3, h4, .text-display, .text-h1, .text-h2 { text-wrap: balance; }
+dd { text-wrap: pretty; }
 
 .text-display {
   font-size: clamp(2.8rem, 6vw, 5.4rem);
@@ -474,7 +480,8 @@ html[data-theme-switch]::view-transition-new(root) {
     --brand: #2c4bc4;
     --danger: #b42318;
   }
-  .xp-nav, .xp-menu, .xp-stage, .xp-fig, .xp-cursor, .xp-progress { display: none !important; }
+  .xp-nav, .xp-menu, .xp-stage, .xp-fig, .xp-cursor, .xp-progress, .xp-foot { display: none !important; }
+  details::details-content { content-visibility: visible; } /* las respuestas, aunque estén plegadas */
 }
 
 /* ════════════════════════════════════════════════════════════════

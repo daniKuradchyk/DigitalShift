@@ -1,3 +1,5 @@
+import { FULL_PROJECT_FROM, euros, priceBetween, weeksRange } from "./prices";
+
 export type ServiceSlug =
   | "software-a-medida"
   | "web-a-medida"
@@ -26,36 +28,19 @@ export type ServiceStep = {
   description: string;
 };
 
-export type ServiceSummary = {
+type ServiceSummary = {
   slug: ServiceSlug;
   href: `/servicios/${ServiceSlug}`;
-  index: string;
   shortTitle: string;
   title: string;
-  eyebrow: string;
   intent: string;
   cardSummary: string;
-  homeSummary: string;
-  /** Stack/integraciones que mostramos como tags en home. Editorial. */
-  homeStack: string[];
-  /** Mini fit "Cuando sí" (3-4 frases cortas, en home). */
-  homeFitYes: string[];
-  /** Mini fit "Cuando no" (3-4 frases cortas, en home). */
-  homeFitNo: string[];
   metaTitle: string;
   metaDescription: string;
-  heroTitle: string;
-  heroSubtitle: string;
-  heroPanelTitle: string;
-  heroPanelLines: string[];
   problems: ServiceProblem[];
   deliverables: string[];
   scenarios: ServiceScenario[];
   process: ServiceStep[];
-  fitYes: string[];
-  fitNo: string[];
-  benefits: string[];
-  integrations: string[];
   faqs: ServiceFaq[];
   relatedServices: ServiceSlug[];
   relatedPosts: string[];
@@ -74,707 +59,472 @@ export const services: Record<ServiceSlug, ServiceSummary> = {
   "software-a-medida": {
     slug: "software-a-medida",
     href: "/servicios/software-a-medida",
-    index: "01",
     shortTitle: "Software a medida",
     title: "Software a medida para procesos y operativa real",
-    eyebrow: "Servicio principal",
-    intent: "Herramientas internas, portales y plataformas que no encajan en un SaaS genérico.",
+    intent: "Herramientas internas, portales y plataformas que no caben en un programa ya hecho.",
     cardSummary:
-      "Cuando ningún SaaS encaja con tu proceso real. Construimos la herramienta interna, el portal o la plataforma operativa que sí.",
-    homeSummary:
-      "Si el proceso es crítico y el SaaS obliga a trabajar peor, no se parchea: se construye con cabeza.",
-    homeStack: [
-      "Next.js · TypeScript",
-      "PostgreSQL · Prisma",
-      "API REST / GraphQL",
-      "SSO · roles · auditoría",
-    ],
-    homeFitYes: [
-      "Tu operativa depende de Excel y notas paralelas",
-      "Necesitas trazabilidad, permisos o roles a medida",
-      "El proceso es ventaja competitiva, no admin",
-    ],
-    homeFitNo: [
-      "Un SaaS estándar cubre el 90% sin fricción",
-      "Solo querer 'tener una app' por imagen",
-    ],
-    metaTitle: "Software a medida para empresas B2B | Qubelia",
+      "Herramientas internas, portales y plataformas para procesos que no caben en un programa ya hecho. Construimos lo que falta y lo conectamos con lo que ya usas.",
+    metaTitle: "Desarrollo de software a medida para empresas | Qubelia",
     metaDescription:
-      "Desarrollo de software a medida para empresas B2B: herramientas internas, portales, plataformas operativas e integraciones sin vendor lock-in.",
-    heroTitle: "Software a medida cuando el negocio no cabe en un SaaS estándar",
-    heroSubtitle:
-      "Diseñamos herramientas internas, portales y plataformas operativas para procesos específicos que necesitan control, trazabilidad y evolución real.",
-    heroPanelTitle: "Dónde suele aparecer el problema",
-    heroPanelLines: [
-      "Excel y procesos paralelos sosteniendo una operativa crítica.",
-      "Aplicaciones heredadas que nadie quiere tocar pero todos necesitan.",
-      "Portales de cliente o extranet improvisados sin control ni continuidad.",
-      "Herramientas sueltas que funcionan por separado y fallan como sistema.",
-    ],
+      "Software a medida para empresas: herramientas internas, portales y plataformas conectadas con tus programas. Precio, plazo y cuándo no te conviene.",
     problems: [
       {
-        title: "Procesos críticos fuera de control",
-        description:
-          "La operativa depende de hojas de cálculo, correos y personas clave que concentran el conocimiento.",
+        title: "El proceso vive fuera del programa",
+        description: "Depende de hojas de cálculo, de correos y de las personas que se lo saben de memoria.",
       },
       {
-        title: "Sistemas que no reflejan cómo trabaja la empresa",
-        description:
-          "El equipo adapta su forma de trabajar a la herramienta y no al revés, con fricción diaria y errores repetidos.",
+        title: "El equipo se adapta al programa",
+        description: "Cada día hay pasos de más para que el trabajo quepa en la pantalla. Los errores se repiten.",
       },
       {
-        title: "Dificultad para crecer sin multiplicar personal",
-        description:
-          "Cada nuevo cliente, proyecto o unidad de volumen añade carga manual porque el proceso no está bien soportado.",
+        title: "Crecer obliga a sumar tareas a mano",
+        description: "Cada cliente nuevo trae más copias, más correos y más revisiones. El proceso no aguanta más volumen.",
       },
       {
-        title: "Falta de visibilidad real",
-        description:
-          "No hay una única fuente de verdad para saber en qué estado está una operación, un pedido o una cuenta.",
+        title: "Nadie sabe en qué estado está cada cosa",
+        description: "Para saber cómo va un pedido, una incidencia o una cuenta hay que preguntar a alguien.",
       },
     ],
     deliverables: [
-      "Discovery y arquitectura funcional del proceso.",
-      "Diseño de flujos, roles, permisos y reglas de negocio.",
-      "Aplicación web, backend e integraciones necesarias.",
-      "Paneles operativos, alertas y trazabilidad de eventos.",
-      "Despliegue, documentación y soporte evolutivo si hace falta.",
+      "El estudio del proceso, por escrito.",
+      "El diseño de los pasos, los roles, los permisos y las reglas.",
+      "La aplicación, conectada con los programas que ya usas.",
+      "Paneles, avisos y el historial de quién hizo qué.",
+      "La puesta en marcha y la documentación.",
     ],
     scenarios: [
       {
-        title: "Herramienta interna para operaciones",
-        description:
-          "Sustituimos un proceso manual o fragmentado por una aplicación con validaciones, estados, historial y reporting.",
-        note: "Típico en operaciones, administración, logística o gestión documental.",
+        title: "Herramienta interna",
+        description: "Un proceso que hoy va a mano pasa a una aplicación con estados, validaciones, historial e informes.",
+        note: "Para operaciones, administración, logística o gestión de documentos.",
       },
       {
-        title: "Portal de cliente o extranet",
-        description:
-          "Creamos un entorno propio para compartir documentación, estados, tareas, incidencias o seguimiento de servicios.",
-        note: "Útil cuando la experiencia del cliente depende de un proceso repetible.",
+        title: "Portal de cliente",
+        description: "Tus clientes entran en su espacio y ven sus documentos, sus tareas y el estado de lo suyo.",
+        note: "Para servicios en los que el cliente llama a menudo para preguntar cómo va lo suyo.",
       },
       {
-        title: "Plataforma operativa a medida",
-        description:
-          "Unimos varios procesos y áreas en un solo sistema con criterio técnico, datos consistentes y capacidad de escalar.",
-        note: "Adecuado cuando ya hay una operativa recurrente y una necesidad clara de consolidación.",
+        title: "Plataforma operativa",
+        description: "Varios departamentos trabajan en un solo sistema, con los mismos datos.",
+        note: "Para empresas con una operativa estable, repartida hoy entre varios programas.",
       },
     ],
     process: [
       {
         step: "01",
-        title: "Diagnóstico funcional",
-        description:
-          "Entendemos proceso, riesgos, actores, puntos de fricción y qué parte merece realmente construirse.",
+        title: "Primera conversación",
+        description: "Treinta minutos, sin coste. Nos enseñas el proceso y te decimos si merece construirse.",
       },
       {
         step: "02",
-        title: "Alcance y arquitectura",
+        title: "Estudio y alcance",
         description:
-          "Definimos módulos, integraciones, seguridad básica, roadmap de releases y prioridades de negocio.",
+          "Si seguimos adelante, estudiamos el proceso a fondo. El alcance, el plazo y el precio se cierran antes de construir.",
       },
       {
         step: "03",
-        title: "Entrega iterativa",
-        description:
-          "Liberamos por bloques utilizables, con feedback del equipo, QA y trazabilidad desde el primer release.",
+        title: "Construcción",
+        description: "Entregamos por partes que ya se pueden usar. Cada quince días ves una demostración.",
       },
       {
         step: "04",
-        title: "Puesta en producción y evolución",
-        description:
-          "Acompañamos el go-live, medimos uso real y priorizamos mejoras con datos, no con intuición.",
+        title: "Puesta en marcha",
+        description: "Acompañamos el arranque con tu equipo. Las mejoras se deciden viendo cómo se usa.",
       },
-    ],
-    fitYes: [
-      "Hay un proceso específico que aporta valor o reduce coste de forma clara.",
-      "Las herramientas actuales fuerzan demasiados parches o duplicidades.",
-      "La empresa necesita control de datos, permisos, trazabilidad o integraciones a medida.",
-      "Se quiere una base propia que pueda evolucionar a medio y largo plazo.",
-    ],
-    fitNo: [
-      "Existe un SaaS estándar que cubre bien el 90% del proceso sin fricción.",
-      "El problema todavía no está definido y solo se busca 'tener una app'.",
-      "No hay responsables de negocio disponibles para validar decisiones y prioridades.",
-      "La necesidad es solo estética o de presencia comercial y no operativa.",
-    ],
-    benefits: [
-      "Menos trabajo manual y menos dependencia de memoria individual.",
-      "Datos coherentes y accesibles para decisiones operativas.",
-      "Más control sobre procesos, permisos y evolución del sistema.",
-      "Una base técnica propia sin quedar atado a una herramienta externa.",
-    ],
-    integrations: [
-      "ERP, CRM, bases de datos internas y APIs externas.",
-      "Herramientas comerciales, formularios, email transaccional y reporting.",
-      "SSO, roles, permisos y auditoría de acciones si el contexto lo requiere.",
     ],
     faqs: [
       {
+        q: "¿Cuánto cuesta un software a medida y cuánto tarda?",
+        a: `Un primer módulo cuesta ${priceBetween("software-a-medida")} y llega en ${weeksRange("software-a-medida")}. Un proyecto completo, conectado con tu ERP o tu CRM, parte de ${euros(FULL_PROJECT_FROM)} y dura de tres a seis meses. El importe exacto se cierra antes de empezar.`,
+      },
+      {
         q: "¿Cuándo merece la pena desarrollar software a medida?",
-        a: "Cuando el proceso es importante para el negocio y las herramientas estándar generan demasiadas fricciones, costes ocultos o dependencia de parches.",
+        a: "Merece la pena cuando un proceso importante no cabe en ningún programa ya hecho, o cuando adaptarlo cuesta más que construirlo. Se nota en las hojas de cálculo paralelas, en los datos duplicados y en el trabajo a mano que rodea al programa.",
       },
       {
         q: "¿Cuándo no merece la pena?",
-        a: "Cuando un SaaS cubre bien lo necesario sin comprometer la operativa. Si vemos eso, lo diremos antes de plantear desarrollo.",
+        a: "No merece la pena si un programa ya hecho cubre el 90 % de lo que necesitas. Tampoco si el problema está sin definir o si nadie de tu empresa puede revisar las entregas. Te lo diremos en la primera conversación.",
       },
       {
-        q: "¿Qué tipo de proyectos encajan mejor aquí?",
-        a: "Herramientas internas, portales, extranet, plataformas operativas y sistemas que conectan varios procesos en un único entorno de trabajo.",
-      },
-      {
-        q: "¿El código y la infraestructura son nuestros?",
-        a: "Sí. El objetivo es dejar una base útil y mantenible, no crear dependencia artificial.",
+        q: "¿El código será mío?",
+        a: "Sí, desde el primer día. También los datos, los accesos y la documentación. Si más adelante prefieres seguir con otro equipo, puedes hacerlo sin depender de nosotros.",
       },
     ],
     relatedServices: ["automatizacion-integraciones", "crm-intranet-a-medida", "web-a-medida"],
-    relatedPosts: ["software-medida-vs-saas-guia-pymes", "como-elegir-empresa-desarrollo-software-espana"],
+    relatedPosts: [
+      "cuanto-cuesta-software-a-medida",
+      "que-pasa-si-tu-proveedor-de-software-desaparece",
+      "software-medida-vs-saas-guia-pymes",
+      "como-elegir-empresa-desarrollo-software-espana",
+      "seguridad-zero-trust-desarrollo-software-medida",
+    ],
     relatedLabs: ["calculadora-coste-software", "analisis-gratis"],
-    caseStudyIds: ["santander", "accenture"],
+    caseStudyIds: [],
   },
   "web-a-medida": {
     slug: "web-a-medida",
     href: "/servicios/web-a-medida",
-    index: "02",
     shortTitle: "Web a medida",
-    title: "Web a medida para captar, posicionar y sostener marca",
-    eyebrow: "Servicio principal",
-    intent: "Web corporativa o comercial orientada a negocio, posicionamiento y rendimiento técnico.",
+    title: "Web a medida para captar clientes y explicar lo que haces",
+    intent: "Una web de empresa rápida, clara y preparada para los buscadores.",
     cardSummary:
-      "Una web que transmite el nivel real de tu empresa, posiciona en Google y convierte con criterio. No otra plantilla maquillada.",
-    homeSummary:
-      "Web a medida con estructura, rendimiento y SEO base de verdad. Sin plantillas clónicas ni promesas de IA generativa.",
-    homeStack: [
-      "Next.js · React",
-      "SEO técnico · Schema.org",
-      "Core Web Vitals 95+",
-      "CMS opcional",
-    ],
-    homeFitYes: [
-      "La web es pieza comercial, no folleto",
-      "Necesitas posicionar en Google con cabeza",
-      "Quieres una base que crezca sin rehacerse",
-    ],
-    homeFitNo: [
-      "Solo necesitas una landing temporal",
-      "No vas a cuidar el contenido después",
-    ],
-    metaTitle: "Web a medida para empresas B2B | Qubelia",
+      "Una web rápida que explica bien lo que haces y se puede ampliar sin rehacerla. Preparada para los buscadores desde el primer día.",
+    metaTitle: "Web a medida para empresas | Qubelia",
     metaDescription:
-      "Diseño y desarrollo web a medida para empresas B2B: estructura, rendimiento, SEO técnico base, conversión e integraciones sin plantillas clónicas.",
-    heroTitle: "Web a medida para empresas que necesitan algo más que presencia",
-    heroSubtitle:
-      "Construimos webs corporativas y comerciales con estructura, rendimiento y criterio SEO para captar mejor, explicar mejor y transmitir solvencia real.",
-    heroPanelTitle: "Qué suele fallar en una web low-cost",
-    heroPanelLines: [
-      "Mensaje débil o genérico que no deja claro qué hacéis.",
-      "Arquitectura pobre: todo en una sola landing o en páginas sin jerarquía.",
-      "Plantillas lentas y difíciles de evolucionar cuando cambia el negocio.",
-      "Formularios, analítica e integraciones montados sin criterio ni seguimiento.",
-    ],
+      "Diseño y desarrollo de webs a medida para empresas: estructura, velocidad, SEO técnico e integraciones. Precio, plazo y cuándo te basta con una plantilla.",
     problems: [
       {
-        title: "La web no explica bien el valor de la empresa",
-        description:
-          "Se queda en claims genéricos, confunde servicios y no ayuda a una decisión de compra B2B.",
+        title: "No se entiende qué hace la empresa",
+        description: "Las frases valdrían para cualquiera y los servicios se confunden. Quien llega no sabe si puedes ayudarle.",
       },
       {
-        title: "No existe una arquitectura preparada para SEO",
-        description:
-          "Todo intenta posicionar a la vez y ninguna URL tiene suficiente intención ni entidad propia.",
+        title: "Google no sabe qué página enseñar",
+        description: "Todo está en una sola página, o varias hablan de lo mismo. Ninguna responde bien a una búsqueda concreta.",
       },
       {
-        title: "Se depende de una plantilla rígida",
-        description:
-          "Cada cambio importante es más caro de la cuenta porque la base técnica y editorial es débil.",
+        title: "Cada cambio cuesta más de la cuenta",
+        description: "La plantilla no contemplaba lo que hoy necesitas. Añadir una página o una conexión acaba en un apaño.",
       },
       {
-        title: "La captación no se puede medir bien",
-        description:
-          "Faltan eventos, criterios de conversión y puntos claros de contacto o diagnóstico.",
+        title: "Nadie sabe de dónde llegan los contactos",
+        description: "No se mide qué página trae clientes ni en qué punto se marchan los demás.",
       },
     ],
     deliverables: [
-      "Arquitectura de contenidos y jerarquía de páginas.",
-      "Diseño UI a medida adaptado a la marca y al contexto B2B.",
-      "Desarrollo rápido, estable y mantenible con SEO técnico base.",
-      "Formularios, tracking e integraciones comerciales necesarias.",
-      "Sistema preparado para crecer con nuevas páginas, blog y recursos.",
+      "La estructura de páginas y lo que cuenta cada una.",
+      "El diseño, hecho para tu marca.",
+      "La web programada, rápida y con el SEO técnico resuelto.",
+      "Los formularios, la medición y las conexiones acordadas.",
+      "Una base a la que se le pueden añadir páginas, blog y recursos.",
     ],
     scenarios: [
       {
-        title: "Web corporativa B2B",
-        description:
-          "Reordenamos mensaje, servicios, navegación y confianza para que la empresa se perciba sólida y clara.",
-        note: "Ideal cuando la web actual no representa bien el nivel real de la compañía.",
+        title: "Web de empresa",
+        description: "Ordenamos los servicios, el mensaje y la navegación. Quien entra entiende qué haces y para quién.",
+        note: "Para empresas a las que la web actual se les ha quedado pequeña.",
       },
       {
-        title: "Web comercial con foco en captación",
-        description:
-          "Diseñamos un sitio que ayuda a convertir demanda en diagnóstico, lead o reunión con mejor señal de calidad.",
-        note: "Útil para negocios con venta consultiva o procesos comerciales de varios pasos.",
+        title: "Web para captar contactos",
+        description: "Cada servicio tiene su página, y cada página lleva a pedir una reunión o un presupuesto.",
+        note: "Para ventas que se cierran hablando, con varios pasos de por medio.",
       },
       {
-        title: "Base digital para marketing y posicionamiento",
-        description:
-          "Creamos una arquitectura que permita ampliar servicios, contenidos y recursos sin rehacer el sitio cada pocos meses.",
-        note: "Especialmente importante cuando la web va a ser un activo de crecimiento y no solo un folleto.",
+        title: "Web con blog y recursos",
+        description: "Una base a la que se añaden servicios, artículos y guías sin rehacer la web.",
+        note: "Para empresas que van a publicar contenido con regularidad.",
       },
     ],
     process: [
       {
         step: "01",
-        title: "Posicionamiento y estructura",
-        description:
-          "Traducimos la propuesta comercial en páginas, mensajes, jerarquía y navegación útiles para negocio y SEO.",
+        title: "Primera conversación",
+        description: "Treinta minutos, sin coste. Miramos la web que tienes y te decimos qué se arregla y qué habría que rehacer.",
       },
       {
         step: "02",
-        title: "Diseño y copy",
+        title: "Estructura y mensaje",
         description:
-          "Definimos tono, ritmo visual, bloques y contenido sin caer en layouts clónicos ni frases vacías.",
+          "Si seguimos adelante, decidimos qué páginas hacen falta y qué dice cada una. El alcance, el plazo y el precio se cierran antes de construir.",
       },
       {
         step: "03",
-        title: "Desarrollo e instrumentación",
-        description:
-          "Construimos una base rápida, medible y limpia, con formularios, metadata y tracking bien resueltos.",
+        title: "Diseño y desarrollo",
+        description: "Diseñamos y programamos por partes. Cada quince días ves una demostración.",
       },
       {
         step: "04",
-        title: "Lanzamiento y mejora",
-        description:
-          "Publicamos, revisamos señales de captación y dejamos una base lista para escalar servicios, blog o campañas.",
+        title: "Publicación",
+        description: "Comprobamos la velocidad, los formularios y la medición antes de publicarla.",
       },
-    ],
-    fitYes: [
-      "La web es una pieza comercial importante y debe transmitir nivel real de empresa.",
-      "Se necesita una estructura clara para servicios, SEO y evolución futura.",
-      "Hay integraciones, tracking o requisitos técnicos que una plantilla resuelve mal.",
-      "Se quiere diferenciar la marca con una presencia sobria y propia.",
-    ],
-    fitNo: [
-      "Solo se busca la opción más barata para publicar algo rápido sin estrategia.",
-      "La empresa no tiene todavía claro qué vende, a quién y con qué prioridad.",
-      "No se va a cuidar el contenido ni revisar mínimamente la captación después del lanzamiento.",
-      "Basta con una one-page temporal de muy corto recorrido.",
-    ],
-    benefits: [
-      "Mejor claridad comercial y mejor percepción de solvencia.",
-      "Una base SEO limpia sin sobreoptimización ni páginas clónicas.",
-      "Mejor conversión gracias a estructura, copy y puntos de contacto claros.",
-      "Un sitio que se puede ampliar sin rehacerlo entero.",
-    ],
-    integrations: [
-      "CRM, formularios, calendarios, email marketing, eventos y analítica.",
-      "Paneles, recursos descargables, blog y módulos propios si el proyecto lo pide.",
     ],
     faqs: [
       {
-        q: "¿Cuándo merece la pena una web a medida?",
-        a: "Cuando la web forma parte de la captación, de la percepción de marca y de la estructura comercial de la empresa. Si solo necesitas salir del paso, probablemente no.",
+        q: "¿Cuánto cuesta una web a medida y cuánto tarda?",
+        a: `Una web a medida cuesta ${priceBetween("web-a-medida")} y la primera entrega llega en ${weeksRange("web-a-medida")}. El precio depende de las páginas que haya que diseñar y de los programas que haya que conectar. El importe exacto se cierra antes de empezar.`,
       },
       {
-        q: "¿En qué se diferencia de una plantilla bien montada?",
-        a: "En la arquitectura, la capacidad de adaptación, el rendimiento, la coherencia del mensaje y la facilidad para evolucionar el sitio sin arrastrar limitaciones.",
+        q: "¿Me basta con una plantilla?",
+        a: "Sí, si solo necesitas contar quién eres, qué haces y cómo contactar. No, si la web tiene que conectarse con otros programas, crecer cada pocos meses o hacer algo que la plantilla no contempla.",
       },
       {
         q: "¿Incluye SEO?",
-        a: "Incluye base SEO real: jerarquía, metadata, headings, enlaces internos, breadcrumbs, rendimiento e indexabilidad bien planteados.",
+        a: "Sí, incluye el SEO técnico: estructura de páginas, títulos, enlaces internos, datos estructurados y velocidad. Es la base para que Google entienda la web. El puesto que consigas depende también de tus contenidos y de tu competencia.",
       },
       {
-        q: "¿Sirve solo para empresas grandes?",
-        a: "No. Sirve para empresas que necesitan una presencia seria y alineada con su negocio, aunque su tamaño no sea grande.",
+        q: "¿La web será mía?",
+        a: "Sí. El código, los datos, los accesos y la documentación son tuyos desde el primer día. Otro programador puede seguir con ella cuando quieras.",
       },
     ],
     relatedServices: ["software-a-medida", "automatizacion-integraciones", "crm-intranet-a-medida"],
     relatedPosts: ["desarrollo-web-a-medida-vs-wordpress-cuando-dar-el-salto", "digitalizacion-pymes-espana-guia-2026"],
     relatedLabs: ["analisis-gratis", "calculadora-coste-software"],
-    caseStudyIds: ["lfstudio"],
+    caseStudyIds: [],
   },
   "automatizacion-integraciones": {
     slug: "automatizacion-integraciones",
     href: "/servicios/automatizacion-integraciones",
-    index: "03",
     shortTitle: "Automatización e integraciones",
-    title: "Automatización e integraciones para quitar fricción operativa",
-    eyebrow: "Servicio principal",
-    intent: "Flujos automáticos e integraciones robustas entre herramientas, datos y procesos.",
+    title: "Integraciones y automatización: conectar los programas que ya usas",
+    intent: "Conectamos los programas que ya usas y quitamos el trabajo repetido.",
     cardSummary:
-      "Conectamos tus sistemas y automatizamos lo repetitivo. Con IA donde de verdad ahorra horas — y reglas claras donde no.",
-    homeSummary:
-      "Flujos robustos, observables y mantenibles. Ni cajas negras de IA ni 'clics en Make' que se rompen al primer cambio.",
-    homeStack: [
-      "ERP · CRM · APIs",
-      "n8n · Make · código",
-      "Logs · alertas · reintentos",
-      "IA cuando ahorra horas",
-    ],
-    homeFitYes: [
-      "Mismo dato se introduce en 3 sitios distintos",
-      "Hay automatizaciones frágiles que nadie mantiene",
-      "El equipo pierde horas en tareas repetitivas",
-    ],
-    homeFitNo: [
-      "Necesitas un sistema propio, no integrar",
-      "Buscas un 'flujo rápido' sin responsable",
-    ],
-    metaTitle: "Automatización e integraciones para empresas | Qubelia",
+      "Conectamos los programas que ya usas y construimos la pieza que falta. El mismo dato deja de copiarse a mano.",
+    metaTitle: "Automatización de procesos e integraciones | Qubelia",
     metaDescription:
-      "Automatización de procesos e integraciones entre CRM, ERP, formularios, email, APIs y hojas de cálculo. Soluciones robustas y mantenibles para empresas.",
-    heroTitle: "Automatización e integraciones para que tus sistemas trabajen como un sistema",
-    heroSubtitle:
-      "Conectamos herramientas, eliminamos tareas manuales y diseñamos flujos robustos con visibilidad, trazabilidad y mantenimiento real.",
-    heroPanelTitle: "Síntomas de una operativa mal conectada",
-    heroPanelLines: [
-      "El mismo dato se introduce varias veces en sitios distintos.",
-      "Un proceso depende de copiar, pegar y revisar manualmente cada día.",
-      "Los informes llegan tarde porque nadie confía del todo en la fuente.",
-      "Las automatizaciones existentes son frágiles y nadie sabe bien cómo están montadas.",
-    ],
+      "Integra tu ERP con tu CRM y automatiza lo repetido. Precio, plazo, qué se mira antes y cuándo te basta con Make. Empresa con base en Sevilla.",
     problems: [
       {
-        title: "Duplicidad de trabajo y errores evitables",
-        description:
-          "El equipo repite tareas entre CRM, ERP, email, hojas de cálculo y formularios con riesgo constante de fallo.",
+        title: "El mismo dato se escribe varias veces",
+        description: "El equipo lo copia entre el CRM, el ERP, el correo y las hojas de cálculo. En cada copia se puede colar un error.",
       },
       {
-        title: "Flujos montados sin diseño técnico",
-        description:
-          "Hay automatizaciones improvisadas que funcionan hasta que cambia un campo, un webhook o una API.",
+        title: "Las automatizaciones se rompen al primer cambio",
+        description: "Funcionan hasta que cambia un campo. Entonces nadie recuerda cómo estaban montadas.",
       },
       {
-        title: "Datos desalineados entre sistemas",
-        description:
-          "Ventas, operaciones y administración trabajan con versiones distintas de la misma información.",
+        title: "Cada departamento tiene su versión",
+        description: "Ventas, operaciones y administración trabajan con datos distintos del mismo cliente.",
       },
       {
-        title: "Falta de alertas y seguimiento",
-        description:
-          "Cuando algo se rompe, se detecta tarde y el equipo lo descubre por las consecuencias, no por el sistema.",
+        title: "Los fallos se descubren tarde",
+        description: "Si algo se rompe, no avisa nadie. El equipo se entera por las consecuencias.",
       },
     ],
     deliverables: [
-      "Mapa de procesos, fuentes de verdad y puntos de fallo.",
-      "Diseño de integraciones, reglas de sincronización y manejo de errores.",
-      "Automatizaciones operativas con observabilidad y fallback donde haga falta.",
-      "Reporting, alertas y documentación para mantener el sistema vivo.",
-      "Revisión de escalabilidad para evitar dependencias frágiles.",
+      "El mapa de datos: qué viaja, en qué dirección y qué programa manda.",
+      "Las conexiones, funcionando con tus programas.",
+      "Los reintentos y los avisos para cuando algo falle.",
+      "El registro de lo que se ha enviado y de lo que no ha llegado.",
+      "La documentación para mantenerlo.",
     ],
     scenarios: [
       {
-        title: "Sincronización entre CRM y ERP",
-        description:
-          "Clientes, pedidos, presupuestos o estados viajan entre sistemas con reglas claras y menos intervención manual.",
-        note: "Muy útil cuando comercial y operaciones necesitan trabajar sobre el mismo dato.",
+        title: "ERP y CRM con los mismos datos",
+        description: "Clientes, pedidos, presupuestos y estados pasan de un programa a otro con reglas claras.",
+        note: "Para empresas en las que ventas y operaciones trabajan con los mismos clientes.",
       },
       {
-        title: "Automatización de flujos internos",
-        description:
-          "Solicitudes, aprobaciones, reporting, notificaciones o generación documental dejan de depender de revisar bandejas y excels.",
-        note: "Suele tener impacto rápido en equipos pequeños con mucha repetición.",
+        title: "Tareas internas que se hacen solas",
+        description: "Solicitudes, aprobaciones, avisos y documentos salen sin que nadie revise una bandeja de correo.",
+        note: "Para equipos pequeños con mucha repetición.",
       },
       {
-        title: "Reporting y control de datos",
-        description:
-          "Consolidamos fuentes, limpiamos reglas y dejamos paneles o alertas para detectar incidencias antes.",
-        note: "Importante cuando la empresa ya opera con varias herramientas conectadas entre sí.",
+        title: "Informes que ya no se montan a mano",
+        description: "Reunimos los datos de varios programas en un panel, con avisos cuando algo no cuadra.",
+        note: "Para empresas que hoy preparan el informe en una hoja de cálculo.",
       },
     ],
     process: [
       {
         step: "01",
-        title: "Mapa de datos y procesos",
-        description:
-          "Definimos qué sistema manda en cada entidad, qué evento dispara el flujo y dónde están los riesgos.",
+        title: "Primera conversación",
+        description: "Treinta minutos, sin coste. Nos dices qué programas usas y qué dato se copia a mano.",
       },
       {
         step: "02",
-        title: "Diseño técnico del flujo",
+        title: "Mapa de datos",
         description:
-          "Elegimos arquitectura, reglas de sincronización, logs, alertas y estrategia de mantenimiento.",
+          "Si seguimos adelante, estudiamos las API, qué viaja y qué programa manda. El alcance, el plazo y el precio se cierran antes de construir.",
       },
       {
         step: "03",
-        title: "Implementación y pruebas",
-        description:
-          "Construimos, validamos casos límite y dejamos entornos y controles para producción, no solo un prototipo.",
+        title: "Construcción y pruebas",
+        description: "Montamos las conexiones y probamos también los casos raros. Cada quince días ves una demostración.",
       },
       {
         step: "04",
-        title: "Seguimiento operativo",
-        description:
-          "Revisamos errores, calidad de datos y oportunidades de mejora a medida que el flujo entra en rutina.",
+        title: "En marcha",
+        description: "Cada envío queda registrado y los fallos avisan. Revisamos contigo los primeros errores.",
       },
-    ],
-    fitYes: [
-      "Hay varias herramientas que ya deberían hablar entre sí y no lo hacen bien.",
-      "El coste del trabajo manual repetitivo ya es visible en horas o errores.",
-      "Se necesita trazabilidad, mantenimiento y diseño técnico serio de los flujos.",
-      "La empresa quiere automatizar sin crear una caja negra difícil de tocar.",
-    ],
-    fitNo: [
-      "Solo se busca una automatización puntual sin criterio de continuidad ni responsabilidad.",
-      "No existe ninguna definición mínima de proceso o dato correcto.",
-      "Se espera un resultado crítico sin revisar riesgos, validaciones o fallback.",
-      "La necesidad real es un sistema propio más amplio y no una integración concreta.",
-    ],
-    benefits: [
-      "Menos fricción operativa y menos tareas manuales repetidas.",
-      "Datos más consistentes entre áreas y menos retrabajo.",
-      "Automatizaciones mantenibles, observables y menos frágiles.",
-      "Más velocidad para escalar procesos sin añadir estructura manual al mismo ritmo.",
-    ],
-    integrations: [
-      "CRM, ERP, formularios, email, hojas de cálculo, APIs y bases de datos.",
-      "Webhooks, colas, logs, alertas y paneles de control operativos.",
-      "Extracción documental, clasificación y flujos asistidos cuando la IA tiene sentido como herramienta.",
     ],
     faqs: [
       {
-        q: "¿Qué tipo de integraciones suelen tener más impacto?",
-        a: "Las que eliminan duplicidad entre comercial, operaciones y administración: CRM-ERP, formularios-CRM, reporting y sincronización de estados.",
+        q: "¿Tengo que cambiar de programa para conectarlo con los demás?",
+        a: "No. Tu programa de gestión se queda, y lo conectamos con los demás por su API o por su base de datos. Si no trae conexión preparada, la construimos. Antes te decimos hasta dónde llega.",
       },
       {
-        q: "¿Trabajáis con herramientas tipo Make o n8n?",
-        a: "Sí, cuando encajan. La clave no es la herramienta sino el diseño del flujo, la trazabilidad y el mantenimiento posterior.",
+        q: "¿Cuánto cuesta conectar un ERP con un CRM?",
+        a: `Conectar dos programas cuesta ${priceBetween("automatizacion-integraciones")}, y la primera entrega llega en ${weeksRange("automatizacion-integraciones")}. Depende de cuántos datos viajen, de si van en los dos sentidos y de lo que permita la API de cada programa. El importe exacto se cierra antes de empezar.`,
+      },
+      {
+        q: "¿Trabajáis con Make o n8n?",
+        a: "Sí, cuando bastan. Conectan programas sin programar y resuelven bien los flujos sencillos. Si hay muchas reglas, muchos datos o un fallo sale caro, lo programamos.",
+      },
+      {
+        q: "¿Avisa alguien si una conexión falla?",
+        a: "Sí, avisa el propio sistema. Cada envío queda registrado, se reintenta y, si sigue fallando, llega un aviso a la persona que tú digas.",
       },
       {
         q: "¿La IA es parte obligatoria del servicio?",
-        a: "No. Se usa cuando aporta valor real al flujo, por ejemplo en clasificación o extracción documental. No es el centro de la propuesta.",
-      },
-      {
-        q: "¿Cómo evitáis automatizaciones frágiles?",
-        a: "Definiendo fuentes de verdad, manejo de errores, alertas, logs y pruebas antes de pasar a producción.",
+        a: "No. La usamos cuando ahorra horas, por ejemplo para clasificar correos o sacar datos de facturas. Si una regla lo resuelve, usamos la regla.",
       },
     ],
     relatedServices: ["software-a-medida", "crm-intranet-a-medida", "web-a-medida"],
     relatedPosts: [
       "integraciones-erp-crm-pymes",
+      "factura-electronica-verifactu-fechas",
       "agentes-ia-pymes-guia-automatizacion-2026",
       "roi-automatizacion-procesos-b2b-guia-completa",
     ],
     relatedLabs: ["roi-automatizacion", "analisis-gratis"],
-    caseStudyIds: ["unicaja", "santander"],
+    caseStudyIds: [],
   },
   "crm-intranet-a-medida": {
     slug: "crm-intranet-a-medida",
     href: "/servicios/crm-intranet-a-medida",
-    index: "04",
     shortTitle: "CRM / intranet a medida",
     title: "CRM, intranet y sistemas internos a medida",
-    eyebrow: "Servicio principal",
-    intent: "Sistema interno propio para procesos comerciales, operativos o internos con reglas concretas.",
+    intent: "Un sistema interno propio, con tus fases, tus permisos y tus reglas.",
     cardSummary:
-      "CRM, intranet o extranet propios cuando HubSpot o Pipedrive obligan a torcer tu operativa. Roles, permisos y trazabilidad de verdad.",
-    homeSummary:
-      "El sistema interno que refleja cómo trabajáis, no cómo tendría que ser para encajar en una herramienta genérica.",
-    homeStack: [
-      "CRM · intranet · extranet",
-      "Roles · permisos finos",
-      "Paneles · trazabilidad",
-      "Integraciones ERP · email · firma",
-    ],
-    homeFitYes: [
-      "El equipo trabaja fuera del CRM por excepciones",
-      "Necesitas roles, permisos o aprobaciones reales",
-      "Vendes con proceso largo o consultivo",
-    ],
-    homeFitNo: [
-      "Un HubSpot bien configurado os basta",
-      "El proceso aún no está definido",
-    ],
+      "CRM, intranet o extranet propios para cuando el programa actual te obliga a trabajar por fuera. Con roles, permisos y trazabilidad.",
     metaTitle: "CRM e intranet a medida para empresas | Qubelia",
     metaDescription:
-      "CRM, intranet y sistemas internos a medida para empresas: roles, permisos, trazabilidad, paneles y operativa adaptada a procesos reales.",
-    heroTitle: "CRM e intranet a medida cuando el sistema estándar obliga a trabajar peor",
-    heroSubtitle:
-      "Construimos sistemas internos adaptados a procesos comerciales y operativos concretos, con permisos, trazabilidad y visión a largo plazo.",
-    heroPanelTitle: "Cuándo un CRM estándar empieza a no encajar",
-    heroPanelLines: [
-      "La operativa real depende de campos, estados o aprobaciones que la herramienta no soporta bien.",
-      "La empresa necesita combinar proceso comercial, operaciones y documentación en un solo flujo.",
-      "Los permisos, paneles o automatizaciones no reflejan la realidad del equipo.",
-      "Se acaba trabajando fuera del CRM porque el sistema no representa el negocio.",
-    ],
+      "CRM e intranet a medida para empresas: fases, permisos, aprobaciones y paneles propios. Precio, plazo y cuándo te basta con un CRM ya hecho.",
     problems: [
       {
-        title: "El equipo trabaja fuera de la herramienta principal",
-        description:
-          "Hay demasiadas excepciones, notas paralelas o procesos fuera de sistema porque la herramienta estándar no llega.",
+        title: "El equipo trabaja fuera del CRM",
+        description: "Hay notas, excepciones y hojas de cálculo aparte, porque el programa no llega.",
       },
       {
-        title: "No existe una operativa trazable de punta a punta",
-        description:
-          "Cuesta saber quién hizo qué, en qué estado está un expediente y qué falta para cerrar una fase.",
+        title: "Nadie puede reconstruir un expediente",
+        description: "Cuesta saber quién hizo qué, en qué estado está y qué falta para cerrarlo.",
       },
       {
-        title: "Roles y permisos mal resueltos",
-        description:
-          "Todos ven demasiado o demasiado poco, y la operativa termina dependiendo de arreglos manuales.",
+        title: "Los permisos no se ajustan a la empresa",
+        description: "Unos ven demasiado y otros demasiado poco. Al final se arregla a mano.",
       },
       {
-        title: "El sistema no puede evolucionar con el negocio",
-        description:
-          "Cada nuevo proceso, panel o automatización se vuelve una lucha contra los límites de la plataforma.",
+        title: "Cada cambio choca con los límites del programa",
+        description: "Un proceso nuevo o un panel distinto acaban en un apaño.",
       },
     ],
     deliverables: [
-      "Modelo operativo de entidades, estados, roles y permisos.",
-      "CRM, intranet o extranet con módulos adaptados al proceso real.",
-      "Paneles, trazabilidad, alertas y vistas por rol o equipo.",
-      "Integraciones con sistemas existentes cuando procede.",
-      "Base técnica lista para ampliar el sistema con nuevas áreas o procesos.",
+      "El modelo de tu operativa: fichas, estados, roles y permisos.",
+      "El CRM, la intranet o la extranet, con los módulos acordados.",
+      "Los paneles, los avisos y las vistas de cada rol.",
+      "Las conexiones con los programas que ya usas, cuando hagan falta.",
+      "La puesta en marcha, con los datos antiguos ya pasados y una formación corta por rol, y la documentación.",
     ],
     scenarios: [
       {
-        title: "CRM comercial adaptado a un proceso complejo",
-        description:
-          "Diseñamos etapas, validaciones, documentación, aprobaciones y vistas que un CRM genérico no cubre bien.",
-        note: "Especialmente útil en venta consultiva, licitaciones, procesos largos o equipos mixtos.",
+        title: "CRM para una venta larga",
+        description: "Fases, validaciones, documentos y aprobaciones que un CRM ya hecho no cubre bien.",
+        note: "Para venta consultiva, licitaciones y procesos en los que intervienen varias personas.",
       },
       {
-        title: "Intranet operativa para equipos internos",
-        description:
-          "Centralizamos expedientes, tareas, estados, documentación y trazabilidad en un entorno propio.",
-        note: "Aporta mucho valor cuando varias áreas tocan el mismo proceso con reglas diferentes.",
+        title: "Intranet para la operativa",
+        description: "Expedientes, tareas, estados y documentos en un solo sitio, con su historial.",
+        note: "Para procesos que pasan por varios departamentos con reglas distintas.",
       },
       {
-        title: "Sistema interno híbrido",
-        description:
-          "Unimos proceso comercial, backoffice y reporting en una sola capa operativa sin depender de herramientas sueltas.",
-        note: "Es la opción correcta cuando el negocio ya superó los límites de una herramienta estándar.",
+        title: "Ventas y operaciones en un sistema",
+        description: "Lo que se vende y lo que se entrega comparten datos. Los informes salen de ahí.",
+        note: "Para empresas que hoy llevan el CRM por un lado y la entrega por otro.",
       },
     ],
     process: [
       {
         step: "01",
-        title: "Modelo operativo",
-        description:
-          "Definimos entidades, ciclo de vida, reglas, permisos, indicadores y responsables por fase del proceso.",
+        title: "Primera conversación",
+        description: "Treinta minutos, sin coste. Nos enseñas cómo trabajas y vemos si te basta con un CRM ya hecho.",
       },
       {
         step: "02",
-        title: "Diseño de sistema",
+        title: "Modelo de la operativa",
         description:
-          "Traducimos la operativa en módulos, vistas, paneles y puntos de control que tengan sentido para el equipo.",
+          "Si seguimos adelante, definimos fichas, estados y permisos con quien los usa. El alcance, el plazo y el precio se cierran antes de construir.",
       },
       {
         step: "03",
-        title: "Construcción y validación",
-        description:
-          "Iteramos con usuarios reales, comprobamos adopción y ajustamos fricción antes del despliegue completo.",
+        title: "Construcción por fases",
+        description: "Empezamos por el núcleo del proceso. Cada quince días ves una demostración y tu equipo lo prueba.",
       },
       {
         step: "04",
-        title: "Escalado del sistema",
-        description:
-          "Dejamos una base que pueda crecer con nuevos procesos, automatizaciones o áreas sin rehacerlo todo.",
+        title: "Puesta en marcha",
+        description: "Pasamos los datos antiguos y acompañamos el arranque. Después se añaden módulos.",
       },
-    ],
-    fitYes: [
-      "El proceso comercial u operativo tiene demasiadas particularidades para un CRM estándar.",
-      "Se necesitan roles, permisos, trazabilidad y paneles específicos.",
-      "La empresa quiere una visión a largo plazo y una base propia para crecer.",
-      "La herramienta actual ya obliga a trabajar fuera del sistema.",
-    ],
-    fitNo: [
-      "Un CRM estándar bien configurado cubre la necesidad sin demasiada fricción.",
-      "La empresa todavía no tiene un proceso definido y busca resolverlo solo con software.",
-      "Solo se necesita una implantación ligera de una herramienta comercial existente.",
-      "No hay intención de mantener ni evolucionar el sistema después del lanzamiento.",
-    ],
-    benefits: [
-      "Más control sobre el proceso y mejor trazabilidad interna.",
-      "Mayor adopción porque el sistema refleja la operativa real.",
-      "Mejores permisos, paneles y capacidad de seguimiento.",
-      "Una base que puede crecer con el negocio sin quedar limitada por un SaaS.",
-    ],
-    integrations: [
-      "ERP, email, firma, documentación, formularios, calendarios y reporting.",
-      "Automatizaciones, alertas, paneles y conexiones con otras áreas del negocio.",
     ],
     faqs: [
       {
-        q: "¿Esto sustituye a un CRM como HubSpot o Pipedrive?",
-        a: "A veces sí y a veces no. Depende de si la necesidad principal es un sistema propio o una capa adicional sobre herramientas existentes.",
+        q: "¿Cuánto cuesta un CRM a medida y cuánto tarda?",
+        a: `Un CRM o una intranet a medida cuesta ${priceBetween("crm-intranet-a-medida")}, por fases. La primera llega en ${weeksRange("crm-intranet-a-medida")}. El importe exacto se cierra antes de empezar.`,
       },
       {
-        q: "¿Cuándo deja de encajar un CRM estándar?",
-        a: "Cuando el equipo trabaja fuera del sistema, necesita demasiados parches o no puede representar bien su proceso real.",
+        q: "¿Sustituye a un CRM como HubSpot o Pipedrive?",
+        a: "Sí, si el que tienes te obliga a trabajar por fuera. No, si bien configurado te basta. También se puede construir solo la parte que falta y conectarla con el CRM que ya usas.",
       },
       {
         q: "¿Se puede empezar por una fase pequeña?",
-        a: "Sí. Lo normal es empezar por el núcleo del proceso y ampliar módulos, automatizaciones o paneles después.",
+        a: "Sí. Lo normal es empezar por el núcleo del proceso y añadir después módulos, paneles o automatizaciones.",
       },
       {
-        q: "¿Incluye roles y permisos complejos?",
-        a: "Sí, si el contexto lo requiere. Es uno de los motivos por los que este tipo de proyecto suele necesitar una base a medida.",
+        q: "¿Puede cada persona ver solo lo suyo?",
+        a: "Sí. Los permisos se definen por rol, por tipo de ficha y por estado. Cada cambio queda registrado, con quién lo hizo y cuándo.",
       },
     ],
     relatedServices: ["software-a-medida", "automatizacion-integraciones", "web-a-medida"],
     relatedPosts: ["crm-a-medida-vs-hubspot-salesforce-pymes", "ecosistemas-software-conectados-erp-crm-pymes"],
     relatedLabs: ["calculadora-coste-software", "roi-automatizacion"],
-    caseStudyIds: ["accenture", "santander"],
+    caseStudyIds: [],
   },
 };
 
 export const serviceHubFaqs: ServiceFaq[] = [
   {
     q: "¿Qubelia encaja para cualquier proyecto tecnológico?",
-    a: "No. Encajamos bien cuando hay un problema operativo, comercial o de sistema que requiere criterio técnico y una solución hecha con cabeza. Si no es el caso, también lo diremos.",
+    a: "No. Encajamos cuando hay un problema concreto en la operativa, en las ventas o en los sistemas. Si no es tu caso, te lo diremos en la primera conversación.",
   },
   {
     q: "¿Trabajáis solo con empresas de Sevilla?",
-    a: "Estamos en Sevilla, pero trabajamos con empresas B2B de toda España. La cercanía ayuda; la claridad técnica y la ejecución son lo que más pesa.",
+    a: "No. Estamos en Sevilla y atendemos a empresas de toda España, en remoto y con visitas cuando el proyecto lo pide.",
   },
   {
-    q: "¿Hacéis también estrategia o solo desarrollo?",
-    a: "Antes de construir definimos proceso, alcance y encaje. No hacemos consultoría vacía, pero tampoco empezamos a desarrollar sin entender el problema.",
+    q: "¿Me ayudáis a definir lo que necesito?",
+    a: "Sí. Antes de programar estudiamos el proceso contigo y cerramos el alcance, el plazo y el precio. No empezamos a construir sin entender el problema.",
   },
   {
     q: "¿Usáis IA en todos los proyectos?",
-    a: "No. La usamos cuando mejora un flujo o acelera una tarea concreta. La ventaja competitiva no es 'usar IA', sino saber cuándo aporta y cuándo no.",
+    a: "No. Con IA cuando aporta, sin IA cuando no.",
   },
 ];
 
 export const serviceHubFit = {
   yes: [
-    "Empresas B2B con operativa real y procesos que ya están generando fricción.",
-    "Pymes y equipos que necesitan criterio técnico y una solución mantenible.",
-    "Negocios que quieren una base propia para crecer sin trabajar peor cada trimestre.",
+    "Tienes un proceso que ya da problemas: datos copiados, esperas o errores.",
+    "Ningún programa ya hecho lo cubre bien.",
+    "Quieres un sistema que sea tuyo y que se pueda mantener.",
+    "Alguien de tu empresa puede revisar las entregas cada quince días.",
   ],
   no: [
-    "Proyectos difusos sin problema de negocio bien definido.",
-    "Necesidades puramente cosméticas o piezas sin recorrido real.",
-    "Empresas que solo buscan la opción más barata aunque la base quede mal resuelta.",
+    "Un programa ya hecho cubre el 90 % de lo que necesitas.",
+    "El problema está sin definir.",
+    "Buscas solo un cambio de imagen.",
+    "Buscas solo la opción más barata.",
   ],
 };
 
-export const serviceHubMethod = [
+export const serviceHubMethod: ServiceStep[] = [
   {
     step: "01",
-    title: "Diagnóstico",
-    description:
-      "Aterrizamos el problema, el alcance y el punto donde una intervención técnica sí cambia el negocio.",
+    title: "Primera conversación",
+    description: "Treinta minutos, sin coste. Nos cuentas el problema y te decimos qué servicio encaja, si encaja alguno.",
   },
   {
     step: "02",
-    title: "Diseño",
+    title: "Estudio del proceso",
     description:
-      "Definimos estructura, proceso, arquitectura y qué parte merece hacerse a medida.",
+      "Si seguimos adelante, estudiamos cómo trabajas y qué merece hacerse a medida. De ahí salen el alcance, el plazo y el precio.",
   },
   {
     step: "03",
-    title: "Entrega",
-    description:
-      "Construimos por bloques útiles, con validación real y sin esconder complejidad detrás de humo comercial.",
+    title: "Construcción",
+    description: "Entregamos por partes que ya se pueden usar. Cada quince días ves una demostración y dices qué encaja y qué no.",
   },
   {
     step: "04",
-    title: "Evolución",
+    title: "En marcha",
     description:
-      "Medimos, corregimos y priorizamos siguientes pasos para que la solución siga teniendo sentido con el tiempo.",
+      "Acompañamos el arranque con tu equipo. El código, los datos, los accesos y la documentación son tuyos desde el primer día.",
   },
 ];
 

@@ -50,6 +50,12 @@ export const CAPTIONS: Record<SceneKey, string> = {
   name: "",
   piece: "",
   seal: "",
+  alminar: "",
+  giralda: "",
+  torre: "",
+  mark: "",
+  whole: "",
+  open: "",
   out: "",
 };
 

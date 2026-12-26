@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useEffect, useId } from "react";
+import { PRICES, euros, thousands, weeksRange } from "@/content/prices";
 import { trackEvent } from "@/lib/analytics";
 import {
+  HOURLY_RATE,
   PROJECT_TYPES,
   MODULES,
   COMPLEXITY_MULTIPLIERS,
@@ -12,29 +14,80 @@ import {
   INFRA_LEVELS,
   SECURITY_OPTIONS,
   SCENARIOS,
+  DEFAULT_QUICK,
   type ModuleLevel,
   type ScenarioKey,
 } from "./config";
-import { calcQuick, calcAdvanced, type CalcResult, type QuickInput, type AdvancedInput } from "./engine";
+import { calcQuick, calcAdvanced, type CalcResult, type AdvancedInput } from "./engine";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function fmt(n: number) {
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+function fmtH(n: number) {
+  return `${thousands(n)} h`;
 }
 
-function fmtH(n: number) {
-  return `${n.toLocaleString("es-ES")} h`;
+/** En un proyecto muy grande, una fase corta se redondea a cero. */
+function fmtPct(n: number) {
+  return n === 0 ? "menos del 1 %" : `${n} %`;
+}
+
+/** «4–6 semanas», o «4 semanas» si el mínimo y el máximo coinciden. */
+function fmtWeeks({ minWeeks, maxWeeks }: CalcResult["timeline"]) {
+  return `${minWeeks === maxWeeks ? minWeeks : `${minWeeks}–${maxWeeks}`} semanas`;
 }
 
 const MODULE_SECTIONS = Array.from(new Set(MODULES.map((m) => m.section)));
 
 const LEVEL_LABELS: Record<ModuleLevel, string> = {
-  none:     "No incluir",
+  none:     "No",
   basic:    "Básico",
   medium:   "Medio",
   advanced: "Avanzado",
 };
+
+const MAX_INTEGRATIONS = 15;
+
+// ─── Form state and share link ────────────────────────────────────────────────
+
+type Mode = "quick" | "advanced";
+
+const DEFAULT_FORM: AdvancedInput = { ...DEFAULT_QUICK, modules: {}, securityOptions: [] };
+
+interface ModeProps {
+  form: AdvancedInput;
+  set: <K extends keyof AdvancedInput>(key: K, value: AdvancedInput[K]) => void;
+}
+
+const OPTION_TABLES = {
+  projectType: PROJECT_TYPES,
+  complexity:  COMPLEXITY_MULTIPLIERS,
+  usersScale:  USERS_SCALE_MULTIPLIERS,
+  designLevel: DESIGN_LEVELS,
+  qaLevel:     QA_LEVELS,
+  infraLevel:  INFRA_LEVELS,
+};
+
+function encodeState(mode: Mode, form: AdvancedInput): string {
+  return btoa(JSON.stringify({ m: mode, f: form }));
+}
+
+/** Un enlace puede llegar cortado o manipulado: si algo no encaja, se ignora entero y se abre con los valores de partida. */
+function decodeState(s: string): { mode: Mode; form: AdvancedInput } | null {
+  try {
+    const { m, f } = JSON.parse(atob(s));
+    const ok =
+      (m === "quick" || m === "advanced") &&
+      Object.entries(OPTION_TABLES).every(([key, table]) => Object.hasOwn(table, f[key])) &&
+      Number.isInteger(f.integrations) && f.integrations >= 0 && f.integrations <= MAX_INTEGRATIONS &&
+      typeof f.hasDocumentation === "boolean" &&
+      Object.entries(f.modules).every(([id, level]) => MODULES.some((mod) => mod.id === id) && Object.hasOwn(LEVEL_LABELS, String(level))) &&
+      new Set(f.securityOptions).size === f.securityOptions.length &&
+      f.securityOptions.every((id: string) => SECURITY_OPTIONS.some((o) => o.id === id));
+    return ok ? { mode: m, form: f } : null;
+  } catch {
+    return null;
+  }
+}
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -46,21 +99,20 @@ function SelectField({
   value,
   onChange,
   options,
-  hint,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   options: { value: string; label: string; description?: string }[];
-  hint?: string;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className={FIELD_LABEL}>
+      <label htmlFor={id} className={FIELD_LABEL}>
         {label}
       </label>
-      {hint && <p className={FIELD_HINT}>{hint}</p>}
       <select
+        id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="w-full border border-line-strong bg-page px-3 py-2.5 text-sm text-ink"
@@ -93,11 +145,12 @@ function NumberStepper({
   max?: number;
   hint?: string;
 }) {
+  const id = useId();
   return (
-    <div>
-      <label className={FIELD_LABEL}>
+    <div role="group" aria-labelledby={id}>
+      <p id={id} className={FIELD_LABEL}>
         {label}
-      </label>
+      </p>
       {hint && <p className={FIELD_HINT}>{hint}</p>}
       <div className="flex items-center gap-3">
         <button
@@ -108,7 +161,7 @@ function NumberStepper({
         >
           −
         </button>
-        <span className="min-w-[2rem] text-center text-lg font-semibold tabular-nums text-ink">{value}</span>
+        <output className="min-w-[2rem] text-center text-lg font-semibold tabular-nums text-ink">{value}</output>
         <button
           type="button"
           aria-label="Sumar una integración"
@@ -123,15 +176,17 @@ function NumberStepper({
 }
 
 function LevelPicker({
+  label,
   value,
   onChange,
 }: {
+  label: string;
   value: ModuleLevel;
   onChange: (v: ModuleLevel) => void;
 }) {
   const levels: ModuleLevel[] = ["none", "basic", "medium", "advanced"];
   return (
-    <div className="grid grid-cols-4 gap-px bg-line">
+    <div role="group" aria-label={label} className="grid grid-cols-4 gap-px bg-line">
       {levels.map((l) => (
         <button
           key={l}
@@ -144,113 +199,95 @@ function LevelPicker({
               : "bg-page text-mute hover:bg-surface"
           }`}
         >
-          {l === "none" ? "—" : LEVEL_LABELS[l]}
+          {LEVEL_LABELS[l]}
         </button>
       ))}
     </div>
   );
 }
 
-function PhaseBar({ label, pct, hours }: { label: string; pct: number; hours: number }) {
+function Bars({ title, rows }: { title: string; rows: { label: string; value: string; width: number }[] }) {
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-xs">
-        <span className="text-soft">{label}</span>
-        <span className="font-medium tabular-nums text-ink">{hours} h · {pct}%</span>
-      </div>
-      <div className="h-1.5 overflow-hidden bg-line">
-        <div
-          className="h-full bg-brand-600 transition-all duration-500"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+    <div className="border border-line bg-page p-4 sm:p-5">
+      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">{title}</p>
+      <dl className="space-y-4">
+        {rows.map(({ label, value, width }) => (
+          <div key={label}>
+            <div className="flex items-baseline justify-between gap-3 text-xs">
+              <dt className="text-soft">{label}</dt>
+              <dd className="flex-shrink-0 font-medium tabular-nums text-ink">{value}</dd>
+            </div>
+            <div className="mt-1.5 h-1.5 overflow-hidden bg-line">
+              <div className="h-full bg-brand-600 transition-all duration-500" style={{ width: `${width}%` }} />
+            </div>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
 
-function ScenarioCard({
-  scenarioKey,
-  data,
-  selected,
-  onSelect,
-}: {
-  scenarioKey: ScenarioKey;
-  data: { hours: number; price: number };
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  const s = SCENARIOS[scenarioKey];
+function Breakdown({ result }: { result: CalcResult }) {
+  const maxH = Math.max(...result.drivers.map((d) => d.hours), 1);
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={selected}
-      className={`flex-1 border px-3 py-4 text-left transition-colors ${
-        selected
-          ? "border-ink bg-surface"
-          : "border-line bg-page hover:border-line-strong"
-      }`}
-    >
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">{s.label}</p>
-      <p className="text-xl font-semibold tracking-tight tabular-nums text-ink">{fmt(data.price)}</p>
-      <p className="mt-1 text-xs tabular-nums text-mute">{fmtH(data.hours)}</p>
-    </button>
+    <div className="grid items-start gap-6 sm:grid-cols-2">
+      <Bars
+        title="En qué se van las horas"
+        rows={result.phases.map(({ label, pct, hours }) => ({ label, value: `${fmtH(hours)} · ${fmtPct(pct)}`, width: pct }))}
+      />
+      <Bars
+        title="Lo que más pesa"
+        rows={result.drivers.map(({ label, hours }) => ({ label, value: fmtH(hours), width: Math.round((hours / maxH) * 100) }))}
+      />
+    </div>
   );
 }
 
 function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: boolean; onCopy: () => void }) {
-  const [activeScenario, setActiveScenario] = useState<ScenarioKey>("mid");
-
-  if (!result.valid) {
-    return (
-      <div className="border border-line bg-page p-6 text-center text-sm text-mute">
-        Completa los campos para ver la estimación.
-      </div>
-    );
-  }
-
-  const mid = result.scenarios.mid;
-  const maxH = Math.max(...result.drivers.map((d) => d.hours), 1);
-
   return (
     <div className="space-y-6">
       {/* Scenarios */}
       <div>
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Escenarios</p>
         {/* flex-wrap: con importes de seis cifras las tres tarjetas no caben y se salían de la columna */}
-        <div className="flex flex-wrap gap-3">
+        <dl className="flex flex-wrap gap-3">
           {(Object.keys(SCENARIOS) as ScenarioKey[]).map((k) => (
-            <ScenarioCard
-              key={k}
-              scenarioKey={k}
-              data={result.scenarios[k]}
-              selected={activeScenario === k}
-              onSelect={() => setActiveScenario(k)}
-            />
+            <div key={k} className={`flex-1 border px-3 py-4 ${k === "mid" ? "border-ink bg-surface" : "border-line bg-page"}`}>
+              <dt className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">{SCENARIOS[k].label}</dt>
+              <dd className="text-xl font-semibold tracking-tight tabular-nums text-ink">{euros(result.scenarios[k].price)}</dd>
+              <dd className="mt-1 text-xs tabular-nums text-mute">{fmtH(result.scenarios[k].hours)}</dd>
+            </div>
           ))}
-        </div>
+        </dl>
         <p className="mt-3 text-xs leading-relaxed text-mute">
-          Optimista (0.75×) · Realista (1.0×) · Conservador (1.30×) sobre estimación base de {fmtH(mid.hours)}
+          El optimista quita un {100 - SCENARIOS.low.mult * 100}&nbsp;% de horas. El conservador añade un{" "}
+          {SCENARIOS.high.mult * 100 - 100}&nbsp;%.
         </p>
       </div>
 
       {/* Timeline + team */}
-      <dl className="grid grid-cols-2 divide-x divide-line border border-line bg-page">
-        <div className="p-4">
-          <dt className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Plazo estimado</dt>
-          <dd className="text-lg font-semibold tabular-nums tracking-tight text-ink">
-            {result.timeline.minWeeks}–{result.timeline.maxWeeks} sem.
-          </dd>
-        </div>
-        <div className="p-4">
-          <dt className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Horas totales</dt>
-          <dd className="text-lg font-semibold tabular-nums tracking-tight text-ink">{fmtH(mid.hours)}</dd>
-        </div>
-      </dl>
+      <div className="border border-line bg-page">
+        <dl className="grid grid-cols-2 divide-x divide-line">
+          <div className="p-4">
+            <dt className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Trabajo estimado</dt>
+            <dd className="text-lg font-semibold tabular-nums tracking-tight text-ink">{fmtWeeks(result.timeline)}</dd>
+          </div>
+          <div className="p-4">
+            <dt className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Horas totales</dt>
+            <dd className="text-lg font-semibold tabular-nums tracking-tight text-ink">{fmtH(result.scenarios.mid.hours)}</dd>
+          </div>
+        </dl>
+        <p className="border-t border-line p-4 text-[13px] leading-relaxed text-soft">
+          Cuenta dos personas a jornada completa y un mínimo de {PRICES[result.service].weeks[0]} semanas. El
+          calendario es más largo: faltan el estudio del proceso, tus revisiones y las esperas.{" "}
+          {result.timeline.maxWeeks > 26
+            ? `Con más de seis meses de trabajo, el proyecto se hace por entregas y la primera llega en ${weeksRange(result.service)}.`
+            : `La primera entrega llega en ${weeksRange(result.service)}${result.service === "software-a-medida" ? " y un proyecto completo dura de tres a seis meses" : ""}.`}
+        </p>
+      </div>
 
       {/* Team */}
       <div className="border border-line bg-page p-4">
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Equipo recomendado</p>
+        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Especialidades que hacen falta</p>
         <ul className="flex flex-wrap gap-2">
           {result.team.map((t) => (
             <li key={t} className="border border-line px-2.5 py-1 text-xs text-soft">
@@ -258,55 +295,16 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
             </li>
           ))}
         </ul>
-        {result.approach && (
-          <p className="mt-4 border-t border-line pt-4 text-[13px] leading-relaxed text-soft">
-            {result.approach}
-          </p>
-        )}
+        <p className="mt-4 border-t border-line pt-4 text-[13px] leading-relaxed text-soft">{result.approach}</p>
       </div>
-
-      {/* Phase breakdown */}
-      {result.phases.length > 0 && (
-        <div className="border border-line bg-page p-4">
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Desglose por fases</p>
-          <div className="space-y-4">
-            {result.phases.map((ph) => (
-              <PhaseBar key={ph.label} label={ph.label} pct={ph.pct} hours={ph.hours} />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Cost drivers */}
-      {result.drivers.length > 0 && (
-        <div className="border border-line bg-page p-4">
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Principales factores de coste</p>
-          <div className="space-y-4">
-            {result.drivers.map((d) => (
-              <div key={d.label} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="mr-2 truncate text-soft">{d.label}</span>
-                  <span className="flex-shrink-0 font-medium tabular-nums text-ink">{d.hours} h</span>
-                </div>
-                <div className="h-1.5 overflow-hidden bg-line">
-                  <div
-                    className="h-full bg-brand-600 transition-all duration-500"
-                    style={{ width: `${Math.round((d.hours / maxH) * 100)}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* CTA */}
       <div className="band-dark p-5 sm:p-6">
         <p className="mb-2 text-base font-semibold leading-snug tracking-tight text-white">
-          ¿Quieres convertir esta estimación en una propuesta real?
+          El precio de verdad se cierra antes de empezar.
         </p>
-        <p className="mb-5 text-[13px] leading-relaxed text-white/70">
-          Revisamos juntos los requisitos y te entregamos una propuesta detallada sin compromiso.
+        <p className="mb-5 text-[13px] leading-relaxed text-soft">
+          La primera conversación dura 30 minutos y no cuesta nada. Después cerramos alcance, plazo y precio.
         </p>
         <div className="flex flex-wrap gap-3">
           {/* Dentro del panel azul bg-page y text-ink se re-mapean (azul sobre azul): botón blanco fijo. */}
@@ -315,7 +313,7 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
             onClick={() => trackEvent("calculadora_coste_cta", { from: "result_panel" })}
             className="inline-flex items-center rounded-[2px] bg-white px-4 py-2.5 text-sm font-medium tracking-tight text-brand-700 transition-colors hover:bg-white/90"
           >
-            Solicitar propuesta
+            Pedir diagnóstico
           </a>
           <button
             type="button"
@@ -335,7 +333,7 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
                   <rect x="5" y="5" width="9" height="9" rx="1.5" />
                   <path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" />
                 </svg>
-                Copiar resumen
+                Copiar resumen y enlace
               </>
             )}
           </button>
@@ -343,7 +341,8 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
       </div>
 
       <p className="text-xs leading-relaxed text-mute">
-        Estimación orientativa basada en proyectos similares. La propuesta final depende de los requisitos concretos, la arquitectura elegida y el equipo asignado. Tarifa de referencia: {new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(80)}/h.
+        Estimación orientativa, con horas de partida fijadas por nosotros y a {HOURLY_RATE}&nbsp;€ la hora. El precio final
+        depende de lo que haya que construir.
       </p>
     </div>
   );
@@ -351,32 +350,7 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
 
 // ─── Quick mode ────────────────────────────────────────────────────────────────
 
-const DEFAULT_QUICK: QuickInput = {
-  projectType:      "herramienta-interna",
-  complexity:       "medium",
-  usersScale:       "small",
-  designLevel:      "standard",
-  qaLevel:          "thorough",
-  infraLevel:       "standard",
-  integrations:     0,
-  hasDocumentation: true,
-};
-
-function QuickMode({ onResult }: { onResult: (r: CalcResult) => void }) {
-  const [form, setForm] = useState<QuickInput>(DEFAULT_QUICK);
-  const [calculated, setCalculated] = useState(false);
-
-  function set<K extends keyof QuickInput>(key: K, value: QuickInput[K]) {
-    setForm((f) => ({ ...f, [key]: value }));
-    setCalculated(false);
-  }
-
-  function handleCalc() {
-    trackEvent("calculadora_coste_calculo", { mode: "quick", projectType: form.projectType });
-    onResult(calcQuick(form));
-    setCalculated(true);
-  }
-
+function QuickMode({ form, set }: ModeProps) {
   return (
     <div className="space-y-6">
       <SelectField
@@ -406,7 +380,7 @@ function QuickMode({ onResult }: { onResult: (r: CalcResult) => void }) {
           options={Object.entries(DESIGN_LEVELS).map(([k, v]) => ({ value: k, label: v.label, description: v.description }))}
         />
         <SelectField
-          label="QA y testing"
+          label="Pruebas"
           value={form.qaLevel}
           onChange={(v) => set("qaLevel", v)}
           options={Object.entries(QA_LEVELS).map(([k, v]) => ({ value: k, label: v.label, description: v.description }))}
@@ -422,100 +396,51 @@ function QuickMode({ onResult }: { onResult: (r: CalcResult) => void }) {
           value={form.integrations}
           onChange={(v) => set("integrations", v)}
           min={0}
-          max={15}
+          max={MAX_INTEGRATIONS}
           hint="APIs, CRM, ERP, pasarelas de pago…"
         />
       </div>
 
       {form.integrations > 0 && (
         <label className="flex cursor-pointer select-none items-center gap-3">
-          <div
-            role="checkbox"
-            aria-checked={form.hasDocumentation}
-            tabIndex={0}
-            onClick={() => set("hasDocumentation", !form.hasDocumentation)}
-            onKeyDown={(e) => e.key === " " && set("hasDocumentation", !form.hasDocumentation)}
-            className={`relative h-5 w-9 rounded-full transition-colors ${form.hasDocumentation ? "bg-brand-600" : "bg-line-strong"}`}
-          >
-            <span className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white transition-transform ${form.hasDocumentation ? "translate-x-4" : ""}`} />
-          </div>
+          <input
+            type="checkbox"
+            checked={form.hasDocumentation}
+            onChange={(e) => set("hasDocumentation", e.target.checked)}
+            className="h-4 w-4"
+          />
           <span className="text-sm text-soft">Las APIs están bien documentadas</span>
         </label>
       )}
-
-      <button
-        type="button"
-        onClick={handleCalc}
-        className="w-full rounded-[2px] bg-ink py-3 text-sm font-medium tracking-tight text-page transition-colors hover:bg-brand-600 hover:text-white"
-      >
-        {calculated ? "Recalcular" : "Calcular estimación"}
-      </button>
     </div>
   );
 }
 
 // ─── Advanced mode ─────────────────────────────────────────────────────────────
 
-const DEFAULT_ADVANCED: AdvancedInput = {
-  projectType:      "app-web-corporativa",
-  modules:          {},
-  complexity:       "medium",
-  usersScale:       "small",
-  designLevel:      "standard",
-  qaLevel:          "thorough",
-  infraLevel:       "standard",
-  securityOptions:  [],
-  integrations:     0,
-  hasDocumentation: true,
-};
-
-function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
-  const [form, setForm] = useState<AdvancedInput>(DEFAULT_ADVANCED);
+function AdvancedMode({ form, set }: ModeProps) {
   const [openSection, setOpenSection] = useState<string | null>(MODULE_SECTIONS[0]);
 
-  function setModule(id: string, level: ModuleLevel) {
-    setForm((f) => ({
-      ...f,
-      modules: { ...f.modules, [id]: level },
-    }));
-  }
-
   function toggleSecurity(id: string) {
-    setForm((f) => ({
-      ...f,
-      securityOptions: f.securityOptions.includes(id)
-        ? f.securityOptions.filter((x) => x !== id)
-        : [...f.securityOptions, id],
-    }));
+    set(
+      "securityOptions",
+      form.securityOptions.includes(id)
+        ? form.securityOptions.filter((x) => x !== id)
+        : [...form.securityOptions, id],
+    );
   }
-
-  function set<K extends keyof AdvancedInput>(key: K, value: AdvancedInput[K]) {
-    setForm((f) => ({ ...f, [key]: value }));
-  }
-
-  // Auto-calculate on every change
-  const result = useMemo(() => calcAdvanced(form), [form]);
-
-  // Notify parent when result changes (en un efecto: hacerlo durante el render
-  // actualizaba el estado del padre a mitad de pintado y React avisaba)
-  useEffect(() => {
-    onResult(result);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result]);
 
   const selectedModuleCount = Object.values(form.modules).filter((l) => l !== "none").length;
 
   return (
     <div className="space-y-4">
       {/* Project type */}
-      <div className="border border-line bg-page p-5">
-        <SelectField
-          label="Tipo de proyecto"
-          value={form.projectType}
-          onChange={(v) => set("projectType", v)}
-          options={Object.entries(PROJECT_TYPES).map(([k, v]) => ({ value: k, label: v.label, description: v.description }))}
-        />
-      </div>
+      <SelectField
+        label="Tipo de proyecto"
+        value={form.projectType}
+        onChange={(v) => set("projectType", v)}
+        options={Object.entries(PROJECT_TYPES).map(([k, v]) => ({ value: k, label: v.label, description: v.description }))}
+      />
 
       {/* Module sections */}
       {MODULE_SECTIONS.map((section) => {
@@ -568,8 +493,9 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
                       )}
                     </div>
                     <LevelPicker
+                      label={mod.label}
                       value={form.modules[mod.id] ?? "none"}
-                      onChange={(l) => setModule(mod.id, l)}
+                      onChange={(l) => set("modules", { ...form.modules, [mod.id]: l })}
                     />
                   </div>
                 ))}
@@ -602,7 +528,7 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
             options={Object.entries(DESIGN_LEVELS).map(([k, v]) => ({ value: k, label: v.label, description: v.description }))}
           />
           <SelectField
-            label="QA y testing"
+            label="Pruebas"
             value={form.qaLevel}
             onChange={(v) => set("qaLevel", v)}
             options={Object.entries(QA_LEVELS).map(([k, v]) => ({ value: k, label: v.label, description: v.description }))}
@@ -618,22 +544,18 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
             value={form.integrations}
             onChange={(v) => set("integrations", v)}
             min={0}
-            max={15}
+            max={MAX_INTEGRATIONS}
             hint="APIs, CRM, ERP, pasarelas…"
           />
         </div>
         {form.integrations > 0 && (
           <label className="flex cursor-pointer select-none items-center gap-3">
-            <div
-              role="checkbox"
-              aria-checked={form.hasDocumentation}
-              tabIndex={0}
-              onClick={() => set("hasDocumentation", !form.hasDocumentation)}
-              onKeyDown={(e) => e.key === " " && set("hasDocumentation", !form.hasDocumentation)}
-              className={`relative h-5 w-9 rounded-full transition-colors ${form.hasDocumentation ? "bg-brand-600" : "bg-line-strong"}`}
-            >
-              <span className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white transition-transform ${form.hasDocumentation ? "translate-x-4" : ""}`} />
-            </div>
+            <input
+              type="checkbox"
+              checked={form.hasDocumentation}
+              onChange={(e) => set("hasDocumentation", e.target.checked)}
+              className="h-4 w-4"
+            />
             <span className="text-sm text-soft">Las APIs están bien documentadas</span>
           </label>
         )}
@@ -641,7 +563,7 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
 
       {/* Security options */}
       <div className="border border-line bg-page p-5">
-        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Seguridad y compliance</p>
+        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Seguridad</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {SECURITY_OPTIONS.map((opt) => {
             const active = form.securityOptions.includes(opt.id);
@@ -670,7 +592,7 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
         <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center border border-line px-1.5 text-[10px] font-medium tabular-nums text-ink">
           {selectedModuleCount}
         </span>
-        módulos seleccionados · Resultados actualizados en tiempo real
+        módulos seleccionados
       </div>
     </div>
   );
@@ -679,45 +601,58 @@ function AdvancedMode({ onResult }: { onResult: (r: CalcResult) => void }) {
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function CostCalculator() {
-  const [mode, setMode] = useState<"quick" | "advanced">("quick");
-  const [result, setResult] = useState<CalcResult | null>(null);
+  const [mode, setMode] = useState<Mode>("quick");
+  const [form, setForm] = useState<AdvancedInput>(DEFAULT_FORM);
   const [copied, setCopied] = useState(false);
 
-  const handleModeChange = useCallback((m: "quick" | "advanced") => {
+  const result = useMemo(() => (mode === "quick" ? calcQuick(form) : calcAdvanced(form)), [mode, form]);
+
+  const set: ModeProps["set"] = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+
+  const handleModeChange = (m: Mode) => {
     setMode(m);
-    setResult(null);
     trackEvent("calculadora_coste_modo_cambio", { mode: m });
-  }, []);
+  };
 
-  const handleResult = useCallback((r: CalcResult) => {
-    setResult(r);
-  }, []);
-
-  const handleCopy = useCallback(() => {
-    if (!result?.valid) return;
-    const mid = result.scenarios.mid;
+  const handleCopy = () => {
+    const { low, mid, high } = result.scenarios;
     const text = [
-      "📊 Estimación de coste de software – Qubelia",
-      `Horas: ${mid.hours} h`,
-      `Rango: ${fmt(result.scenarios.low.price)} – ${fmt(result.scenarios.high.price)}`,
-      `Plazo: ${result.timeline.minWeeks}–${result.timeline.maxWeeks} semanas`,
-      `Tarifa: 80 €/h`,
+      "Estimación de coste de software a medida · Qubelia",
+      `Proyecto: ${PROJECT_TYPES[form.projectType].label}`,
+      `Estimación: ${euros(mid.price)} (${fmtH(mid.hours)} a ${HOURLY_RATE} € la hora)`,
+      `Horquilla: de ${euros(low.price)} a ${euros(high.price)}`,
+      `Trabajo: ${fmtWeeks(result.timeline)}, sin contar el estudio del proceso, las revisiones ni las esperas`,
       "",
-      `Desglose:\n${result.phases.map((p) => `  · ${p.label}: ${p.hours} h (${p.pct}%)`).join("\n")}`,
+      "En qué se van las horas:",
+      ...result.phases.map((p) => `  · ${p.label}: ${fmtH(p.hours)} (${fmtPct(p.pct)})`),
       "",
-      "Estimación realizada en qubelia.es/labs/calculadora-coste-software",
+      `La misma estimación, para cambiarla: ${window.location.origin}${window.location.pathname}?c=${encodeURIComponent(encodeState(mode, form))}`,
     ].join("\n");
     navigator.clipboard.writeText(text).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
       trackEvent("calculadora_coste_cta", { from: "copy_summary" });
     });
-  }, [result]);
+  };
 
-  // Track page view once
+  // Track page view once and open the shared estimate, if the link brings one
   useEffect(() => {
     trackEvent("calculadora_coste_vista");
+    const shared = decodeState(new URLSearchParams(window.location.search).get("c") ?? "");
+    if (shared) {
+      setMode(shared.mode);
+      setForm(shared.form);
+    }
   }, []);
+
+  // Una estimación por cada configuración en la que alguien se para, no una por cada clic
+  useEffect(() => {
+    if (form === DEFAULT_FORM) return;
+    const timer = setTimeout(() => {
+      trackEvent("calculadora_coste_calculo", { mode, projectType: form.projectType });
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [mode, form]);
 
   return (
     <section aria-labelledby="cost-calc-title">
@@ -742,23 +677,23 @@ export default function CostCalculator() {
         ))}
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_380px] items-start">
+      <div className="grid items-start gap-10 lg:grid-cols-[1fr_380px]">
         {/* Left: form */}
         <div>
           {mode === "quick" ? (
-            <QuickMode onResult={handleResult} />
+            <QuickMode form={form} set={set} />
           ) : (
-            <AdvancedMode onResult={handleResult} />
+            <AdvancedMode form={form} set={set} />
           )}
         </div>
 
-        {/* Right: results (sticky on desktop) */}
-        <div className="lg:sticky lg:top-8">
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
-            {mode === "advanced" ? "Resultado en tiempo real" : "Resultado"}
-          </p>
-          <ResultPanel result={result ?? { valid: false, scenarios: { low: { hours: 0, price: 0 }, mid: { hours: 0, price: 0 }, high: { hours: 0, price: 0 } }, phases: [], totalMidHours: 0, timeline: { minWeeks: 0, maxWeeks: 0 }, team: [], approach: "", drivers: [] }} copied={copied} onCopy={handleCopy} />
+        {/* Right: results (sticky on desktop). The breakdown goes under the form. */}
+        <div className="under-nav lg:sticky lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Resultado</p>
+          <ResultPanel result={result} copied={copied} onCopy={handleCopy} />
         </div>
+
+        <Breakdown result={result} />
       </div>
     </section>
   );

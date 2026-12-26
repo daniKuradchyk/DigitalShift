@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import FinalCta from "@/components/marketing/FinalCta";
 import StaticPageFrame from "@/components/marketing/StaticPageFrame";
 import SpainMap from "@/components/marketing/SpainMap";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
@@ -9,7 +10,7 @@ import { buildMetadata, canonical } from "@/lib/seo";
 export const metadata: Metadata = buildMetadata({
   title: "Dónde trabajamos: software a medida en España | Qubelia",
   description:
-    "Software a medida, desarrollo web y automatización de procesos para empresas de Sevilla, Madrid, Barcelona y toda España. Presencial y remoto.",
+    "Software a medida desde Sevilla para empresas de toda España. En Andalucía, en persona o en remoto; en el resto, en remoto y con visitas si el proyecto lo pide.",
   path: "/area",
 });
 
@@ -29,16 +30,10 @@ export default function AreasIndex() {
       ]}
       eyebrow="Cobertura"
       title="Dónde trabajamos"
-      description="Qubelia trabaja desde Sevilla para empresas de toda España: presencial en Andalucía y remoto —con visitas cuando el proyecto lo pide— en el resto del país. Cada página local aterriza el contexto sectorial de la zona."
+      description="Trabajamos desde Sevilla para empresas de toda España. En Andalucía, en persona o en remoto; en el resto, en remoto y con visitas cuando el proyecto lo pide."
       aside={
         <>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Enfoque</p>
-          <div className="mt-4 space-y-2 text-sm leading-relaxed text-soft">
-            <p>Diagnóstico remoto o presencial según el proyecto.</p>
-            <p>Arquitectura y desarrollo centralizados en la misma base técnica.</p>
-            <p>Una sola forma de trabajar, con contexto local donde aporta.</p>
-          </div>
-          <SpainMap className="mt-6 w-full" />
+          <SpainMap className="w-full" />
         </>
       }
     >
@@ -58,6 +53,14 @@ export default function AreasIndex() {
             </p>
           </Link>
         ))}
+      </div>
+      <div className="mt-16 sm:mt-20">
+        <FinalCta
+          title="Cuéntanos qué proceso quieres arreglar"
+          text="Lo vemos en 30 minutos, sin coste. Te decimos qué servicio encaja, por dónde empezar y cuándo no te hace falta ninguno."
+          secondaryHref="/servicios"
+          secondaryLabel="Ver los servicios"
+        />
       </div>
     </StaticPageFrame>
     </>

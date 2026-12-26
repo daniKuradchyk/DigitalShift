@@ -16,7 +16,7 @@ export default function ResourceLinks({ posts, labSlugs }: Props) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <div className={panelClass}>
-        <p className="section-tag">Lecturas</p>
+        <p className="section-tag">Guías</p>
         <div className="mt-6 divide-y divide-line">
           {postItems.map((post) => (
             <Link key={post!.slug} href={`/blog/${post!.slug}`} className="group block py-4 first:pt-0 last:pb-0">
@@ -29,7 +29,7 @@ export default function ResourceLinks({ posts, labSlugs }: Props) {
         </div>
       </div>
       <div className={panelClass}>
-        <p className="section-tag">Labs</p>
+        <p className="section-tag">Herramientas</p>
         <div className="mt-6 divide-y divide-line">
           {labItems.map((lab) => (
             <Link

@@ -1,59 +1,21 @@
-"use client";
-
-import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
-import { Minus, Plus } from "lucide-react";
 import type { ServiceFaq } from "@/content/services";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
-
-export default function FaqList({ items }: { items: ServiceFaq[] }) {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-
+/* Preguntas plegables sin JavaScript: la respuesta está siempre en el documento. */
+export default function FaqList({ items }: { items: readonly ServiceFaq[] }) {
   return (
     <div className="divide-y divide-line border-y border-line">
-      {items.map((item, i) => {
-        const isOpen = openIndex === i;
-
-        return (
-          <div
-            key={item.q}
-            className="animate-fade-up"
-            style={{ animationDelay: `${i * 50}ms` }}
-          >
-            <button
-              className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left"
-              onClick={() => setOpenIndex(isOpen ? null : i)}
-              aria-expanded={isOpen}
-            >
-              <span className="text-base font-medium leading-snug text-ink">
-                {item.q}
-              </span>
-              {isOpen ? (
-                <Minus className="h-5 w-5 shrink-0 text-ink" aria-hidden />
-              ) : (
-                <Plus className="h-5 w-5 shrink-0 text-ink" aria-hidden />
-              )}
-            </button>
-
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.3, ease: EASE }}
-                  className="overflow-hidden"
-                >
-                  <p className="max-w-3xl pb-5 text-sm leading-relaxed text-soft">
-                    {item.a}
-                  </p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        );
-      })}
+      {items.map((item) => (
+        <details key={item.q} className="group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium leading-snug text-ink [&::-webkit-details-marker]:hidden">
+            {item.q}
+            <svg aria-hidden viewBox="0 0 20 20" className="h-5 w-5 flex-none" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <path d="M10 4v12" className="group-open:hidden" />
+              <path d="M4 10h12" />
+            </svg>
+          </summary>
+          <p className="max-w-3xl pb-5 text-sm leading-relaxed text-soft">{item.a}</p>
+        </details>
+      ))}
     </div>
   );
 }

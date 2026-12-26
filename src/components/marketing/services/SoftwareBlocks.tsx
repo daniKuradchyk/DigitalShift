@@ -1,13 +1,13 @@
 /**
  * SoftwareBlocks — bloques exclusivos para /servicios/software-a-medida.
- * Tema visual: arquitectura como narrativa. Diagrama de capas, código,
- * decisión vs SaaS. Server Components.
+ * Tema visual: arquitectura como narrativa. Diagrama de capas y código.
+ * Server Components.
  */
 
 const LABEL = "text-[11px] font-semibold uppercase tracking-[0.14em] text-mute";
 
 /* ────────────────────────────────────────────────────────────────
-   ARCHITECTURE LAYERS — diagrama 4 capas con responsabilidades
+   ARCHITECTURE LAYERS — las tres capas de la figura de portada
    ──────────────────────────────────────────────────────────────── */
 export function SoftwareArchitecture() {
   const layers: Array<{
@@ -17,25 +17,20 @@ export function SoftwareArchitecture() {
     accent?: boolean;
   }> = [
     {
-      label: "Capa 04",
-      title: "Frontend operativo",
-      items: ["Next.js App Router", "Vistas por rol", "Acciones rápidas"],
-    },
-    {
       label: "Capa 03",
-      title: "API · contratos",
-      items: ["REST tipado · GraphQL", "Validación con Zod", "Auth · SSO · RBAC"],
-      accent: true,
+      title: "Pantallas",
+      items: ["Una vista por rol", "Acciones rápidas"],
     },
     {
       label: "Capa 02",
-      title: "Dominio · reglas de negocio",
-      items: ["Estados y transiciones", "Auditoría · trazabilidad", "Workflows aprobaciones"],
+      title: "Reglas de negocio",
+      items: ["Estados y pasos", "Aprobaciones", "Acceso y permisos", "Historial de cambios", "Conexión con otros programas"],
+      accent: true,
     },
     {
       label: "Capa 01",
-      title: "Datos · persistencia",
-      items: ["PostgreSQL · Prisma", "Migrations versionadas", "Backups · point-in-time"],
+      title: "Datos",
+      items: ["Datos validados al entrar", "Cambios con versión", "Copias de seguridad"],
     },
   ];
 
@@ -79,104 +74,20 @@ export function SoftwareArchitecture() {
 }
 
 /* ────────────────────────────────────────────────────────────────
-   SAAS VS CUSTOM — matriz de decisión profunda (no las 4 frases del hub)
-   ──────────────────────────────────────────────────────────────── */
-export function SoftwareSaasVsCustom() {
-  const rows: Array<{ axis: string; saas: string; custom: string }> = [
-    {
-      axis: "Encaje con tu proceso",
-      saas: "Tienes que adaptar el proceso al SaaS",
-      custom: "El sistema se adapta a tu proceso real",
-    },
-    {
-      axis: "Permisos y roles",
-      saas: "Granularidad limitada por el vendor",
-      custom: "Roles por entidad · estado · campo",
-    },
-    {
-      axis: "Coste a 5 años",
-      saas: "Licencias × usuarios × inflación anual",
-      custom: "Inversión inicial, después mantenimiento real",
-    },
-    {
-      axis: "Integraciones",
-      saas: "Lo que el SaaS expone, tarifa por tier",
-      custom: "Cualquier API o sistema, sin upcharge",
-    },
-    {
-      axis: "Datos",
-      saas: "En su nube, su esquema, su exportación",
-      custom: "En tu infraestructura, tu esquema",
-    },
-    {
-      axis: "Vendor lock-in",
-      saas: "Alto · migrar es prácticamente rehacer",
-      custom: "Cero · el código y los datos son tuyos",
-    },
-  ];
-
-  return (
-    <div className="overflow-x-auto border border-line">
-      <div className="min-w-[560px]">
-        <div className="grid grid-cols-12 border-b border-line bg-surface">
-          <div className="col-span-4 px-4 py-3 sm:px-5">
-            <span className={LABEL}>Decisión</span>
-          </div>
-          <div className="col-span-4 px-4 py-3 sm:px-5">
-            <span className={LABEL}>SaaS estándar</span>
-          </div>
-          <div className="col-span-4 px-4 py-3 sm:px-5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
-              Software a medida
-            </span>
-          </div>
-        </div>
-
-        <ul className="divide-y divide-line">
-          {rows.map((r, i) => (
-            <li
-              key={r.axis}
-              className="grid animate-fade-up grid-cols-12"
-              style={{ animationDelay: `${i * 60}ms` }}
-            >
-              <div className="col-span-4 px-4 py-4 sm:px-5 sm:py-5">
-                <span className="text-[13px] font-medium text-ink sm:text-sm">
-                  {r.axis}
-                </span>
-              </div>
-              <div className="col-span-4 px-4 py-4 sm:px-5 sm:py-5">
-                <span className="text-[13px] leading-relaxed text-mute sm:text-sm">
-                  {r.saas}
-                </span>
-              </div>
-              <div className="col-span-4 bg-surface px-4 py-4 sm:px-5 sm:py-5">
-                <span className="text-[13px] leading-relaxed text-soft sm:text-sm">
-                  {r.custom}
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-/* ────────────────────────────────────────────────────────────────
-   CODE EXAMPLE — fragmento real, no marketing
+   CODE EXAMPLE — el ciclo de un expediente, como ejemplo
    ──────────────────────────────────────────────────────────────── */
 export function SoftwareCodeExample() {
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
       <div className="animate-fade-up lg:col-span-5">
-        <p className={LABEL}>Cómo se ve por dentro</p>
+        <p className={LABEL}>Ejemplo</p>
         <h3 className="mt-4 text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
-          Reglas de negocio explícitas, no enterradas en clicks de UI.
+          Un expediente no puede saltarse pasos.
         </h3>
         <p className="mt-4 text-base leading-relaxed text-soft">
-          Cada estado, transición y validación queda escrito como código auditable.
-          El día que cambia el proceso, se cambia una línea — no se reconfigura
-          una jungla de automatizaciones en HubSpot que nadie recuerda quién montó.
+          Aquí se lee a qué estado puede pasar cada expediente y quién lo aprueba.
+          Si mañana cambia el proceso, se cambia esa línea. Queda registrado quién
+          la cambió y cuándo.
         </p>
       </div>
 
@@ -189,65 +100,13 @@ export const transiciones = {
   devuelto:      ['en_revision', 'archivado'],
   aprobado:      ['firmado', 'archivado'],
   firmado:       ['archivado'],
-  archivado:     [],  // estado terminal
+  archivado:     [],  // estado final
 } as const
 
 export const puedeAprobar = (rol: Rol) =>
-  rol === 'manager' || rol === 'admin'
-//                       └─ regla, no opinión`}
+  rol === 'responsable' || rol === 'direccion'`}
         </pre>
       </div>
-    </div>
-  );
-}
-
-/* ────────────────────────────────────────────────────────────────
-   ROI / NUMBERS — tres números honestos
-   ──────────────────────────────────────────────────────────────── */
-export function SoftwareNumbers() {
-  const stats = [
-    {
-      value: "4–8",
-      unit: "sem",
-      title: "Primera entrega productiva",
-      sub: "MVP usable en operativa, no demo cerrada",
-    },
-    {
-      value: "8–20",
-      unit: "k €",
-      title: "Primer módulo funcional",
-      sub: "Proyectos completos con integraciones: desde 20k €",
-    },
-    {
-      value: "100%",
-      unit: "",
-      title: "Código y datos vuestros",
-      sub: "Repo, infraestructura y backups — siempre",
-    },
-  ];
-
-  return (
-    <div className="grid grid-cols-1 divide-y divide-line border border-line bg-surface md:grid-cols-3 md:divide-x md:divide-y-0">
-      {stats.map((s, i) => (
-        <div
-          key={s.title}
-          className="animate-fade-up p-6 sm:p-8"
-          style={{ animationDelay: `${i * 80}ms` }}
-        >
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-4xl font-semibold tracking-tight tabular-nums text-ink sm:text-5xl">
-              {s.value}
-            </span>
-            {s.unit && (
-              <span className="text-lg font-medium text-brand">{s.unit}</span>
-            )}
-          </div>
-          <p className="mt-4 text-base font-semibold tracking-tight text-ink">
-            {s.title}
-          </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-mute">{s.sub}</p>
-        </div>
-      ))}
     </div>
   );
 }

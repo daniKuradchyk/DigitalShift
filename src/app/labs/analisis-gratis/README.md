@@ -1,6 +1,6 @@
-# Analisis gratuito (Qubelia Labs)
+# Análisis gratuito (Qubelia Labs)
 
-Autodiagnóstico de 5-8 min con scoring determinista, informe en pantalla y PDF opcional por email.
+Cuestionario de 10 pasos con puntuación determinista, informe en pantalla y descarga en PDF. El PDF por correo es opcional.
 
 ## Flujo
 
@@ -13,7 +13,9 @@ Autodiagnóstico de 5-8 min con scoring determinista, informe en pantalla y PDF 
 
 1. Inserta el informe completo en `free_audit_submissions`
 2. Si el usuario deja email/datos de contacto, crea o actualiza un lead en `leads` para que aparezca en la intranet
-3. Envía el PDF por email si `LABS_AUDIT_EMAIL_ENABLED=true`
+3. Envía el PDF por email si `LABS_AUDIT_EMAIL_ENABLED=true`. La página lee la misma variable: sin ella no ofrece el envío y el último paso pasa a ser una petición de contacto. Al cambiarla hay que volver a desplegar, porque la página se genera de antemano
+
+El aviso interno sale siempre que haya email de contacto, también si esa persona ya estaba en `leads`.
 
 Si la base de datos falla, o sus consultas no terminan en 5 segundos en total, y hay email de contacto, el aviso interno sale igualmente y advierte de que el lead puede no estar en el CRM. Solo devuelve error si no se ha guardado el informe y tampoco sale ese aviso.
 
@@ -22,8 +24,9 @@ Si la base de datos falla, o sus consultas no terminan en 5 segundos en total, y
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `LABS_AUDIT_EMAIL_ENABLED`
-- `LABS_AUDIT_EMAIL_FROM`
 - `RESEND_API_KEY`
+- `CONTACT_FROM`
+- `LEAD_NOTIFICATION_TO`
 
 ## SQL (Supabase)
 

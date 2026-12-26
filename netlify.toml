@@ -17,13 +17,30 @@
 # REDIRECCIONES CANÓNICAS (SEO)
 ######################################################
 
-# qubelia.com / www.qubelia.com / www.qubelia.es -> qubelia.es
+# Las otras direcciones de la web llevan a qubelia.es. El www y las vistas previas (deploy-preview-N--) no pasan por aquí.
 [[redirects]]
-  from = "/*"
+  from = "https://qubelia.com/*"
   to = "https://qubelia.es/:splat"
   status = 301
   force = true
-  conditions = { Host = ["qubelia.com", "www.qubelia.com", "www.qubelia.es"] }
+
+[[redirects]]
+  from = "http://qubelia.com/*"
+  to = "https://qubelia.es/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://qubelia.netlify.app/*"
+  to = "https://qubelia.es/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://main--qubelia.netlify.app/*"
+  to = "https://qubelia.es/:splat"
+  status = 301
+  force = true
 
 ######################################################
 # CABECERAS DE SEGURIDAD (SEO + confianza)

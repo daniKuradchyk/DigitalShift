@@ -1,28 +1,26 @@
 import type { Metadata } from "next";
 import Container from "@/components/common/Container";
+import ServicePage from "@/components/experience/ServicePage";
 import FaqList from "@/components/marketing/FaqList";
 import JsonLd from "@/components/marketing/JsonLd";
 import ResourceLinks from "@/components/marketing/ResourceLinks";
-import EditorialHero from "@/components/marketing/editorial/EditorialHero";
 import EditorialSection from "@/components/marketing/editorial/EditorialSection";
 import {
   CaseInline,
+  CompareTable,
   DecisionDuo,
   DeliverableSheet,
   EditorialFinalCta,
+  NumberPanel,
   ProblemNarrative,
   ProcessRail,
   RelatedNav,
   ScenarioRows,
 } from "@/components/marketing/editorial/EditorialBlocks";
-import {
-  WebLighthousePanel,
-  WebSeoChecklist,
-  WebStackSnapshot,
-  WebVsTemplate,
-} from "@/components/marketing/services/WebBlocks";
+import { WebSeoChecklist, WebStackSnapshot } from "@/components/marketing/services/WebBlocks";
 import Footer from "@/components/sections/Footer";
 import Header from "@/components/sections/Header";
+import { priceRange, weeksRange } from "@/content/prices";
 import { getService } from "@/content/services";
 import { breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from "@/lib/jsonld";
 import { buildMetadata, canonical } from "@/lib/seo";
@@ -39,12 +37,6 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function WebServicePage() {
-  const breadcrumbs = [
-    { label: "Inicio", href: "/" },
-    { label: "Servicios", href: "/servicios" },
-    { label: service.shortTitle },
-  ];
-
   const breadcrumbData = breadcrumbJsonLd([
     { name: "Inicio", url: absoluteUrl("/") },
     { name: "Servicios", url: absoluteUrl("/servicios") },
@@ -55,6 +47,7 @@ export default function WebServicePage() {
     name: service.shortTitle,
     description: service.metaDescription,
     url: canonical(service.href),
+    slug: service.slug,
   });
 
   return (
@@ -63,103 +56,147 @@ export default function WebServicePage() {
       <JsonLd id="ld-web-service" data={serviceData} />
       <JsonLd id="ld-web-faq" data={faqJsonLd(service.faqs)} />
       <Header />
-      <main id="contenido" className="bg-page divide-y divide-line">
-        <EditorialHero
-          slug="web-a-medida"
-          breadcrumbs={breadcrumbs}
-          eyebrow="Web a medida · Diseño y rendimiento"
-          title="Una web que transmite el nivel real de tu empresa."
-          subtitle="Web corporativa o comercial diseñada con criterio. Estructura, rendimiento, SEO técnico base y un mensaje que explica qué hacéis sin claims vacíos. No otra plantilla maquillada con animaciones."
-          honestyLine="Si solo necesitas una landing temporal o una one-page para salir del paso, una web a medida es matar moscas a cañonazos. Te lo decimos."
-          metaPills={[
-            { label: "Core Web Vitals", value: "95+ / 100" },
-            { label: "Stack", value: "Next.js · React" },
-            { label: "Primera entrega", value: "4–6 semanas" },
-            { label: "Inversión típica", value: "8–25k €" },
-          ]}
-        />
+      <ServicePage
+        slug={service.slug}
+        claim="Una web rápida, clara y fácil de ampliar."
+        text="Webs de empresa hechas desde cero: qué páginas hacen falta, qué dice cada una y cómo la lee Google. Cargan rápido y se pueden ampliar sin rehacerlas."
+        honesty="Si solo necesitas una página temporal o salir del paso, te basta una plantilla. Te sale más barata y la tienes antes."
+        facts={[
+          { k: "Código", v: "Tuyo, siempre" },
+          { k: "Demostraciones", v: "Cada quince días" },
+        ]}
+      >
 
-        {/* ── 01 · Performance como diferenciador (signature único de Web) ── */}
+        {/* ── 01 · Los límites de Google ── */}
         <EditorialSection
           marker="01"
-          eyebrow="Lo que se mide, posiciona"
-          title="Core Web Vitals reales — no promesas de plantilla."
-          lead="Estos son los números que Google evalúa para decidir si tu web aparece. Una web a medida los respeta desde el primer día; una plantilla con plugins suele fallarlos todos."
+          eyebrow="Velocidad"
+          title="Una web rápida se puede medir."
         >
-          <WebLighthousePanel />
+          <NumberPanel
+            items={[
+              {
+                value: "2,5",
+                unit: "segundos o menos",
+                title: "Carga del contenido principal (LCP)",
+                text: "Lo que tarda en verse lo más grande de la primera pantalla.",
+              },
+              {
+                value: "200",
+                unit: "milisegundos o menos",
+                title: "Respuesta al pulsar (INP)",
+                text: "Lo que tarda la página en reaccionar a un toque o a una tecla.",
+              },
+              {
+                value: "0,1",
+                unit: "o menos",
+                title: "Saltos de la página (CLS)",
+                text: "Lo que se desplaza el contenido por sí solo mientras lees.",
+              },
+            ]}
+          />
+          <p className="mt-6 max-w-3xl text-base leading-relaxed text-soft">
+            Son los límites que Google considera buenos. Mide tu web y compárala.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-x-8 gap-y-4">
+            <a href="https://pagespeed.web.dev/" rel="noopener" className="xp-link">
+              Medir una web en PageSpeed <span aria-hidden>→</span>
+            </a>
+            <a href="https://web.dev/articles/vitals?hl=es" rel="noopener" className="xp-link">
+              Los límites, explicados por Google <span aria-hidden>→</span>
+            </a>
+          </div>
         </EditorialSection>
 
         {/* ── 02 · Problemas ── */}
         <EditorialSection
           marker="02"
-          eyebrow="Por qué importa"
-          title="Tu web no es lenta por casualidad. Es lenta por decisiones."
+          eyebrow="El problema"
+          title="Cuatro señales de que la web ya no ayuda a vender."
         >
           <ProblemNarrative
-            intro="La mayoría de webs B2B españolas fallan por las mismas cuatro razones — y ninguna se arregla cambiando la imagen del hero o pidiendo a un freelance 'que la haga más bonita'."
+            intro="Ninguna se arregla cambiando la foto de la portada. Son de estructura, de mensaje o de medición."
             items={service.problems}
           />
         </EditorialSection>
 
-        {/* ── 03 · Comparativa contra plantilla / WP ── */}
+        {/* ── 03 · Plantilla o a medida ── */}
         <EditorialSection
           marker="03"
-          eyebrow="A medida vs plantilla"
-          title="La diferencia no es estética. Es lo que pasa al año."
-          lead="Una plantilla aguanta tres meses. Después llegan los plugins, los parches, los plugins que rompen plugins y la migración que cuesta más que haberlo hecho bien desde el principio."
+          eyebrow="Plantilla o a medida"
+          title="La diferencia se nota cuando toca cambiar algo."
+          lead="Una plantilla es rápida y barata al principio. El coste llega con los cambios, las extensiones y las actualizaciones."
         >
-          <WebVsTemplate />
+          <CompareTable
+            head={["Qué miramos", "Plantilla", "Web a medida"]}
+            rows={[
+              { name: "Publicarla", cells: ["En días.", `Primera entrega en ${weeksRange(service.slug)}.`] },
+              {
+                name: "Velocidad",
+                cells: ["Depende del tema y de las extensiones.", "Se mide y se ajusta antes de publicar."],
+              },
+              { name: "SEO técnico", cells: ["Con extensiones.", "Incluido en el código."] },
+              {
+                name: "Mantenimiento",
+                cells: ["Hay que actualizar el gestor, el tema y cada extensión.", "También hay que actualizarla, pero es una sola pieza: su código."],
+              },
+              { name: "Cambios", cells: ["Hasta donde deje el tema.", "Los que pida tu negocio."] },
+              {
+                name: "Coste",
+                cells: ["Bajo al principio. Sube con cada apaño.", `${priceRange(service.slug)}, cerrado antes de empezar.`],
+              },
+            ]}
+          />
         </EditorialSection>
 
         {/* ── 04 · Decisión sí/no ── */}
         <EditorialSection
           marker="04"
           eyebrow="Decisión"
-          title="Web a medida sí. Web a medida no. Sin medias tintas."
-          lead="No siempre hace falta. Esta es la conversación honesta antes del diagnóstico."
+          title="Cuándo hace falta y cuándo basta una plantilla."
+          lead="Lo vemos contigo en la primera conversación, antes de hablar de diseño."
         >
           <DecisionDuo
             yes={[
-              "La web es pieza comercial real, no un folleto. Forma parte del proceso de venta.",
-              "Necesitáis posicionar en Google para términos B2B con intención de compra.",
-              "Hay integraciones, tracking o requisitos técnicos que una plantilla resuelve mal.",
-              "Queréis una base que pueda crecer: nuevos servicios, blog, landing pages, recursos.",
+              "La web es parte de cómo vendes.",
+              "Quieres aparecer en Google cuando alguien busca lo que haces.",
+              "Tiene que conectarse con otros programas o cumplir requisitos que una plantilla resuelve mal.",
+              "Necesitas algo propio: un configurador, un área de clientes o un presupuesto en línea.",
             ]}
             no={[
-              "Solo buscáis publicar algo rápido sin estrategia, presupuesto pequeño y plazo corto.",
-              "La empresa todavía no tiene claro qué vende, a quién y con qué prioridad.",
-              "No vais a cuidar el contenido ni revisar la captación después del lanzamiento.",
-              "Una one-page o un Webflow temporal cubre lo que necesitáis ahora mismo.",
+              "Quieres publicar algo rápido, con poco presupuesto y poco plazo.",
+              "Todavía no está claro qué vendes ni a quién.",
+              "Nadie va a cuidar el contenido después.",
+              "Te basta con una sola página, o con algo temporal hecho en un editor de webs.",
             ]}
           />
         </EditorialSection>
 
-        {/* ── 05 · Stack técnico ── */}
+        {/* ── 05 · Por dentro ── */}
         <EditorialSection
           marker="05"
-          eyebrow="Foco técnico"
-          title="Lo que montamos desde el día uno — no como añadido al final."
-          lead="Estos no son extras. Son la base que diferencia una web que posiciona y convierte de una que solo se ve."
+          eyebrow="Por dentro"
+          title="Lo que lleva la web desde el primer día."
+          lead="Todo esto entra en el alcance desde el principio."
         >
           <WebStackSnapshot />
         </EditorialSection>
-
 
         {/* ── 06 · SEO técnico checklist ── */}
         <EditorialSection
           marker="06"
           eyebrow="SEO técnico"
-          title="Diez puntos que decide Google — y que nadie audita."
-          lead="Esto no lo hace un plugin. Lo hace la arquitectura del proyecto. Una web a medida los cumple por construcción, no por configuración posterior."
+          title="Diez puntos que revisamos antes de publicar."
+          lead="Google necesita entender cada página y poder rastrearla. Esta es la lista."
         >
           <WebSeoChecklist />
         </EditorialSection>
 
-        {/* ── 07 · Casos típicos ── */}
+        {/* ── 07 · Situaciones ── */}
         <EditorialSection
           marker="07"
-          eyebrow="Casos típicos"
-          title="Tres formas en que esto suele aterrizar."
+          eyebrow="Situaciones en las que encaja"
+          title="Web de empresa, web comercial o web con blog."
         >
           <ScenarioRows items={service.scenarios} />
         </EditorialSection>
@@ -170,7 +207,7 @@ export default function WebServicePage() {
           eyebrow="Cómo trabajamos"
           title="Estructura primero. Diseño después. Código al final."
           variant="narrow"
-          lead="Cuatro fases con entregables concretos. Antes de escribir una línea de código, validamos arquitectura, mensaje y bloques contigo."
+          lead="Antes de programar, apruebas la estructura y el mensaje."
         >
           <ProcessRail items={service.process} />
         </EditorialSection>
@@ -179,19 +216,19 @@ export default function WebServicePage() {
         <EditorialSection
           marker="09"
           eyebrow="Qué incluye"
-          title="Lo que sale de aquí cuando terminamos."
+          title="Lo que te queda cuando terminamos."
         >
           <DeliverableSheet
             items={service.deliverables}
-            footer="Y un repositorio en GitHub, despliegue continuo configurado, documentación de cómo añadir páginas y recursos, y la garantía de que cualquier desarrollador puede continuar el trabajo mañana."
+            footer="El código y los accesos son tuyos desde el primer día. La documentación explica cómo añadir páginas. Otro programador puede seguir cuando quieras."
           />
         </EditorialSection>
 
         {service.caseStudyIds.length > 0 && (
           <EditorialSection
             marker="10"
-            eyebrow="Resultados reales"
-            title="Lo que han conseguido empresas en situaciones parecidas."
+            eyebrow="Proyectos"
+            title="Qué había que resolver."
           >
             <CaseInline ids={service.caseStudyIds} />
           </EditorialSection>
@@ -199,9 +236,9 @@ export default function WebServicePage() {
 
         <EditorialSection
           id="faq"
-          marker="11"
+          marker={service.caseStudyIds.length > 0 ? "11" : "10"}
           eyebrow="Preguntas frecuentes"
-          title="Lo que se pregunta antes de firmar."
+          title="Lo que conviene saber antes de firmar."
           variant="narrow"
         >
           <FaqList items={service.faqs} />
@@ -209,7 +246,7 @@ export default function WebServicePage() {
 
         <EditorialSection
           eyebrow="Sigue por aquí"
-          title="Otros servicios que suelen ir de la mano."
+          title="Otros servicios que se combinan con este."
           variant="narrow"
         >
           <RelatedNav slugs={service.relatedServices} />
@@ -228,13 +265,14 @@ export default function WebServicePage() {
             <EditorialFinalCta
               kicker="Antes de pedir presupuesto"
               title="Empieza por revisar tu web actual."
-              body="30 minutos para auditar estructura, mensaje, SEO técnico y conversión. Te decimos qué se puede arreglar sin rehacer y cuándo merece la pena empezar de cero. Honesto, sin presión."
+              body="Miramos juntos la estructura, el mensaje y la velocidad. Son 30 minutos, sin coste. Te decimos qué se puede arreglar sin rehacerla y cuándo compensa empezar de cero."
+              local="Si estás en Sevilla, la primera reunión puede ser en persona. Trae la web que tienes y lo que no te gusta de ella."
               secondaryHref="/servicios/software-a-medida"
               secondaryLabel="Ver software a medida"
             />
           </Container>
         </section>
-      </main>
+      </ServicePage>
       <Footer />
     </>
   );

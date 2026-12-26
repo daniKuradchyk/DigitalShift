@@ -1,28 +1,26 @@
 import type { Metadata } from "next";
 import Container from "@/components/common/Container";
+import ServicePage from "@/components/experience/ServicePage";
 import FaqList from "@/components/marketing/FaqList";
 import JsonLd from "@/components/marketing/JsonLd";
 import ResourceLinks from "@/components/marketing/ResourceLinks";
-import EditorialHero from "@/components/marketing/editorial/EditorialHero";
 import EditorialSection from "@/components/marketing/editorial/EditorialSection";
 import {
   CaseInline,
+  CompareTable,
   DecisionDuo,
   DeliverableSheet,
   EditorialFinalCta,
+  NumberPanel,
   ProblemNarrative,
   ProcessRail,
   RelatedNav,
   ScenarioRows,
 } from "@/components/marketing/editorial/EditorialBlocks";
-import {
-  SoftwareArchitecture,
-  SoftwareCodeExample,
-  SoftwareNumbers,
-  SoftwareSaasVsCustom,
-} from "@/components/marketing/services/SoftwareBlocks";
+import { SoftwareArchitecture, SoftwareCodeExample } from "@/components/marketing/services/SoftwareBlocks";
 import Footer from "@/components/sections/Footer";
 import Header from "@/components/sections/Header";
+import { FULL_PROJECT_FROM, PRICES, euros, thousands, weeksRange } from "@/content/prices";
 import { getService } from "@/content/services";
 import { breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from "@/lib/jsonld";
 import { buildMetadata, canonical } from "@/lib/seo";
@@ -31,6 +29,7 @@ import { absoluteUrl } from "@/lib/urls";
 export const revalidate = 86400;
 
 const service = getService("software-a-medida");
+const price = PRICES[service.slug];
 
 export const metadata: Metadata = buildMetadata({
   title: service.metaTitle,
@@ -39,12 +38,6 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function SoftwareServicePage() {
-  const breadcrumbs = [
-    { label: "Inicio", href: "/" },
-    { label: "Servicios", href: "/servicios" },
-    { label: service.shortTitle },
-  ];
-
   const breadcrumbData = breadcrumbJsonLd([
     { name: "Inicio", url: absoluteUrl("/") },
     { name: "Servicios", url: absoluteUrl("/servicios") },
@@ -55,6 +48,7 @@ export default function SoftwareServicePage() {
     name: service.shortTitle,
     description: service.metaDescription,
     url: canonical(service.href),
+    slug: service.slug,
   });
 
   const faqData = faqJsonLd(service.faqs);
@@ -65,69 +59,104 @@ export default function SoftwareServicePage() {
       <JsonLd id="ld-software-service" data={serviceData} />
       <JsonLd id="ld-software-faq" data={faqData} />
       <Header />
-      <main id="contenido" className="bg-page divide-y divide-line">
-        <EditorialHero
-          slug="software-a-medida"
-          breadcrumbs={breadcrumbs}
-          eyebrow="Software a medida · Ingeniería B2B"
-          title="El SaaS no encaja en tu proceso. Construimos el que sí."
-          subtitle="Herramientas internas, portales de cliente, plataformas operativas. Cuando el proceso es ventaja competitiva — no algo que un Pipedrive cualquiera resuelve — diseñamos el sistema que refleja cómo trabaja tu empresa."
-          honestyLine="Si un SaaS estándar cubre el 90% de tu proceso sin fricción seria, te lo decimos antes de cobrar la primera hora. No vendemos proyectos que no deberían existir."
-          metaPills={[
-            { label: "Primera entrega", value: "4–8 semanas" },
-            { label: "Primer módulo", value: "8–20k €" },
-            { label: "Código y datos", value: "Vuestros, siempre" },
-            { label: "Vendor lock-in", value: "Cero" },
-          ]}
-        />
+      <ServicePage
+        slug={service.slug}
+        claim="Cuando ningún programa encaja con tu proceso, construimos el que falta."
+        text="Herramientas internas, portales de cliente y plataformas operativas. Las hacemos para los procesos que distinguen a tu empresa y que ningún programa ya hecho cubre. Se conectan con lo que ya usas."
+        honesty="Si un programa ya hecho cubre el 90 % de tu proceso, te sale mejor contratarlo. Te lo decimos en la primera conversación, que no cuesta nada."
+        facts={[
+          { k: "Código y datos", v: "Tuyos, siempre" },
+          { k: "Si nos dejas", v: "Lo sigue otro equipo" },
+        ]}
+      >
 
-        {/* ── 01 · Números clave por delante ── */}
+        {/* ── 01 · Precio y plazo ── */}
         <EditorialSection
           marker="01"
           eyebrow="Inversión y entrega"
           title="Tres números antes de seguir leyendo."
         >
-          <SoftwareNumbers />
+          <NumberPanel
+            items={[
+              {
+                value: price.weeks.join("–"),
+                unit: "semanas",
+                title: "Primera entrega",
+                text: "Un módulo que tu equipo ya puede usar.",
+              },
+              {
+                value: `${thousands(price.from)}–${thousands(price.to)}`,
+                unit: "€",
+                title: "Primer módulo",
+                text: `Un proyecto completo, con integraciones, parte de ${euros(FULL_PROJECT_FROM)}.`,
+              },
+              {
+                value: "15",
+                unit: "días",
+                title: "Entre demostraciones",
+                text: "Ves lo que ya funciona y dices qué encaja y qué no.",
+              },
+            ]}
+          />
         </EditorialSection>
 
-        {/* ── 02 · Problemas reales ── */}
+        {/* ── 02 · Problemas ── */}
         <EditorialSection
           marker="02"
-          eyebrow="El problema real"
-          title="No sois lentos. Es que el sistema no está hecho para vuestro proceso."
+          eyebrow="El problema"
+          title="Cuando el programa se queda corto, el trabajo se hace por fuera."
         >
           <ProblemNarrative
-            intro="Software a medida no se justifica con 'queremos algo nuevo'. Se justifica con dolor operativo medible: horas perdidas, errores que se repiten, datos que no cuadran. Estos son los cuatro síntomas que vemos antes de que una empresa nos llame."
+            intro="Un programa a medida se justifica con horas perdidas, errores que se repiten y datos que no cuadran. Estas son cuatro señales de que hace falta."
             items={service.problems}
           />
         </EditorialSection>
 
-        {/* ── 03 · SaaS vs Custom — matriz profunda ── */}
+        {/* ── 03 · Programa ya hecho o a medida ── */}
         <EditorialSection
           marker="03"
-          eyebrow="SaaS vs a medida"
-          title="La decisión que cuesta 5 años, no 5 meses."
-          lead="Comparar plantilla con vendor lock-in vs. propiedad real del código. Para algunos casos, SaaS es lo correcto. Para otros, es una losa que ya no podéis quitar."
+          eyebrow="Programa ya hecho o a medida"
+          title="Qué cambia en los próximos cinco años."
+          lead="Un programa ya hecho es la mejor opción para muchos procesos. Cuando no encaja, estas son las diferencias que se notan."
         >
-          <SoftwareSaasVsCustom />
+          <CompareTable
+            head={["Qué miramos", "Programa ya hecho", "Software a medida"]}
+            rows={[
+              { name: "Empezar a usarlo", cells: ["Casi inmediato.", `Primera entrega en ${weeksRange(service.slug)}.`] },
+              { name: "Encaje con tu proceso", cells: ["Adaptas tu proceso al programa.", "El programa se adapta a tu proceso."] },
+              { name: "Permisos y roles", cells: ["Los que traiga el programa.", "Por rol, por ficha y por estado."] },
+              {
+                name: "Coste a cinco años",
+                cells: ["Licencias, mientras lo uses.", "Inversión al principio y mantenimiento después."],
+              },
+              {
+                name: "Integraciones",
+                cells: ["Las que ofrezca, según el plan.", "Las que necesites, si el otro programa lo permite."],
+              },
+              { name: "Datos", cells: ["En los servidores del proveedor.", "A tu nombre desde el primer día."] },
+              {
+                name: "Cambiar de proveedor",
+                cells: ["Toca migrar los datos y volver a empezar.", "Otro equipo puede seguir con el mismo código."],
+              },
+            ]}
+          />
         </EditorialSection>
 
         {/* ── 04 · Arquitectura en capas (signature único) ── */}
         <EditorialSection
           marker="04"
           eyebrow="Cómo lo construimos"
-          title="Cuatro capas con responsabilidades claras."
-          lead="No es 'una app'. Es una arquitectura tipada con frontera de dominio. Cada capa tiene una responsabilidad — y eso es lo que permite cambiar reglas sin romper el sistema entero."
+          title="Tres capas con responsabilidades claras."
+          lead="Cada capa hace una sola cosa. Por eso se puede cambiar una regla sin tocar el resto."
         >
           <SoftwareArchitecture />
         </EditorialSection>
 
-
-        {/* ── 05 · Código real ── */}
+        {/* ── 05 · Código de ejemplo ── */}
         <EditorialSection
           marker="05"
           eyebrow="Cómo se ve por dentro"
-          title="La regla de negocio se lee, no se adivina."
+          title="Las reglas de tu negocio, escritas y a la vista."
         >
           <SoftwareCodeExample />
         </EditorialSection>
@@ -136,31 +165,30 @@ export default function SoftwareServicePage() {
         <EditorialSection
           marker="06"
           eyebrow="Antes de empezar"
-          title="Cuándo desarrollar a medida es la respuesta — y cuándo no."
-          lead="El mejor proyecto a veces es el que no se hace. Esta es la conversación que tenemos en el diagnóstico inicial, gratuito y honesto."
+          title="Cuándo merece construirse y cuándo no."
+          lead="Es lo primero que miramos en la conversación de 30 minutos."
         >
           <DecisionDuo
             yes={[
-              "El proceso es específico y ya genera ventaja o ahorro real medible.",
-              "Las herramientas actuales obligan a parches, duplicidades o trabajo paralelo.",
-              "Necesitáis control de datos, permisos finos, trazabilidad o integraciones a medida.",
-              "Queréis una base propia que evolucione a 3–5 años, no un parche temporal.",
+              "El proceso es importante y ningún programa ya hecho lo cubre.",
+              "Hoy lo sostienes con hojas de cálculo, correos y trabajo doble.",
+              "Necesitas permisos, historial o conexiones que tu programa no ofrece.",
+              "Quieres una base propia para los próximos años.",
             ]}
             no={[
-              "Existe un SaaS que cubre el 90% del proceso sin fricción seria.",
-              "El problema todavía no está definido y solo se busca 'tener una app'.",
-              "No hay responsables de negocio disponibles para validar decisiones.",
-              "La necesidad es estética o de presencia, no operativa.",
+              "Un programa ya hecho cubre el 90 % de lo que necesitas.",
+              "El problema está sin definir y solo se busca «tener una aplicación».",
+              "Nadie de tu empresa puede revisar las entregas.",
+              "Hace falta un cambio de imagen, y la operativa funciona.",
             ]}
           />
         </EditorialSection>
 
-        {/* ── 07 · Escenarios ── */}
+        {/* ── 07 · Situaciones ── */}
         <EditorialSection
           marker="07"
-          eyebrow="Casos de uso"
-          title="Tres formas en que esto suele aterrizar."
-          lead="No empezamos con 'una app'. Empezamos con un escenario operativo concreto. Estos son los más recurrentes."
+          eyebrow="Situaciones en las que encaja"
+          title="Herramienta interna, portal o plataforma."
         >
           <ScenarioRows items={service.scenarios} />
         </EditorialSection>
@@ -169,9 +197,9 @@ export default function SoftwareServicePage() {
         <EditorialSection
           marker="08"
           eyebrow="Cómo trabajamos"
-          title="Primero pensar. Después construir. Sin estimaciones al aire."
+          title="Primero se cierra el alcance. Después se construye."
           variant="narrow"
-          lead="Cuatro fases. Cada una con un entregable concreto que podéis usar para decidir si seguimos. No hay sprint cero, ni 'fase de descubrimiento de tres meses'."
+          lead="Cada fase termina con algo que puedes ver. Con eso decides si seguimos."
         >
           <ProcessRail items={service.process} />
         </EditorialSection>
@@ -180,19 +208,19 @@ export default function SoftwareServicePage() {
         <EditorialSection
           marker="09"
           eyebrow="Qué incluye"
-          title="Lo que entra en el alcance — y lo que sale de aquí cuando terminamos."
+          title="Lo que te queda cuando terminamos."
         >
           <DeliverableSheet
             items={service.deliverables}
-            footer="Y un repositorio limpio, documentación técnica, formación de tu equipo si la queréis, y la garantía de que mañana podéis continuar con quien queráis."
+            footer="El código, los datos y los accesos son tuyos desde el primer día. Si quieres, formamos a tu equipo. Mañana puedes seguir con quien prefieras."
           />
         </EditorialSection>
 
         {service.caseStudyIds.length > 0 && (
           <EditorialSection
             marker="10"
-            eyebrow="Resultados reales"
-            title="Lo que han conseguido empresas con problemas parecidos al tuyo."
+            eyebrow="Proyectos"
+            title="Qué había que resolver."
           >
             <CaseInline ids={service.caseStudyIds} />
           </EditorialSection>
@@ -200,9 +228,9 @@ export default function SoftwareServicePage() {
 
         <EditorialSection
           id="faq"
-          marker="11"
+          marker={service.caseStudyIds.length > 0 ? "11" : "10"}
           eyebrow="Preguntas frecuentes"
-          title="Lo que preguntan los directivos antes de firmar."
+          title="Lo que conviene saber antes de firmar."
           variant="narrow"
         >
           <FaqList items={service.faqs} />
@@ -210,7 +238,7 @@ export default function SoftwareServicePage() {
 
         <EditorialSection
           eyebrow="Sigue por aquí"
-          title="Otros servicios que suelen ir de la mano."
+          title="Otros servicios que se combinan con este."
           variant="narrow"
         >
           <RelatedNav slugs={service.relatedServices} />
@@ -229,13 +257,14 @@ export default function SoftwareServicePage() {
             <EditorialFinalCta
               kicker="Antes de pedir presupuesto"
               title="Empieza por entender si esto merece construirse."
-              body="Una conversación de 30 minutos. Te decimos si tu caso entra limpio aquí, si encaja mejor con otro servicio, o si la respuesta correcta es no hacer nada todavía. Sin presión comercial."
+              body="Una conversación de 30 minutos, sin coste. Te decimos si tu caso encaja aquí, si encaja mejor con otro servicio o si hoy no te hace falta nada."
+              local="¿Tu empresa está en Sevilla? Vemos el proceso en tu oficina antes de dar un precio."
               secondaryHref="/servicios/automatizacion-integraciones"
               secondaryLabel="Ver automatización"
             />
           </Container>
         </section>
-      </main>
+      </ServicePage>
       <Footer />
     </>
   );

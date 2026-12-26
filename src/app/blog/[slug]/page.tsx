@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/marketing/Breadcrumbs";
+import FaqList from "@/components/marketing/FaqList";
+import JsonLd from "@/components/marketing/JsonLd";
 import Button from "@/components/common/Button";
 import Container from "@/components/common/Container";
 import Header from "@/components/sections/Header";
 import Footer from "@/components/sections/Footer";
-import { BASE_URL, SITE_NAME, canonical, titleTemplate } from "@/lib/seo";
-import { faqJsonLd } from "@/lib/jsonld";
-import { estimateReadingTime, getPost, getRelatedPosts, posts } from "@/lib/posts";
+import { canonical, titleTemplate } from "@/lib/seo";
+import { ORGANIZATION_ID, breadcrumbJsonLd, faqJsonLd } from "@/lib/jsonld";
+import { estimateReadingTime, formatDate, getPost, getRelatedPosts, posts } from "@/lib/posts";
+import type { PostSection, PostTable } from "@/types/blog";
 
 type Params = { slug: string };
 
@@ -38,7 +41,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       type: "article",
       authors: [post.author.name],
       tags: post.tags,
-      publishedTime: new Date(post.date).toISOString(),
+      publishedTime: post.date,
+      modifiedTime: post.updated,
       // Sin `images`: Next usa el archivo opengraph-image.tsx de esta ruta, que genera
       // una tarjeta social propia por artículo. Si se fija aquí, se sobreescribe.
     },
@@ -50,94 +54,96 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
+/** Ancla de cada apartado: sin tildes, nunca vacía y nunca repetida. */
+function sectionIds(sections: PostSection[]) {
+  const used = new Set<string>();
+  return sections.map(({ title }) => {
+    const base =
+      title
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "apartado";
+    let id = base;
+    for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+    used.add(id);
+    return id;
+  });
+}
+
+/** Si no cabe, se desplaza la tabla y no la página. El título se queda a la vista. */
+function SectionTable({ caption, head, rows }: PostTable) {
+  return (
+    <div role="region" aria-label={caption} tabIndex={0} className="mt-8 overflow-x-auto">
+      <table className="w-full border-collapse text-left text-[15px] leading-snug tabular-nums lining-nums">
+        <caption className="pb-3 text-left text-sm text-mute">
+          <span className="sticky left-0 block w-fit max-w-[calc(100vw-2rem)]">{caption}</span>
+        </caption>
+        <thead>
+          <tr className="border-t border-line-strong align-bottom text-xs text-mute">
+            {head.map((cell) => (
+              <th key={cell} scope="col" className="min-w-20 py-3 pr-5 font-medium last:pr-0 sm:min-w-40">
+                {cell}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([name, ...cells]) => (
+            <tr key={name} className="border-t border-line align-baseline first:border-line-strong">
+              <th scope="row" className="py-3.5 pr-5 font-medium text-ink">
+                {name}
+              </th>
+              {cells.map((cell, index) => (
+                <td key={index} className="py-3.5 pr-5 text-soft last:pr-0">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default async function BlogPostPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) notFound();
 
-  const published = new Date(post.date);
-  const readingTime = estimateReadingTime(post);
+  const url = canonical(`/blog/${post.slug}`);
   const related = getRelatedPosts(post.slug, 3);
-  const canonicalUrl = canonical(`/blog/${post.slug}`);
-  // La ruta global /opengraph-image ya no existe; la imagen viva es la generada por post.
-  const imageUrl = `${canonicalUrl}/opengraph-image`;
+  const ids = sectionIds(post.sections);
 
-  const landingLinkSlugs = new Set([
-    "software-medida-vs-saas-guia-pymes",
-    "como-elegir-empresa-desarrollo-software-espana",
-    "digitalizacion-pymes-espana-guia-2026",
-  ]);
-  const shouldLinkLanding = landingLinkSlugs.has(post.slug);
-
-  const ld = {
+  const articleLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    headline: post.title,
+    headline: post.h1,
     description: post.description,
-    mainEntityOfPage: canonicalUrl,
-    url: canonicalUrl,
-    author: { "@type": "Organization", name: post.author.name, url: post.author.url },
-    datePublished: published.toISOString(),
-    dateModified: published.toISOString(),
-    publisher: {
-      "@type": "Organization",
-      "@id": `${BASE_URL}/#organization`,
-      name: SITE_NAME,
-      url: BASE_URL,
-      logo: {
-        "@type": "ImageObject",
-        url: `${BASE_URL}/brand/logo-qubelia-512.png`,
-      },
-    },
-    image: [imageUrl],
+    mainEntityOfPage: url,
+    url,
+    image: [`${url}/opengraph-image`],
+    datePublished: post.date,
+    dateModified: post.updated ?? post.date,
+    author: { "@id": ORGANIZATION_ID },
+    publisher: { "@id": ORGANIZATION_ID },
     inLanguage: "es",
     keywords: post.tags.join(", "),
   };
 
-  const breadcrumbLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Inicio", item: canonical("/") },
-      { "@type": "ListItem", position: 2, name: "Blog", item: canonical("/blog") },
-      { "@type": "ListItem", position: 3, name: post.title, item: canonicalUrl },
-    ],
-  };
-
-  const serviceCta: Record<string, { href: string; label: string }> = {
-    "agentes-ia-pymes-guia-automatizacion-2026": {
-      href: "/servicios/automatizacion-integraciones",
-      label: "Automatización e integraciones",
-    },
-    "ecosistemas-software-conectados-erp-crm-pymes": {
-      href: "/servicios/automatizacion-integraciones",
-      label: "Automatización e integraciones",
-    },
-    "roi-automatizacion-procesos-b2b-guia-completa": {
-      href: "/servicios/automatizacion-integraciones",
-      label: "Automatización e integraciones",
-    },
-    "integraciones-erp-crm-pymes": {
-      href: "/servicios/automatizacion-integraciones",
-      label: "Automatización e integraciones",
-    },
-    "seguridad-zero-trust-desarrollo-software-medida": { href: "/servicios/software-a-medida", label: "Software a medida" },
-    "software-medida-vs-saas-guia-pymes": { href: "/servicios/software-a-medida", label: "Software a medida" },
-    "digitalizacion-pymes-espana-guia-2026": { href: "/servicios/software-a-medida", label: "Software a medida" },
-    "como-elegir-empresa-desarrollo-software-espana": { href: "/servicios/software-a-medida", label: "Software a medida" },
-    "desarrollo-web-a-medida-vs-wordpress-cuando-dar-el-salto": { href: "/servicios/web-a-medida", label: "Web a medida" },
-    "crm-a-medida-vs-hubspot-salesforce-pymes": {
-      href: "/servicios/crm-intranet-a-medida",
-      label: "CRM / intranet a medida",
-    },
-  };
-  const mainService = serviceCta[post.slug] ?? { href: "/servicios", label: "Servicios de Qubelia" };
-
-  const sectionId = (title: string) =>
-    title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const breadcrumbLd = breadcrumbJsonLd([
+    { name: "Inicio", url: canonical("/") },
+    { name: "Blog", url: canonical("/blog") },
+    { name: post.h1, url },
+  ]);
 
   return (
     <>
+      <JsonLd id="ld-article" data={articleLd} />
+      <JsonLd id="ld-article-breadcrumbs" data={breadcrumbLd} />
+      <JsonLd id="ld-article-faqs" data={faqJsonLd(post.faqs)} />
       <Header />
       <main id="contenido" className="min-h-screen">
         {/* ── Cabecera del artículo ──────────────────────────────── */}
@@ -165,11 +171,19 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
               <p className="mt-6 max-w-3xl text-lg leading-relaxed text-soft">{post.intro}</p>
 
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-6 text-sm text-mute">
-                <time dateTime={post.date}>
-                  {published.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}
-                </time>
-                <span>{readingTime} de lectura</span>
-                <span>{post.author.name}</span>
+                <time dateTime={post.date}>{formatDate(post.date)}</time>
+                {post.updated ? (
+                  <span>
+                    Revisado el <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+                  </span>
+                ) : null}
+                <span>{estimateReadingTime(post)} de lectura</span>
+                <a
+                  href={post.author.url}
+                  className="underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink"
+                >
+                  {post.author.name}
+                </a>
               </div>
             </div>
           </Container>
@@ -178,7 +192,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
         {/* ── Cuerpo ─────────────────────────────────────────────── */}
         <Container className="py-14 sm:py-16">
           <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-14">
-            <article className="max-w-prose">
+            <article className="min-w-0 max-w-prose">
               {/* Índice para pantallas pequeñas (en escritorio vive en el aside) */}
               <nav aria-label="Tabla de contenidos" className="mb-12 border-y border-line py-7 lg:hidden">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">
@@ -186,12 +200,12 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
                 </p>
                 <ol className="mt-5 space-y-3">
                   {post.sections.map((section, index) => (
-                    <li key={section.title} className="flex items-start gap-3">
+                    <li key={ids[index]} className="flex items-start gap-3">
                       <span className="flex-none pt-px text-xs font-medium tabular-nums text-faint">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <a
-                        href={`#${sectionId(section.title)}`}
+                        href={`#${ids[index]}`}
                         className="text-sm leading-snug text-soft transition-colors hover:text-brand"
                       >
                         {section.title}
@@ -201,31 +215,11 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
                 </ol>
               </nav>
 
-              {shouldLinkLanding ? (
-                <div className="mb-12 flex gap-3 border-l-2 border-brand bg-surface px-6 py-5">
-                  <span aria-hidden className="mt-0.5 flex-none text-brand">
-                    <svg viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor">
-                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                    </svg>
-                  </span>
-                  <p className="text-sm leading-relaxed text-soft">
-                    Consulta nuestra página de{" "}
-                    <Link
-                      className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-brand"
-                      href="/servicios/software-a-medida"
-                    >
-                      software a medida
-                    </Link>{" "}
-                    con proceso, encaje y diagnóstico.
-                  </p>
-                </div>
-              ) : null}
-
               <div className="divide-y divide-line">
                 {post.sections.map((section, index) => (
                   <section
-                    key={section.title}
-                    id={sectionId(section.title)}
+                    key={ids[index]}
+                    id={ids[index]}
                     className="scroll-mt-24 py-10 first:pt-0"
                   >
                     <div className="mb-5 flex items-baseline gap-4">
@@ -241,44 +235,53 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
                         </p>
                       ))}
                     </div>
+                    {section.table ? <SectionTable {...section.table} /> : null}
                   </section>
                 ))}
               </div>
 
-              {post.faqs ? (
-                <section className="mt-14 border-t border-line pt-12">
-                  <h2 className="text-h3">Preguntas frecuentes</h2>
-                  <div className="mt-7 divide-y divide-line border-y border-line">
-                    {post.faqs.map((item) => (
-                      <details key={item.q} className="group">
-                        <summary className="flex list-none cursor-pointer select-none items-center justify-between gap-4 py-5 text-[15px] font-medium text-ink">
-                          <span>{item.q}</span>
-                          <span
-                            aria-hidden
-                            className="flex h-5 w-5 flex-none items-center justify-center text-base leading-none text-mute transition-transform duration-200 group-open:rotate-45 group-open:text-brand"
-                          >
-                            +
-                          </span>
-                        </summary>
-                        <p className="pb-6 pr-9 text-sm leading-relaxed text-soft">{item.a}</p>
-                      </details>
+              <section className="border-t border-line pt-10">
+                <h2 className="mb-7 text-h3">Preguntas frecuentes</h2>
+                <FaqList items={post.faqs} />
+              </section>
+
+              {post.sources ? (
+                <section className="mt-14">
+                  <h2 className="text-h3">Fuentes</h2>
+                  <ul className="mt-6 space-y-2.5 text-sm leading-snug">
+                    {post.sources.map((source) => (
+                      <li key={source.href}>
+                        <a
+                          href={source.href}
+                          rel="noopener"
+                          className="text-soft underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink"
+                        >
+                          {source.label}
+                        </a>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </section>
               ) : null}
 
-              <div className="mt-14 border border-line bg-surface p-8">
-                <p className="section-tag">¿Lo aplicamos juntos?</p>
+              <div className="mt-14 border border-line bg-surface p-6 sm:p-8">
+                <p className="section-tag">Próximo paso</p>
                 <p className="mt-5 text-[15px] leading-relaxed text-soft">
-                  Preparamos un plan accionable para tu caso, enlazamos con el servicio adecuado y dejamos todo medible desde el día 1.
+                  {post.cta ? `${post.cta.text} ` : null}
+                  La primera conversación son 30 minutos, sin coste. Respondemos en 24 horas laborables.
                 </p>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Button as="a" href="/#contacto" variant="primary" size="sm">
-                    Agendar diagnóstico
+                <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+                  <Button as="a" href="/#contacto" size="sm">
+                    Pedir diagnóstico
                   </Button>
-                  <Button as="a" href={mainService.href} variant="ghost" size="sm">
-                    {mainService.label} →
-                  </Button>
+                  {post.cta ? (
+                    <Link
+                      href={post.cta.href}
+                      className="text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-brand"
+                    >
+                      {post.cta.label}
+                    </Link>
+                  ) : null}
                 </div>
               </div>
             </article>
@@ -291,12 +294,12 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
                 </p>
                 <ol className="mt-5 space-y-3">
                   {post.sections.map((section, index) => (
-                    <li key={section.title} className="flex items-start gap-2.5">
+                    <li key={ids[index]} className="flex items-start gap-2.5">
                       <span className="flex-none pt-px text-[11px] font-medium tabular-nums text-faint">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <a
-                        href={`#${sectionId(section.title)}`}
+                        href={`#${ids[index]}`}
                         className="text-xs leading-snug text-soft transition-colors hover:text-brand"
                       >
                         {section.title}
@@ -306,35 +309,17 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
                 </ol>
               </nav>
 
-              <div className="border-t border-line pt-7">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">
-                  Ficha
-                </p>
-                <dl className="mt-4 divide-y divide-line">
-                  {[
-                    { label: "Autor", value: post.author.name },
-                    { label: "Publicado", value: published.toLocaleDateString("es-ES") },
-                    { label: "Lectura", value: readingTime },
-                  ].map(({ label, value }) => (
-                    <div key={label} className="flex items-baseline justify-between gap-2 py-2.5 text-sm">
-                      <dt className="text-mute">{label}</dt>
-                      <dd className="text-right font-medium text-ink">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-
-              <div className="border-t border-line pt-7">
-                <p className="text-sm font-semibold text-ink">¿Lo aplicamos a tu empresa?</p>
+              <div className="hidden border-t border-line pt-7 lg:block">
+                <p className="text-sm font-semibold text-ink">Cuéntanos qué proceso te frena</p>
                 <p className="mt-2 text-xs leading-relaxed text-mute">
-                  Diagnóstico gratuito. Propuesta clara en 48-72 h.
+                  30 minutos, sin coste. Respuesta en 24 horas laborables.
                 </p>
                 <Link
                   href="/#contacto"
                   className="group mt-4 inline-flex items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-brand"
                 >
                   <span className="border-b border-line-strong transition-colors group-hover:border-brand">
-                    Agendar diagnóstico
+                    Pedir diagnóstico
                   </span>
                   <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-1">→</span>
                 </Link>
@@ -363,12 +348,6 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
               ) : null}
             </aside>
           </div>
-
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
-          {post.faqs && post.faqs.length > 0 && (
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(post.faqs)) }} />
-          )}
         </Container>
       </main>
       <Footer />

@@ -14,7 +14,6 @@ type CookieConsentContextValue = {
   preferencesOpen: boolean;
   acceptAll: () => void;
   rejectAll: () => void;
-  setAnalytics: (accepted: boolean) => void;
   openPreferences: () => void;
   closePreferences: () => void;
   mounted: boolean;
@@ -25,6 +24,25 @@ const STORAGE_KEY = "qubelia-cookie-consent";
 // Cambia a true cuando añadas cookies no esenciales (por ejemplo, analítica) para mostrar el banner automáticamente.
 const HAS_NON_ESSENTIAL_COOKIES = Boolean(process.env.NEXT_PUBLIC_GTM_ID);
 
+/** Sin permiso no queda ninguna cookie de Google Analytics, y la etiqueta ya cargada deja de enviar. */
+function dropAnalytics() {
+  const domain = window.location.hostname.replace(/^www\./, "");
+  for (const cookie of document.cookie.split("; ")) {
+    const name = cookie.split("=")[0];
+    if (!name.startsWith("_ga")) continue;
+    if (name.startsWith("_ga_")) Object.assign(window, { [`ga-disable-G-${name.slice(4)}`]: true });
+    document.cookie = `${name}=; Max-Age=0; path=/; domain=.${domain}`;
+  }
+}
+
+function save(preferences: ConsentPreferences) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+  } catch {
+    // Sin almacenamiento, la decisión vale solo para esta visita.
+  }
+}
+
 const CookieConsentContext = createContext<CookieConsentContextValue | null>(null);
 
 export function CookieConsentProvider({ children }: { children: React.ReactNode }) {
@@ -33,21 +51,20 @@ export function CookieConsentProvider({ children }: { children: React.ReactNode 
   const [preferencesOpen, setPreferencesOpen] = useState(false);
 
   useEffect(() => {
-    const stored = typeof window !== "undefined" ? window.localStorage.getItem(STORAGE_KEY) : null;
-    if (stored) {
-      try {
-        setPreferences(JSON.parse(stored));
-      } catch {
-        // Si hay un valor inválido en localStorage, se ignora y se usará el estado por defecto.
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null");
+      if (saved?.decided) {
+        setPreferences(saved);
+        if (!saved.analytics) dropAnalytics();
       }
+    } catch {
+      // Almacenamiento bloqueado o valor inválido: se sigue con el estado por defecto.
     }
     setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (mounted && preferences.decided) {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
-    }
+    if (mounted && preferences.decided) save(preferences);
   }, [preferences, mounted]);
 
   const acceptAll = () => {
@@ -56,13 +73,15 @@ export function CookieConsentProvider({ children }: { children: React.ReactNode 
   };
 
   const rejectAll = () => {
-    setPreferences({ analytics: false, decided: true });
+    const next = { analytics: false, decided: true };
+    const withdrawn = preferences.analytics;
+    setPreferences(next);
     setPreferencesOpen(false);
-  };
-
-  const setAnalytics = (accepted: boolean) => {
-    setPreferences((prev) => ({ ...prev, analytics: accepted, decided: true }));
-    setPreferencesOpen(false);
+    if (!withdrawn) return;
+    // El programa de Google ya está cargado y no se puede descargar: se guarda la decisión y se recarga sin él.
+    save(next);
+    dropAnalytics();
+    window.location.reload();
   };
 
   const openPreferences = () => setPreferencesOpen(true);
@@ -78,7 +97,6 @@ export function CookieConsentProvider({ children }: { children: React.ReactNode 
       preferencesOpen,
       acceptAll,
       rejectAll,
-      setAnalytics,
       openPreferences,
       closePreferences,
       mounted,

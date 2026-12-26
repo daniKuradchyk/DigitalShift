@@ -6,13 +6,12 @@ type Props = {
   title: string;
   lead?: string;
   marker?: string;
-  variant?: "wide" | "split" | "narrow";
-  tone?: "white" | "surface";
+  variant?: "narrow";
   children: React.ReactNode;
 };
 
 /**
- * Server Component. Sección editorial corporativa: fondo de página (o banda alterna),
+ * Server Component. Sección editorial corporativa: fondo de página,
  * separada por línea fina, numeral grande a la izquierda.
  * Reveal via CSS `animate-fade-up` + delay (sin framer-motion).
  */
@@ -22,8 +21,7 @@ export default function EditorialSection({
   title,
   lead,
   marker,
-  variant = "wide",
-  tone = "white",
+  variant,
   children,
 }: Props) {
   const contentCols =
@@ -32,9 +30,7 @@ export default function EditorialSection({
   return (
     <section
       id={id}
-      className={`scroll-mt-28 border-t border-line py-20 sm:py-24 lg:py-28 ${
-        tone === "surface" ? "bg-surface" : "bg-page"
-      }`}
+      className="scroll-mt-28 border-t border-line bg-page py-20 sm:py-24 lg:py-28"
     >
       <Container>
         <div className="grid grid-cols-12 gap-6 sm:gap-8 lg:gap-12">

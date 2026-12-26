@@ -31,6 +31,7 @@
 .xp .xp-tag,
 .xp-hero__kicker,
 .xp-hero__foot,
+.xp-specs dt,
 .xp-svc__count,
 .xp-svc__fig,
 .xp-work__sector,
@@ -224,6 +225,9 @@ html[data-theme="noche"] .xp::after {
   .xp-link:hover span { transform: translateX(0.3rem); }
 }
 .xp-btn--ghost:focus-visible, .xp-btn--blue:focus-visible { color: var(--bg); }
+/* El borde de estos dos es una sombra y tapaba el aro del foco */
+.xp-btn--ghost:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.xp-btn--outline-light:focus-visible { color: #1f3fc4; outline: 2px solid #fff; outline-offset: 2px; }
 
 .xp-link {
   display: inline-flex;
@@ -234,6 +238,7 @@ html[data-theme="noche"] .xp::after {
   color: inherit;
   font-weight: 500;
   text-decoration: none;
+  text-wrap: pretty;
   transition: background-size 0.5s var(--ease);
 }
 .xp-link span { display: inline-block; transition: transform 0.45s var(--ease); }
@@ -264,6 +269,9 @@ html[data-theme="noche"] .xp::after {
 .xp-nav[data-overlay] { margin-bottom: -4.75rem; }
 .xp-nav[data-overlay][data-top] { background-color: transparent; box-shadow: none; }
 .xp-nav[data-hidden] { transform: translateY(-101%); }
+/* Un panel pegado arriba baja cuando sale la cabecera */
+.under-nav { top: 1.5rem; transition: top 0.55s var(--ease); }
+html:has(.xp-nav:not([data-hidden])) .under-nav { top: 6rem; }
 
 .xp-nav__brand { display: inline-flex; align-items: center; }
 .xp-logo { width: auto; height: 1.75rem; }
@@ -446,6 +454,8 @@ html[data-theme="dia"] .xp-hero__l2 { font-style: italic; }
 
 .xp-mani { position: relative; z-index: 2; padding: 24vh var(--pad) 28vh; }
 .xp-mani__text { max-width: 19.5em; margin-top: 2rem; font-size: clamp(1.7rem, 3.5vw, 3.5rem); line-height: 1.14; color: var(--ink); }
+.xp-mani__base { max-width: 34rem; margin-top: clamp(2.5rem, 6vh, 4rem); line-height: 1.6; color: var(--soft); }
+.xp-mani__base .xp-link { color: var(--ink); }
 
 /* ════════════════════════════════════════════════════════════════
    SERVICIOS (fijados)
@@ -604,8 +614,8 @@ html[data-theme="dia"] .xp-names__row--ghost { font-style: italic; }
   border-top: 1px solid var(--line);
   transition: padding-left 0.6s var(--ease);
 }
-.xp-tools__title { font-size: clamp(1.4rem, 2.5vw, 2.6rem); line-height: 1.06; color: var(--ink); }
-.xp-tools__text { max-width: 26rem; font-size: 0.9375rem; color: var(--soft); }
+.xp-tools__title { font-size: clamp(1.4rem, 2.5vw, 2.6rem); line-height: 1.06; color: var(--ink); text-wrap: balance; }
+.xp-tools__text { max-width: 26rem; font-size: 0.9375rem; color: var(--soft); text-wrap: pretty; }
 .xp-tools__arrow { justify-self: end; font-size: 1.5rem; line-height: 1; color: var(--brand); transition: transform 0.5s var(--ease); }
 @media (hover: hover) {
   .xp-tools__row:hover { padding-left: 1.25rem; }
@@ -675,7 +685,9 @@ html[data-theme="dia"] .xp-names__row--ghost { font-style: italic; }
   padding: 0 var(--pad) 9vh;
   text-align: center;
 }
-.xp .xp-cta__title { max-width: 11.5em; font-size: var(--cta); line-height: var(--h1-lh); color: #fff; text-wrap: balance; }
+.xp .xp-cta__title { position: relative; max-width: 11.5em; font-size: var(--cta); line-height: var(--h1-lh); color: #fff; text-wrap: balance; }
+/* Si el cubo cruza el titular, detrás de la letra queda el azul */
+.xp .xp-cta__title::before { content: ""; position: absolute; inset: -1.5rem 4% -14rem; z-index: -1; background: linear-gradient(to bottom, transparent, var(--cta-bg) 2.5rem, var(--cta-bg) calc(100% - 3rem), transparent); }
 .xp-cta__lead { max-width: 31rem; margin-top: 1.75rem; font-size: 1.0625rem; opacity: 0.88; }
 .xp-cta__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.25rem 2.25rem; margin-top: 2.25rem; }
 
@@ -759,8 +771,81 @@ html[data-theme="noche"] .xp-jobs { --h1: clamp(2.15rem, 5.2vw, 5.6rem); }
 .xp-jobs .xp-fig { color: var(--soft); }
 .xp-jobs .xp-fig[data-scene="under"] { right: auto; left: var(--pad); } /* bajo su cubo: a la derecha está el texto */
 
+/* Páginas de servicio: la figura de la portada, precio y plazo a la vista, y el detalle sobre fondo liso */
+.xp-service .xp-hero__title { --h1: clamp(3.4rem, min(9.4vw, 19svh), 10.25rem); }
+html[data-theme="noche"] .xp-service .xp-hero__title { --h1: clamp(3rem, min(7.9vw, 17svh), 8.6rem); }
+.xp-service[data-long] .xp-hero__title { --h1: clamp(2.6rem, min(6.7vw, 16svh), 7.4rem); }
+html[data-theme="noche"] .xp-service[data-long] .xp-hero__title { --h1: clamp(2.2rem, min(5.3vw, 14svh), 5.8rem); }
+.xp-service .xp-hero__l2 { padding-left: 0.5em; }
+.xp-service[data-long] .xp-hero__l2 { padding-left: 0.3em; }
+.xp-service .xp-hero__lead { font-size: clamp(1.125rem, 1.5vw, 1.4rem); line-height: 1.35; color: var(--ink); }
+.xp-hero__kicker a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.3em; }
+.xp-specs {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  gap: 1rem clamp(1.75rem, 4vw, 4rem);
+  margin-top: clamp(1.75rem, 5vh, 3rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.xp-specs dd { margin-top: 0.3rem; font-size: 1.0625rem; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+.xp-honest { max-width: 34rem; margin-top: clamp(3rem, 10vh, 6rem); font-size: 1.125rem; line-height: 1.5; color: var(--soft); }
+.xp-honest p + p { margin-top: 0.9rem; }
+.xp-rest { position: relative; z-index: 2; background: var(--bg); }
+.xp-rest h2, .xp-rest h3 { font-family: var(--display); font-weight: var(--d-weight); font-stretch: var(--d-stretch); letter-spacing: var(--d-track-sm); }
+.xp-rest .text-h2 { letter-spacing: var(--d-track); }
+@media (max-width: 82rem) { .xp-service .xp-fig { display: none; } } /* pisaría los datos */
+@media (max-width: 88rem) { .xp-service[data-long] .xp-fig { display: none; } }
+
+/* Sevilla: tres líneas a la izquierda y la torre a la derecha */
+.xp-sevilla .xp-hero__title { --h1: clamp(3.2rem, min(8.6vw, 15.5svh), 9.6rem); }
+html[data-theme="noche"] .xp-sevilla .xp-hero__title { --h1: clamp(2.7rem, min(7.3vw, 13.5svh), 8.1rem); }
+@media (min-width: 51.26rem) and (max-height: 42rem) {
+  .xp-sevilla .xp-hero__title { --h1: clamp(2.6rem, 13.2svh, 6rem); }
+  html[data-theme="noche"] .xp-sevilla .xp-hero__title { --h1: clamp(2.4rem, 12svh, 5.4rem); }
+}
+.xp-sevilla__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2rem; }
+
+.xp-prices { width: 100%; margin-top: clamp(1.75rem, 4.5vh, 3rem); border-collapse: collapse; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums lining-nums; }
+.xp-prices tr { border-top: 1px solid var(--line); }
+.xp-prices th, .xp-prices td { padding-block: 1rem; text-align: left; vertical-align: baseline; font-weight: 400; }
+.xp-prices td { padding-left: 1.5rem; white-space: nowrap; color: var(--ink); }
+.xp-prices th a { display: block; font-size: clamp(1.15rem, 1.65vw, 1.6rem); line-height: 1.15; color: var(--ink); }
+.xp-prices th a:hover { text-decoration: underline; text-underline-offset: 0.15em; text-decoration-thickness: 1px; }
+.xp-prices th span { display: block; margin-top: 0.25rem; font-size: 0.875rem; color: var(--soft); }
+
+/* Situaciones: el sector, lo que pasa y el dato oficial de la provincia */
+.xp-local, .xp-fits { position: relative; z-index: 2; padding-block: 13vh; }
+.xp-local__rows { margin-top: clamp(3rem, 8vh, 5rem); border-bottom: 1px solid var(--line); }
+.xp-local__rows li {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1.7fr) minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: baseline;
+  padding-block: clamp(1.5rem, 3.8vh, 2.4rem);
+  border-top: 1px solid var(--line);
+}
+.xp-local__sector { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+.xp-local__text { max-width: 26em; font-size: clamp(1.25rem, 1.9vw, 1.9rem); line-height: 1.22; color: var(--ink); text-wrap: pretty; }
+.xp-local__data { font-size: 0.9375rem; line-height: 1.4; color: var(--soft); }
+.xp-local__data strong { display: block; margin-bottom: 0.5rem; font-size: clamp(2.1rem, 3.7vw, 3.9rem); line-height: 0.95; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+.xp-local__sources { margin-top: 1.5rem; font-size: 0.8125rem; color: var(--mute); }
+.xp-local__sources a, .xp-half__end a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.25em; }
+.xp-fits { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: start; padding-top: 0; }
+.xp-fits .xp-h2 { font-size: clamp(1.9rem, 3.5vw, 3.6rem); }
+.xp-fits .xp-rows { margin-top: 0; }
+
+/* Lo que siempre y lo que nunca, frente a frente */
+.xp-vows { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 6vw, 6rem); padding-block: 13vh 18vh; }
+.xp-vows .xp-h2 { font-size: clamp(3rem, 8.4vw, 8.6rem); }
+.xp-vows li { font-size: clamp(1.0625rem, 1.35vw, 1.35rem); line-height: 1.35; color: var(--ink); text-wrap: pretty; }
+.xp-vows .xp-half__end { margin-top: clamp(2.5rem, 6vh, 4rem); }
+
 /* Media pantalla para el texto, fijado, y la otra media para el cubo */
 .xp-half { position: relative; z-index: 2; min-height: 210vh; padding: 60vh var(--pad) 0; }
+.xp-half .xp-sheet { scroll-margin-top: 6rem; }
 .xp-half__in {
   position: sticky;
   top: 0;
@@ -772,7 +857,7 @@ html[data-theme="noche"] .xp-jobs { --h1: clamp(2.15rem, 5.2vw, 5.6rem); }
   padding-block: 6rem 3rem;
 }
 .xp-half--right .xp-half__in { margin-left: 50%; }
-.xp-half__end { max-width: 26rem; margin-top: 1.75rem; color: var(--soft); }
+.xp-half__end { max-width: 26rem; margin-top: 1.75rem; color: var(--soft); text-wrap: pretty; }
 .xp-rows { margin-top: clamp(2rem, 5vh, 3.25rem); border-bottom: 1px solid var(--line); }
 .xp-rows li { padding-block: 0.95rem; border-top: 1px solid var(--line); font-size: 1.0625rem; color: var(--soft); }
 .xp-rows--big li { font-size: clamp(1.25rem, 1.9vw, 1.9rem); line-height: 1.2; color: var(--ink); }
@@ -902,7 +987,7 @@ html[data-theme="noche"] .xp-jobs { --h1: clamp(2.15rem, 5.2vw, 5.6rem); }
 .xp-foot a, .xp-foot button { color: rgba(255, 255, 255, 0.86); text-decoration: none; transition: color 0.2s ease; }
 .xp-foot button { padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer; }
 .xp-foot a:hover, .xp-foot button:hover { color: #fff; text-decoration: underline; text-underline-offset: 0.25em; }
-.xp-foot__contact p { opacity: 0.86; }
+.xp-foot__contact p:not(.xp-foot__title) { opacity: 0.86; }
 .xp-foot__row {
   display: flex;
   flex-wrap: wrap;
@@ -937,13 +1022,18 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
   .xp-foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .xp-foot__about { grid-column: 1 / -1; }
   .xp-piece { grid-template-columns: minmax(0, 1fr); }
+  .xp-fig__angles, span.xp-hero__hint { display: none; } /* el pie no cabe entero junto a la cartela */
+}
+
+/* iPad en vertical: el cubo llega hasta el final del antetítulo */
+@media (min-width: 51.26rem) and (max-width: 56rem) and (min-height: 40rem) {
+  .xp-hero__kicker { max-width: 24rem; }
 }
 
 @media (max-width: 51.25rem) {
   .xp-fig, .xp-hero__hint { display: none; }
   .xp-theme__label { display: none; }
-  .xp-hero { padding-top: 5.5rem; }
-  .xp-hero__main { max-width: none; }
+  .xp-hero { min-height: max(100svh, 38rem); padding-top: 5.5rem; } /* en móviles bajos, sitio para el cubo */
   .xp-hero__l2 { padding-left: 0.5em; }
   .xp-hero__row { flex-direction: column; align-items: flex-start; }
   .xp-btn { white-space: normal; } /* con la letra del sistema muy grande, parte en dos líneas y no se sale */
@@ -983,13 +1073,37 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
   .xp-cta__inner { padding-bottom: 6vh; }
   .xp-form { grid-template-columns: minmax(0, 1fr); }
 
-  .xp-jobs .xp-hero { min-height: max(100svh, 36.5rem); } /* en móviles bajos, sitio para el cubo */
-  /* El titular lleva su fondo y no se desvanece al subir: tapa el cubo en vez de pisarlo. */
-  .xp-jobs .xp-hero__main { max-width: none; opacity: 1 !important; }
-  .xp-jobs .xp-hero__main::before { content: ""; position: absolute; inset: -1rem calc(var(--pad) * -1) -3.5rem; z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg) 1rem, var(--bg) calc(100% - 3.5rem), transparent); }
+  /* El titular lleva su fondo y no se desvanece al subir: tapa la figura en vez de pisarla. */
+  .xp-hero__main, .xp-jobs .xp-hero__main { max-width: none; opacity: 1 !important; }
+  .xp-hero__main::before { content: ""; position: absolute; inset: -1rem calc(var(--pad) * -1) -3.5rem; z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg) 1rem, var(--bg) calc(100% - 3.5rem), transparent); }
   .xp-jobs .xp-h2 { font-size: clamp(2rem, 6vw, 3.4rem); }
   .xp-jobs .xp-cta h2 { font-size: clamp(1.8rem, 5.4vw, 3.1rem); }
   .xp-jobs .xp-received h2 { font-size: clamp(2.6rem, 11vw, 4rem); }
+
+  .xp-service .xp-hero { min-height: max(100svh, 46rem); } /* precio y plazo van en la portada: la figura necesita más alto */
+  .xp-service .xp-hero__title { --h1: clamp(3.1rem, 17vw, 7rem); }
+  html[data-theme="noche"] .xp-service .xp-hero__title { --h1: clamp(2.8rem, 15vw, 6.2rem); }
+  .xp-service[data-long] .xp-hero__title { --h1: clamp(2.2rem, 12vw, 5.4rem); }
+  html[data-theme="noche"] .xp-service[data-long] .xp-hero__title { --h1: clamp(1.8rem, 9.4vw, 4.6rem); }
+  .xp-service .xp-hero__l2, .xp-service[data-long] .xp-hero__l2 { padding-left: 0; }
+  .xp-specs { grid-template-columns: minmax(max-content, 1fr) minmax(0, 1fr); gap: 0.9rem 1.5rem; margin-top: 1.5rem; }
+  .xp-specs dd { margin-top: 0.15rem; font-size: 0.9375rem; }
+
+  /* La torre llega hasta el titular: el fondo que la tapa va solo detrás del texto pequeño. */
+  .xp-sevilla .xp-hero__main::before { content: none; }
+  .xp-sevilla .xp-hero__row { position: relative; }
+  .xp-sevilla .xp-hero__row::before { content: ""; position: absolute; inset: -1.5rem calc(var(--pad) * -1) -3.5rem; z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg) 1.5rem, var(--bg) calc(100% - 3.5rem), transparent); }
+  .xp-sevilla .xp-hero__title { --h1: clamp(2.9rem, 14.5vw, 6.4rem); }
+  html[data-theme="noche"] .xp-sevilla .xp-hero__title { --h1: clamp(2.5rem, 12.4vw, 5.6rem); }
+  .xp-prices th, .xp-prices td { padding-block: 0.7rem; }
+  .xp-prices th a { font-size: 1.0625rem; }
+  .xp-prices td { padding-left: 0.625rem; font-size: 0.8125rem; }
+  .xp-prices td:last-child { white-space: normal; }
+  .xp-prices th span { display: none; }
+  .xp-fits, .xp-vows { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
+  .xp-vows { row-gap: 4rem; }
+  .xp-vows .xp-half__end { margin-top: 0; }
+  .xp-local__rows li { grid-template-columns: minmax(0, 1fr); row-gap: 0.9rem; }
   /* Cubo arriba y texto abajo. El texto lleva detrás el color de la página, fundido por los dos lados: al subir
      tapa el cubo, no lo pisa ni lo corta. */
   .xp-half { min-height: 170vh; padding-block: 0 5rem; }
@@ -1025,6 +1139,10 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
   .xp-piece__send, .xp-received { min-height: 100svh; padding-top: 47svh; }
   .xp-piece__send .xp-sheet, .xp-received .xp-sheet { margin-inline: calc(var(--pad) * -1); padding: 3.5rem var(--pad) 3rem; background: linear-gradient(to bottom, transparent, var(--cta-bg) 3.5rem); }
   .xp-received { align-content: start; width: auto; padding-inline: var(--pad); padding-bottom: 0; }
+}
+
+@media (max-width: 22.5rem) {
+  .xp-prices td { white-space: normal; }
 }
 
 @media (max-width: 30rem) {

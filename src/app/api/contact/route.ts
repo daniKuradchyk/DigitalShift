@@ -5,21 +5,18 @@ import {
   sendCustomerLeadAcknowledgement,
   sendInternalLeadNotification,
 } from "@/lib/email/lead-notifications";
+import { isEmail } from "@/lib/utils";
 
 type Payload = {
   name: string;
   email: string;
-  phone: string;
+  phone?: string;
   objective: string;
   company?: string;
   budget?: string;
   website?: string;
   privacyAccepted?: boolean;
 };
-
-function isEmail(value: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-}
 
 function isPhone(value: string) {
   return value.replace(/\D/g, "").length >= 7;
@@ -47,19 +44,22 @@ export async function POST(request: Request) {
 
   const name = data.name?.trim();
   const email = data.email?.trim().toLowerCase();
-  const phone = data.phone?.trim();
+  const phone = data.phone?.trim() || null;
   const objective = data.objective?.trim();
   const company = data.company?.trim() || null;
   const budget = data.budget?.trim() || null;
   const privacyAccepted = data.privacyAccepted === true;
 
-  if (!name || !email || !phone || !objective) {
+  if (!name || !email || !objective) {
     return NextResponse.json({ ok: false, message: "Faltan campos obligatorios" }, { status: 400 });
+  }
+  if ([name, email, phone, company, budget].some((v) => v && v.length > 200) || objective.length > 10000) {
+    return NextResponse.json({ ok: false, message: "Texto demasiado largo" }, { status: 400 });
   }
   if (!isEmail(email)) {
     return NextResponse.json({ ok: false, message: "Email inválido" }, { status: 400 });
   }
-  if (!isPhone(phone)) {
+  if (phone && !isPhone(phone)) {
     return NextResponse.json({ ok: false, message: "Teléfono inválido" }, { status: 400 });
   }
   if (!privacyAccepted) {

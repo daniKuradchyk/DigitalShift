@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { CONTACT } from "@/config/contact";
 import { trackLeadFormSuccess } from "@/lib/gtm";
+import { isEmail } from "@/lib/utils";
 
 type Field = "name" | "email" | "phone" | "objective" | "privacyAccepted";
 type Errors = Partial<Record<Field, string>>;
@@ -18,10 +19,9 @@ function validate(form: FormData, consent: boolean): Errors {
   if (!String(form.get("name") || "").trim()) e.name = "Obligatorio";
   const email = String(form.get("email") || "").trim();
   if (!email) e.email = "Obligatorio";
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = "Correo no válido";
+  else if (!isEmail(email)) e.email = "Correo no válido";
   const phone = String(form.get("phone") || "").trim();
-  if (!phone) e.phone = "Obligatorio";
-  else if (phone.replace(/\D/g, "").length < 7) e.phone = "Teléfono no válido";
+  if (phone && phone.replace(/\D/g, "").length < 7) e.phone = "Teléfono no válido";
   if (!String(form.get("objective") || "").trim()) e.objective = "Obligatorio";
   if (!consent) e.privacyAccepted = "Hay que aceptar la política de privacidad.";
   return e;
@@ -131,8 +131,8 @@ export default function ContactForm() {
         {hint("email")}
       </div>
       <div className="xp-field">
-        <input id="cf-phone" name="phone" type="tel" autoComplete="tel" placeholder=" " required {...field("phone")} />
-        <label htmlFor="cf-phone">Teléfono *</label>
+        <input id="cf-phone" name="phone" type="tel" autoComplete="tel" placeholder=" " {...field("phone")} />
+        <label htmlFor="cf-phone">Teléfono (opcional)</label>
         {hint("phone")}
       </div>
       <div className="xp-field xp-field--select">

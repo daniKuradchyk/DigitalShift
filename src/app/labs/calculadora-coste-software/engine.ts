@@ -1,3 +1,4 @@
+import { PRICES } from "@/content/prices";
 import {
   HOURLY_RATE,
   PM_PCT,
@@ -11,6 +12,7 @@ import {
   INFRA_LEVELS,
   SECURITY_OPTIONS,
   SCENARIOS,
+  DEFAULT_QUICK,
   type ModuleLevel,
   type ScenarioKey,
 } from "./config";
@@ -24,21 +26,13 @@ export interface QuickInput {
   designLevel: string;       // key of DESIGN_LEVELS
   qaLevel: string;           // key of QA_LEVELS
   infraLevel: string;        // key of INFRA_LEVELS
-  integrations: number;      // count of external integrations (0–10)
+  integrations: number;      // count of external integrations
   hasDocumentation: boolean; // well-documented APIs?
 }
 
-export interface AdvancedInput {
-  projectType: string;
+export interface AdvancedInput extends QuickInput {
   modules: Record<string, ModuleLevel>;
-  complexity: string;
-  usersScale: string;
-  designLevel: string;
-  qaLevel: string;
-  infraLevel: string;
   securityOptions: string[];
-  integrations: number;
-  hasDocumentation: boolean;
 }
 
 // ─── Output types ─────────────────────────────────────────────────────────────
@@ -57,12 +51,12 @@ export interface CostDriver {
 export interface CalcResult {
   scenarios: Record<ScenarioKey, { hours: number; price: number }>;
   phases: PhaseBreakdown[];
-  totalMidHours: number;
+  /** El servicio de Qubelia al que corresponde: de él sale el plazo de la primera entrega. */
+  service: keyof typeof PRICES;
   timeline: { minWeeks: number; maxWeeks: number };
   team: string[];
   approach: string;
   drivers: CostDriver[];
-  valid: boolean;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -73,20 +67,29 @@ function integrationHours(count: number, documented: boolean): number {
   return count * hoursEach;
 }
 
-function applyMultipliers(
-  base: number,
-  complexity: string,
-  usersScale: string,
-  designLevel: string,
-): number {
+function multiplier({ complexity, usersScale, designLevel }: QuickInput): number {
   const cm = COMPLEXITY_MULTIPLIERS[complexity]?.mult ?? 1;
   const um = USERS_SCALE_MULTIPLIERS[usersScale]?.mult ?? 1;
   const dm = DESIGN_LEVELS[designLevel]?.frontendMult ?? 1;
   // Apply complexity and users scale to full base, design only to ~40% (frontend)
-  return base * cm * um * (0.60 + 0.40 * dm);
+  return cm * um * (0.60 + 0.40 * dm);
+}
+
+/** Reparte un total entero según los pesos. Redondea el acumulado y no cada parte, para que la suma siempre cuadre. */
+function share(total: number, weights: number[]): number[] {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  let reached = 0;
+  let given = 0;
+  return weights.map((w) => {
+    reached += w;
+    const part = Math.round((total * reached) / sum) - given;
+    given += part;
+    return part;
+  });
 }
 
 function buildPhases(
+  totalHours: number,
   coreHours: number,
   qaHours: number,
   infraHours: number,
@@ -94,52 +97,46 @@ function buildPhases(
   contingencyHours: number,
   designExtraHours: number,
 ): PhaseBreakdown[] {
-  const total = coreHours + qaHours + infraHours + pmHours + contingencyHours + designExtraHours;
-  if (total === 0) return [];
-  const phases: Array<{ label: string; hours: number }> = [
-    { label: "Diseño y UX",          hours: Math.round(coreHours * 0.10 + designExtraHours) },
-    { label: "Frontend",             hours: Math.round(coreHours * 0.35) },
-    { label: "Backend y lógica",     hours: Math.round(coreHours * 0.40) },
-    { label: "QA y testing",         hours: Math.round(qaHours) },
-    { label: "Infraestructura",      hours: Math.round(infraHours) },
-    { label: "Gestión de proyecto",  hours: Math.round(pmHours) },
-    { label: "Contingencia",         hours: Math.round(contingencyHours) },
-  ].filter((p) => p.hours > 0);
-  return phases.map((p) => ({ ...p, pct: Math.round((p.hours / total) * 100) }));
+  const phases = [
+    { label: "Diseño",               hours: coreHours * 0.12 + designExtraHours },
+    { label: "Pantallas",            hours: coreHours * 0.41 },
+    { label: "Lógica y datos",       hours: coreHours * 0.47 },
+    { label: "Pruebas",              hours: qaHours },
+    { label: "Infraestructura",      hours: infraHours },
+    { label: "Gestión de proyecto",  hours: pmHours },
+    { label: "Imprevistos",          hours: contingencyHours },
+  ];
+  const weights = phases.map((p) => p.hours);
+  const hours = share(totalHours, weights);
+  const pct = share(100, weights);
+  return phases.map(({ label }, i) => ({ label, hours: hours[i], pct: pct[i] }));
 }
 
-function calcTimeline(hours: number): { minWeeks: number; maxWeeks: number } {
-  // Assume 2 devs, 40h/week effective each
+function calcTimeline(hours: number, service: CalcResult["service"]): { minWeeks: number; maxWeeks: number } {
+  // Dos personas a 38 h por semana, y nunca menos de lo que tarda el primer módulo más corto
   const weeks = hours / (2 * 38);
-  const minWeeks = Math.max(4, Math.floor(weeks * 0.85));
-  const maxWeeks = Math.ceil(weeks * 1.15);
+  const minWeeks = Math.max(PRICES[service].weeks[0], Math.floor(weeks * 0.85));
+  const maxWeeks = Math.max(minWeeks, Math.ceil(weeks * 1.15));
   return { minWeeks, maxWeeks };
 }
 
 function recommendTeam(hours: number, projectType: string): string[] {
-  const team: string[] = [];
-  if (hours < 200) {
-    team.push("1 Full-stack senior");
-  } else if (hours < 400) {
-    team.push("1 Frontend", "1 Backend");
-  } else if (hours < 700) {
-    team.push("1 Tech Lead", "1 Frontend", "1 Backend");
-  } else {
-    team.push("1 Tech Lead", "1–2 Frontend", "1–2 Backend", "1 QA");
-  }
-  if (projectType === "app-movil") team.push("1 Mobile developer");
-  if (projectType === "plataforma-ia") team.push("1 ML Engineer");
-  if (projectType === "plataforma-saas" || projectType === "marketplace") team.push("1 DevOps");
+  const team = hours < 200 ? ["Programación"] : ["Programación de pantallas", "Programación de servidor"];
+  if (hours >= 400) team.unshift("Dirección técnica");
+  if (hours >= 700) team.push("Pruebas");
+  if (projectType === "app-movil") team.push("Desarrollo móvil");
+  if (projectType === "plataforma-ia") team.push("Inteligencia artificial");
+  if (projectType === "plataforma-saas" || projectType === "marketplace") team.push("Sistemas");
   return team;
 }
 
 function recommendApproach(hours: number, projectType: string): string {
-  if (hours < 250) return "Desarrollo iterativo con sprints de 2 semanas. Entrega de MVP funcional en fase 1.";
-  if (hours < 500) return "Metodología ágil con fases claras: discovery, MVP, iteraciones. Revisiones cada 2 semanas.";
+  if (hours < 250) return "Una sola fase, con una demostración cada quince días.";
+  if (hours < 500) return "Primero una parte que ya se pueda usar y después el resto, con una demostración cada quince días.";
   if (projectType === "plataforma-saas" || projectType === "marketplace") {
-    return "Arquitectura por módulos con entrega incremental. Fase 1 core + auth. Fases siguientes por módulo de negocio.";
+    return "Por módulos: primero la base y los accesos, y después una parte del negocio cada vez.";
   }
-  return "Proyecto estructurado en milestones. Discovery técnico previo recomendado para reducir riesgos de alcance.";
+  return "Por fases. El alcance de cada una se cierra antes de empezarla.";
 }
 
 function buildScenarios(midHours: number): Record<ScenarioKey, { hours: number; price: number }> {
@@ -156,51 +153,14 @@ function buildScenarios(midHours: number): Record<ScenarioKey, { hours: number; 
 // ─── Quick calculator ─────────────────────────────────────────────────────────
 
 export function calcQuick(input: QuickInput): CalcResult {
-  const pt = PROJECT_TYPES[input.projectType];
-  if (!pt) return emptyResult();
-
-  const baseHours = pt.baseHours;
-  const intHours = integrationHours(input.integrations, input.hasDocumentation);
-  const designExtra = DESIGN_LEVELS[input.designLevel]?.extraHours ?? 0;
-
-  const coreRaw = baseHours + intHours;
-  const coreHours = applyMultipliers(coreRaw, input.complexity, input.usersScale, input.designLevel);
-
-  const qaHours = coreHours * (QA_LEVELS[input.qaLevel]?.pct ?? 0.15);
-  const infraHours = INFRA_LEVELS[input.infraLevel]?.extraHours ?? 52;
-  const pmHours = (coreHours + qaHours + infraHours) * PM_PCT;
-  const contingencyHours = (coreHours + qaHours + infraHours + pmHours) * CONTINGENCY_PCT;
-
-  const totalMidHours = Math.round(coreHours + qaHours + infraHours + pmHours + contingencyHours + designExtra);
-
-  const drivers: CostDriver[] = [
-    { label: pt.label,                     hours: Math.round(baseHours * (COMPLEXITY_MULTIPLIERS[input.complexity]?.mult ?? 1)) },
-    { label: "QA y testing",               hours: Math.round(qaHours) },
-    { label: "Gestión de proyecto",        hours: Math.round(pmHours) },
-    { label: "Integraciones externas",     hours: Math.round(intHours) },
-    { label: "Infraestructura y DevOps",   hours: Math.round(infraHours) },
-  ]
-    .filter((d) => d.hours > 0)
-    .sort((a, b) => b.hours - a.hours)
-    .slice(0, 5);
-
-  return {
-    scenarios: buildScenarios(totalMidHours),
-    phases: buildPhases(coreHours, qaHours, infraHours, pmHours, contingencyHours, designExtra),
-    totalMidHours,
-    timeline: calcTimeline(totalMidHours),
-    team: recommendTeam(totalMidHours, input.projectType),
-    approach: recommendApproach(totalMidHours, input.projectType),
-    drivers,
-    valid: true,
-  };
+  return calcAdvanced({ ...input, modules: {}, securityOptions: [] });
 }
 
 // ─── Advanced calculator ───────────────────────────────────────────────────────
 
 export function calcAdvanced(input: AdvancedInput): CalcResult {
   const pt = PROJECT_TYPES[input.projectType];
-  if (!pt) return emptyResult();
+  const factor = multiplier(input);
 
   // Sum module hours
   let moduleHours = 0;
@@ -211,7 +171,7 @@ export function calcAdvanced(input: AdvancedInput): CalcResult {
     const h = mod.hours[level];
     if (h > 0) {
       moduleHours += h;
-      moduleDrivers.push({ label: mod.label, hours: h });
+      moduleDrivers.push({ label: mod.label, hours: h * factor });
     }
   }
 
@@ -223,7 +183,7 @@ export function calcAdvanced(input: AdvancedInput): CalcResult {
 
   const designExtra = DESIGN_LEVELS[input.designLevel]?.extraHours ?? 0;
   const coreRaw = pt.baseHours + moduleHours + intHours + securityHours;
-  const coreHours = applyMultipliers(coreRaw, input.complexity, input.usersScale, input.designLevel);
+  const coreHours = coreRaw * factor;
 
   const qaHours = coreHours * (QA_LEVELS[input.qaLevel]?.pct ?? 0.15);
   const infraHours = INFRA_LEVELS[input.infraLevel]?.extraHours ?? 52;
@@ -232,45 +192,41 @@ export function calcAdvanced(input: AdvancedInput): CalcResult {
 
   const totalMidHours = Math.round(coreHours + qaHours + infraHours + pmHours + contingencyHours + designExtra);
 
+  const phases = buildPhases(totalMidHours, coreHours, qaHours, infraHours, pmHours, contingencyHours, designExtra);
+
   // Top 5 drivers
-  const allDrivers: CostDriver[] = [
+  const drivers: CostDriver[] = [
+    { label: pt.label,                    hours: pt.baseHours * factor },
     ...moduleDrivers,
-    { label: "Base del proyecto",         hours: pt.baseHours },
-    { label: "Integraciones externas",    hours: intHours },
-    { label: "Seguridad",                 hours: securityHours },
-    { label: "QA y testing",              hours: Math.round(qaHours) },
-    { label: "Infraestructura y DevOps",  hours: infraHours },
-    { label: "Gestión de proyecto",       hours: Math.round(pmHours) },
+    { label: "Integraciones externas",    hours: intHours * factor },
+    { label: "Seguridad",                 hours: securityHours * factor },
+    ...phases.slice(3, 6), // pruebas, infraestructura y gestión
   ]
+    .map(({ label, hours }) => ({ label, hours: Math.round(hours) }))
     .filter((d) => d.hours > 0)
     .sort((a, b) => b.hours - a.hours)
     .slice(0, 5);
 
+  const service = input.projectType === "api-backend" ? "automatizacion-integraciones" : "software-a-medida";
+
   return {
     scenarios: buildScenarios(totalMidHours),
-    phases: buildPhases(coreHours, qaHours, infraHours, pmHours, contingencyHours, designExtra),
-    totalMidHours,
-    timeline: calcTimeline(totalMidHours),
+    phases,
+    service,
+    timeline: calcTimeline(totalMidHours, service),
     team: recommendTeam(totalMidHours, input.projectType),
     approach: recommendApproach(totalMidHours, input.projectType),
-    drivers: allDrivers,
-    valid: true,
+    drivers,
   };
 }
 
-function emptyResult(): CalcResult {
-  return {
-    scenarios: {
-      low:  { hours: 0, price: 0 },
-      mid:  { hours: 0, price: 0 },
-      high: { hours: 0, price: 0 },
-    },
-    phases: [],
-    totalMidHours: 0,
-    timeline: { minWeeks: 0, maxWeeks: 0 },
-    team: [],
-    approach: "",
-    drivers: [],
-    valid: false,
-  };
-}
+// ─── Starting estimates ───────────────────────────────────────────────────────
+
+/** Los once tipos de proyecto con los valores de partida, del más barato al más caro. */
+export const STARTING_ESTIMATES = Object.entries(PROJECT_TYPES)
+  .map(([projectType, { label }]) => ({
+    projectType,
+    label,
+    ...calcQuick({ ...DEFAULT_QUICK, projectType }).scenarios,
+  }))
+  .sort((a, b) => a.mid.price - b.mid.price);

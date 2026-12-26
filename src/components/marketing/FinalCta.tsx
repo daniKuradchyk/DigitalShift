@@ -1,8 +1,10 @@
+import { HERO } from "@/content/home";
+
 type Props = {
   title: string;
   text: string;
-  secondaryHref?: string;
-  secondaryLabel?: string;
+  secondaryHref: string;
+  secondaryLabel: string;
 };
 
 /* Cierre de las páginas interiores: el mismo panel azul con que termina la home. */
@@ -18,13 +20,11 @@ export default function FinalCta({ title, text, secondaryHref, secondaryLabel }:
 
         <div className="flex flex-wrap gap-3 animate-fade-up delay-400">
           <a href="/#contacto" className="xp-btn xp-btn--invert">
-            Agendar diagnóstico
+            {HERO.cta}
           </a>
-          {secondaryHref && secondaryLabel ? (
-            <a href={secondaryHref} className="xp-btn xp-btn--outline-light">
-              {secondaryLabel}
-            </a>
-          ) : null}
+          <a href={secondaryHref} className="xp-btn xp-btn--outline-light">
+            {secondaryLabel}
+          </a>
         </div>
       </div>
     </section>

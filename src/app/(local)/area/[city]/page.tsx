@@ -1,39 +1,39 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import StaticPageFrame from "@/components/marketing/StaticPageFrame";
+import JsonLd from "@/components/marketing/JsonLd";
 import SpainMap from "@/components/marketing/SpainMap";
+import StaticPageFrame from "@/components/marketing/StaticPageFrame";
 import { CONTACT } from "@/config/contact";
-import { AREAS, getArea } from "@/lib/locations";
-import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/jsonld";
-import { buildMetadata, BASE_URL } from "@/lib/seo";
 import { getServices } from "@/content/services";
+import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/jsonld";
+import { AREAS, getArea } from "@/lib/locations";
+import { buildMetadata, canonical } from "@/lib/seo";
 
-type Params = { city: string };
+type Params = { params: Promise<{ city: string }> };
 
 const cardClass = "rounded-[4px] border border-line bg-page p-6 sm:p-8";
 
-export function generateStaticParams(): Params[] {
-  return AREAS.map((area) => ({ city: area.slug }));
+export function generateStaticParams() {
+  return AREAS.filter((area) => area.slug !== "sevilla").map((area) => ({ city: area.slug })); // Sevilla tiene página propia
 }
 
 export const revalidate = 86400;
 
-export async function generateMetadata({ params }: { params: any }): Promise<Metadata> {
-  const { city } = (await params) as Params;
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { city } = await params;
   const area = getArea(city);
   if (!area) return {};
 
   return buildMetadata({
     title: `Software a medida en ${area.name} | Qubelia`,
-    description: `Desarrollo de software a medida, web y automatización para empresas de ${area.name} y provincia. Trabajo ${area.mode}. Diagnóstico gratuito.`,
+    description: `Software a medida, web e integraciones para empresas de ${area.name} y provincia. Trabajo ${area.mode}. Primera reunión sin coste.`,
     path: `/area/${city}`,
   });
 }
 
-export default async function CityPage({ params }: { params: any }) {
-  const { city } = (await params) as Params;
+export default async function CityPage({ params }: Params) {
+  const { city } = await params;
   const area = getArea(city);
   if (!area) {
     notFound();
@@ -67,7 +67,7 @@ export default async function CityPage({ params }: { params: any }) {
       <div className="grid gap-6">
         <section className={cardClass}>
           <h2 className="text-xl font-semibold tracking-tight text-ink">
-            Situaciones que nos encontramos en {area.name}
+            Situaciones en las que suele encajar
           </h2>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-soft">
             {area.scenarios.map((scenario) => (
@@ -91,10 +91,6 @@ export default async function CityPage({ params }: { params: any }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-sm leading-relaxed text-soft">
-              No hace falta que tu sector esté en la lista: lo que determina el encaje es que haya un
-              proceso operativo concreto que hoy genera fricción, no la etiqueta sectorial.
-            </p>
           </article>
 
           <article className={cardClass}>
@@ -116,53 +112,43 @@ export default async function CityPage({ params }: { params: any }) {
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-ink">Siguiente paso razonable</h2>
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Cuéntanos qué proceso te frena</h2>
           <p className="mt-3 text-sm leading-relaxed text-soft">
-            Un diagnóstico gratuito de 30 minutos para aterrizar el problema, el alcance y si merece la
-            pena construir algo a medida — o si un SaaS bien configurado os resuelve. Si es lo segundo,
-            también lo diremos.
+            La primera reunión dura 30 minutos y no cuesta nada. Si te basta con un programa ya hecho, te
+            lo diremos.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href="/#contacto"
               className="inline-flex items-center justify-center rounded-[2px] bg-ink px-6 py-3 text-sm font-medium tracking-tight text-page transition-colors duration-150 hover:bg-brand-600 hover:text-white"
             >
-              Agendar diagnóstico
+              Pedir diagnóstico
             </Link>
             <Link
-              href="/casos"
+              href="/labs/calculadora-coste-software"
               className="inline-flex items-center justify-center rounded-[2px] border border-line-strong px-6 py-3 text-sm font-medium tracking-tight text-ink transition-colors duration-150 hover:border-ink"
             >
-              Ver casos de éxito
+              Calcular el coste
             </Link>
           </div>
         </section>
       </div>
     </StaticPageFrame>
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(
-          breadcrumbJsonLd([
-            { name: "Inicio", url: BASE_URL },
-            { name: "Dónde trabajamos", url: `${BASE_URL}/area` },
-            { name: area.name, url: `${BASE_URL}/area/${city}` },
-          ])
-        ),
-      }}
-    />
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(
-          serviceJsonLd({
-            name: `Software a medida en ${area.name}`,
-            description: `Desarrollo de software a medida, web profesional y automatización de procesos para empresas de ${area.name} y provincia.`,
-            areaName: area.name,
-            url: `${BASE_URL}/area/${city}`,
-          })
-        ),
-      }}
+    <JsonLd
+      id="ld-area"
+      data={[
+        breadcrumbJsonLd([
+          { name: "Inicio", url: canonical("/") },
+          { name: "Dónde trabajamos", url: canonical("/area") },
+          { name: area.name, url: canonical(`/area/${city}`) },
+        ]),
+        serviceJsonLd({
+          name: `Software a medida en ${area.name}`,
+          description: `Software a medida, web e integraciones para empresas de ${area.name} y provincia.`,
+          areaName: area.name,
+          url: canonical(`/area/${city}`),
+        }),
+      ]}
     />
     </>
   );

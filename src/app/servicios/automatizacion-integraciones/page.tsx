@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Container from "@/components/common/Container";
+import ServicePage from "@/components/experience/ServicePage";
 import FaqList from "@/components/marketing/FaqList";
 import JsonLd from "@/components/marketing/JsonLd";
 import ResourceLinks from "@/components/marketing/ResourceLinks";
-import EditorialHero from "@/components/marketing/editorial/EditorialHero";
 import EditorialSection from "@/components/marketing/editorial/EditorialSection";
 import {
   CaseInline,
   DecisionDuo,
   DeliverableSheet,
   EditorialFinalCta,
-  IntegrationStrip,
+  NumberPanel,
   ProblemNarrative,
   ProcessRail,
   RelatedNav,
@@ -19,10 +20,13 @@ import {
 import {
   AutomationAiHonestStance,
   AutomationBeforeAfter,
+  AutomationPrograms,
   AutomationRoiPanel,
 } from "@/components/marketing/services/AutomationBlocks";
 import Footer from "@/components/sections/Footer";
 import Header from "@/components/sections/Header";
+import { HOURLY_RATE, MODULES } from "@/app/labs/calculadora-coste-software/config";
+import { PRICES, euros, thousands } from "@/content/prices";
 import { getService } from "@/content/services";
 import { breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from "@/lib/jsonld";
 import { buildMetadata, canonical } from "@/lib/seo";
@@ -31,6 +35,8 @@ import { absoluteUrl } from "@/lib/urls";
 export const revalidate = 86400;
 
 const service = getService("automatizacion-integraciones");
+const price = PRICES[service.slug];
+const connector = MODULES.find((m) => m.id === "erp-crm")!.hours;
 
 export const metadata: Metadata = buildMetadata({
   title: service.metaTitle,
@@ -39,12 +45,6 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function AutomationServicePage() {
-  const breadcrumbs = [
-    { label: "Inicio", href: "/" },
-    { label: "Servicios", href: "/servicios" },
-    { label: service.shortTitle },
-  ];
-
   const breadcrumbData = breadcrumbJsonLd([
     { name: "Inicio", url: absoluteUrl("/") },
     { name: "Servicios", url: absoluteUrl("/servicios") },
@@ -55,6 +55,7 @@ export default function AutomationServicePage() {
     name: service.shortTitle,
     description: service.metaDescription,
     url: canonical(service.href),
+    slug: service.slug,
   });
 
   return (
@@ -63,150 +64,193 @@ export default function AutomationServicePage() {
       <JsonLd id="ld-automation-service" data={serviceData} />
       <JsonLd id="ld-automation-faq" data={faqJsonLd(service.faqs)} />
       <Header />
-      <main id="contenido" className="bg-page divide-y divide-line">
-        <EditorialHero
-          slug="automatizacion-integraciones"
-          breadcrumbs={breadcrumbs}
-          eyebrow="Automatización · Integraciones · IA aplicada"
-          title="Conectamos tus sistemas. Eliminamos lo repetitivo. Sin cajas negras."
-          subtitle="Integraciones entre CRM, ERP, formularios, email, APIs y bases de datos. Flujos robustos con logs, alertas, reintentos y trazabilidad. Con IA donde de verdad ahorra horas — no como argumento de venta."
-          honestyLine="Si lo tuyo es un solo flujo simple sin recorrido futuro, montarlo en una hora con Make y olvidarse es honestamente más barato. Te lo decimos antes de proponer proyecto."
-          metaPills={[
-            { label: "Stack", value: "n8n · Make · código" },
-            { label: "Primera entrega", value: "2–4 semanas" },
-            { label: "ROI típico", value: "20–60h/mes" },
-            { label: "Cajas negras", value: "Cero" },
-          ]}
-        />
+      <ServicePage
+        slug={service.slug}
+        claim="Conectamos los programas que ya usas y construimos la pieza que falta."
+        heading="Conectar el programa que ya usas"
+        text="Tu programa de gestión se queda. Hacemos que hable con los demás: el CRM, la tienda, el correo o ese Excel que nadie quiere soltar."
+        honesty="Si es un solo flujo sencillo, te basta con Make, una herramienta que conecta programas sin programar. Sale más barato."
+        facts={[
+          { k: "Antes del precio", v: "Vemos si conectan" },
+          { k: "Cuándo no", v: "Un solo flujo sencillo" },
+        ]}
+      >
 
-        {/* ── 01 · Before / After (signature único) ── */}
+        {/* ── 01 · Qué se mira antes del precio ── */}
         <EditorialSection
           marker="01"
-          eyebrow="Antes vs después"
-          title="El mismo flujo, doce minutos contra seis segundos."
-          lead="Una secuencia operativa típica de captación. Antes corre con manos. Después corre sola, deja logs, se reintenta si falla, y entrega métrica."
-        >
-          <AutomationBeforeAfter />
-        </EditorialSection>
-
-
-        {/* ── 02 · Síntomas / problemas ── */}
-        <EditorialSection
-          marker="02"
-          eyebrow="Síntomas"
-          title="Si te resulta familiar, llevas perdiendo tiempo desde hace meses."
+          eyebrow="Antes del precio"
+          title="Qué miramos antes de darte un precio."
         >
           <ProblemNarrative
-            intro="La operativa mal conectada no se ve en una sola tarea — se ve en la suma de muchas. Estos son los cuatro síntomas más comunes en empresas B2B con cinco o más herramientas digitales."
+            items={[
+              {
+                title: "Si tu programa tiene API",
+                description: "Es la puerta por la que otros programas leen y escriben. Miramos si la tiene y con qué plan viene.",
+              },
+              {
+                title: "Qué datos viajan",
+                description: "En qué dirección va cada uno y cuál manda si no coinciden.",
+              },
+              {
+                title: "Qué pasa cuando falla",
+                description: "Quién se entera y cómo se reintenta.",
+              },
+            ]}
+          />
+        </EditorialSection>
+
+        {/* ── 02 · Precio y plazo ── */}
+        <EditorialSection
+          marker="02"
+          eyebrow="Precio y plazo"
+          title="Cuánto cuesta y cuánto tarda."
+        >
+          <NumberPanel
+            items={[
+              {
+                value: `${thousands(price.from)}–${thousands(price.to)}`,
+                unit: "€",
+                title: "Precio",
+                text: "Dos programas conectados o un proceso automatizado. El importe exacto se cierra antes de empezar.",
+              },
+              {
+                value: price.weeks.join("–"),
+                unit: "semanas",
+                title: "Primera entrega",
+                text: "Con algo que tu equipo ya puede usar.",
+              },
+              {
+                value: `${connector.basic}–${connector.advanced}`,
+                unit: "horas",
+                title: "Un conector de ERP o CRM",
+                text: `En nuestra calculadora son de ${thousands(connector.basic * HOURLY_RATE)} a ${euros(connector.advanced * HOURLY_RATE)}, a ${euros(HOURLY_RATE)} la hora. Aparte se suman las pruebas, la gestión y los imprevistos.`,
+              },
+            ]}
+          />
+          <Link href="/labs/calculadora-coste-software" className="xp-link mt-8">
+            Calcular tu proyecto <span aria-hidden>→</span>
+          </Link>
+        </EditorialSection>
+
+        {/* ── 03 · Decisión ── */}
+        <EditorialSection
+          marker="03"
+          eyebrow="Decisión"
+          title="Cuándo compensa y cuándo te basta con Make."
+        >
+          <DecisionDuo
+            yes={[
+              "Varios programas deberían compartir datos y no lo hacen.",
+              "El trabajo repetido ya se nota en horas o en errores.",
+              "El proceso no puede fallar sin que nadie se entere.",
+              "Quieres poder cambiarlo mañana, sin una caja negra.",
+            ]}
+            no={[
+              "Es un solo flujo sencillo: te basta con Make.",
+              "Nadie ha decidido todavía cuál es el dato bueno.",
+              "Lo que falta es un programa propio, y conectar los de ahora no lo arregla.",
+              "Nadie de tu empresa puede decir qué hacer con las excepciones.",
+            ]}
+          />
+        </EditorialSection>
+
+        {/* ── 04 · Programas ── */}
+        <EditorialSection
+          marker="04"
+          id="programas"
+          eyebrow="Programas"
+          title="Qué deja leer y escribir cada programa."
+          lead="Es lo que dice cada fabricante en diciembre de 2026. Antes de darte un precio lo comprobamos con tu cuenta."
+        >
+          <AutomationPrograms />
+          <p className="mt-6 max-w-3xl text-base leading-relaxed text-soft">
+            Si tu programa no está en la lista, también lo miramos. Cuando no trae conexión preparada, la construimos.
+          </p>
+        </EditorialSection>
+
+        {/* ── 05 · Problemas ── */}
+        <EditorialSection
+          marker="05"
+          eyebrow="El problema"
+          title="Cuatro señales de que tus programas no se hablan."
+        >
+          <ProblemNarrative
+            intro="Cada una parece poca cosa. Juntas se llevan horas todas las semanas."
             items={service.problems}
           />
         </EditorialSection>
 
-        {/* ── 03 · ROI panel ── */}
+        {/* ── 06 · A mano y conectado ── */}
         <EditorialSection
-          marker="03"
-          eyebrow="ROI medible"
-          title="Lo que recuperáis al mes — no proyecciones, números reales."
-          lead="Cuatro automatizaciones que solemos montar primero, con su coste manual antes y su coste automatizado después. Sumadas, suelen superar las 70 horas/mes."
+          marker="06"
+          eyebrow="Un ejemplo"
+          title="El mismo contacto, a mano y conectado."
+          lead="Alguien rellena el formulario de tu web. Esto es lo que pasa en cada caso."
         >
-          <AutomationRoiPanel />
+          <AutomationBeforeAfter />
         </EditorialSection>
 
-        {/* ── 04 · Casos típicos ── */}
+        {/* ── 07 · Cuentas de ejemplo ── */}
         <EditorialSection
-          marker="04"
-          eyebrow="Casos típicos"
-          title="Las tres formas más comunes en que esto aterriza."
+          marker="07"
+          eyebrow="Las cuentas"
+          title="Un ejemplo de cuentas, para que hagas las tuyas."
+          lead="Cuatro tareas repetidas, lo que cuestan a mano y lo que quedaría después. Son cifras de ejemplo: cámbialas por las tuyas en la calculadora."
+        >
+          <AutomationRoiPanel />
+          <Link href="/labs/roi-automatizacion" className="xp-link mt-8">
+            Calcular tu ahorro <span aria-hidden>→</span>
+          </Link>
+        </EditorialSection>
+
+        {/* ── 08 · Situaciones ── */}
+        <EditorialSection
+          marker="08"
+          eyebrow="Situaciones en las que encaja"
+          title="ERP y CRM, tareas internas o informes."
         >
           <ScenarioRows items={service.scenarios} />
         </EditorialSection>
 
-        {/* ── 05 · Lo que conectamos (tags) ── */}
+        {/* ── 09 · IA ── */}
         <EditorialSection
-          marker="05"
-          eyebrow="Lo que conectamos"
-          title="Sistemas, datos y eventos que viajan entre herramientas — bien."
-          lead="No es 'usamos n8n'. La clave es el diseño del flujo, las reglas de sincronización, el manejo de errores y el mantenimiento. Estas son las piezas que solemos tocar."
-        >
-          <IntegrationStrip
-            items={[
-              "SAP · Holded · A3 · Odoo",
-              "Salesforce · HubSpot · Pipedrive",
-              "ERP a medida · APIs propias",
-              "Webhooks · colas · eventos",
-              "Email transaccional · Postmark",
-              "Hojas de cálculo · Google Sheets",
-              "Formularios · Typeform · Tally",
-              "Calendarios · Google · Outlook",
-              "Firma digital · Docusign · Signaturit",
-              "Logs · Sentry · BetterStack",
-              "Bases de datos · PostgreSQL · MySQL",
-              "IA: clasificación · extracción · OCR",
-            ]}
-          />
-        </EditorialSection>
-
-        {/* ── 06 · Decisión ── */}
-        <EditorialSection
-          marker="06"
-          eyebrow="Decisión"
-          title="Cuándo automatizar — y cuándo es matar moscas a cañonazos."
-          lead="No todo problema operativo se arregla con un flujo. A veces es un proceso mal definido, no una herramienta mal conectada."
-        >
-          <DecisionDuo
-            yes={[
-              "Hay varias herramientas que ya deberían hablar entre sí y no lo hacen bien.",
-              "El coste del trabajo manual repetitivo es visible en horas, errores o quejas.",
-              "Necesitáis trazabilidad, mantenimiento y diseño técnico serio de los flujos.",
-              "Queréis automatizar sin crear una caja negra que nadie pueda tocar mañana.",
-            ]}
-            no={[
-              "Solo se busca una automatización puntual sin criterio de continuidad.",
-              "No existe ninguna definición mínima del proceso o del dato correcto.",
-              "Se espera resultado crítico sin revisar riesgos, validaciones o fallback.",
-              "La necesidad real es un sistema propio más amplio, no integraciones.",
-            ]}
-          />
-        </EditorialSection>
-
-        {/* ── 07 · IA honest stance (más rica) ── */}
-        <EditorialSection
-          marker="07"
-          eyebrow="La IA, sin marketing"
-          title="La metemos cuando ahorra horas. No para tener algo que vender."
-          lead="Aquí dejamos por escrito dónde la IA aporta y dónde es ruido. Esta página es honesta porque queremos clientes que sepan dónde están entrando."
+          marker="09"
+          eyebrow="La IA"
+          title="Con IA cuando aporta, sin IA cuando no."
+          lead="Dónde ahorra horas y dónde encarece el flujo sin aportar nada."
         >
           <AutomationAiHonestStance />
         </EditorialSection>
 
-        {/* ── 08 · Proceso ── */}
+        {/* ── 10 · Proceso ── */}
         <EditorialSection
-          marker="08"
+          marker="10"
           eyebrow="Cómo trabajamos"
-          title="Mapa primero. Construcción después. Observabilidad siempre."
+          title="Primero el mapa de datos. Después la construcción."
           variant="narrow"
-          lead="Antes de tocar n8n, Make o código, definimos qué sistema manda en cada dato y qué pasa cuando algo se rompe. Sin esto, las automatizaciones se caen al primer cambio."
+          lead="Antes de tocar Make, n8n o código, se decide qué programa manda en cada dato y qué pasa cuando algo falla."
         >
           <ProcessRail items={service.process} />
         </EditorialSection>
 
-        {/* ── 09 · Entregables ── */}
+        {/* ── 11 · Entregables ── */}
         <EditorialSection
-          marker="09"
-          eyebrow="Qué entregamos"
-          title="Lo que se queda en producción cuando terminamos."
+          marker="11"
+          eyebrow="Qué incluye"
+          title="Lo que te queda cuando terminamos."
         >
           <DeliverableSheet
             items={service.deliverables}
-            footer="Documentación del flujo, accesos a logs, alertas configuradas en Slack o email, runbook básico de incidencias y formación al equipo si se necesita."
+            footer="Los avisos llegan por correo o por el chat del equipo. La documentación explica qué hacer cuando algo falla. Si hace falta, formamos a tu equipo."
           />
         </EditorialSection>
 
         {service.caseStudyIds.length > 0 && (
           <EditorialSection
-            marker="10"
-            eyebrow="Resultados reales"
-            title="Horas recuperadas, errores eliminados, datos consistentes."
+            marker="12"
+            eyebrow="Proyectos"
+            title="Qué había que resolver."
           >
             <CaseInline ids={service.caseStudyIds} />
           </EditorialSection>
@@ -214,7 +258,7 @@ export default function AutomationServicePage() {
 
         <EditorialSection
           id="faq"
-          marker="11"
+          marker={service.caseStudyIds.length > 0 ? "13" : "12"}
           eyebrow="Preguntas frecuentes"
           title="Lo que se pregunta antes de empezar."
           variant="narrow"
@@ -224,7 +268,7 @@ export default function AutomationServicePage() {
 
         <EditorialSection
           eyebrow="Sigue por aquí"
-          title="Otros servicios que suelen ir de la mano."
+          title="Otros servicios que se combinan con este."
           variant="narrow"
         >
           <RelatedNav slugs={service.relatedServices} />
@@ -242,14 +286,15 @@ export default function AutomationServicePage() {
           <Container>
             <EditorialFinalCta
               kicker="Antes de invertir"
-              title="Mapeamos contigo dónde se pierde tiempo de verdad."
-              body="30 minutos para identificar los flujos que realmente generan dolor y estimar el ROI de automatizarlos. Si no compensa, te lo decimos. Sin presión, sin marketing."
+              title="Vemos qué conectar primero."
+              body="Son 30 minutos, sin coste. Nos dices qué programas usas y qué dato se copia a mano. Si no compensa conectarlos, te lo decimos."
+              local="En Sevilla podemos sentarnos con quien copia los datos hoy. Así vemos antes qué conectar."
               secondaryHref="/servicios/software-a-medida"
               secondaryLabel="Ver software a medida"
             />
           </Container>
         </section>
-      </main>
+      </ServicePage>
       <Footer />
     </>
   );

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Container from "@/components/common/Container";
 import Button from "@/components/common/Button";
-import Logo from "@/components/common/Logo";
-import ThemeToggle from "@/components/experience/ThemeToggle";
+import Breadcrumbs from "@/components/marketing/Breadcrumbs";
+import FinalCta from "@/components/marketing/FinalCta";
 import Footer from "@/components/sections/Footer";
+import Header from "@/components/sections/Header";
 import JsonLd from "@/components/marketing/JsonLd";
 import { breadcrumbJsonLd, softwareAppJsonLd } from "@/lib/jsonld";
 import { buildMetadata, canonical } from "@/lib/seo";
@@ -15,16 +15,34 @@ export const revalidate = 86400;
 export const metadata: Metadata = buildMetadata({
   title: "Labs Qubelia | Herramientas gratuitas para empresas",
   description:
-    "Calculadoras, análisis y herramientas gratuitas para pymes y empresas B2B. ROI de automatización, coste de software, auditoría web y más.",
+    "Calcula cuánto ahorras al automatizar un proceso, qué cuesta un software a medida o tu IRPF, y analiza tu negocio. Gratis y sin registro.",
   path: "/labs",
 });
 
 type Lab = typeof labs[number];
 
 function labHref(t: Lab) {
-  const raw = (t as Record<string, unknown>).href;
-  return raw ? String(raw) : `/labs/${t.slug}`;
+  return t.href ?? `/labs/${t.slug}`;
 }
+
+const DETAILS: Record<string, { needs: string; gets: string }> = {
+  "roi-automatizacion": {
+    needs: "Las horas que lleva la tarea al mes, cuántas personas la hacen, qué cuesta su hora y qué costaría automatizarla.",
+    gets: "El ahorro al año, los meses para recuperar la inversión y la cuenta a tres años.",
+  },
+  "calculadora-coste-software": {
+    needs: "Una idea de qué tiene que hacer el programa, cuántas personas lo usarán y con qué se conecta.",
+    gets: "El precio y las horas en tres escenarios, y las semanas de trabajo.",
+  },
+  "analisis-gratis": {
+    needs: "Conocer cómo trabaja tu empresa. No hay que preparar nada.",
+    gets: "Una puntuación por área, los puntos flojos por prioridad, un plan de 90 días y el informe en PDF.",
+  },
+  "calculadora-irpf-autonomos": {
+    needs: "Tus ingresos del año, los gastos deducibles, las cuotas a la Seguridad Social y las retenciones.",
+    gets: "Una estimación de lo que sale a pagar o a devolver en 2024 o 2025. No cubre País Vasco ni Navarra.",
+  },
+};
 
 function LabIcon({ slug }: { slug: string }) {
   if (slug === "roi-automatizacion") {
@@ -56,55 +74,26 @@ function LabIcon({ slug }: { slug: string }) {
       </svg>
     );
   }
-  if (slug === "analisis-gratis") {
-    return (
-      <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 3v18h18" />
-        <path d="m7 15 3-4 4 3 4-6" />
-        <circle cx="10" cy="11" r="1" />
-      </svg>
-    );
-  }
-  if (slug === "generador-brief-proyecto") {
-    return (
-      <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M14 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7" />
-        <path d="M14 3v4h4M8 13h8M8 17h6" />
-      </svg>
-    );
-  }
   return (
     <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 11l2 2 4-4" />
-      <rect x="3" y="4" width="18" height="16" rx="1" />
+      <path d="M3 3v18h18" />
+      <path d="m7 15 3-4 4 3 4-6" />
+      <circle cx="10" cy="11" r="1" />
     </svg>
   );
 }
 
-function isComingSoon(status: string) {
-  return (status ?? "").toLowerCase().includes("camino");
-}
-
 export default function LabsPage() {
-  const available = labs.filter((t) => !isComingSoon(t.status));
-
-  const toolsForSchema = available.map((t) => ({
-    title: t.title,
-    desc: t.desc,
-    href: (t as Record<string, unknown>).href
-      ? String((t as Record<string, unknown>).href)
-      : `/labs/${t.slug}`,
-  }));
-  const appSchemas = softwareAppJsonLd(toolsForSchema);
+  const appSchemas = softwareAppJsonLd(labs.map((t) => ({ title: t.title, desc: t.desc, href: labHref(t) })));
 
   const heroStats = [
-    { value: String(available.length).padStart(2, "0"), label: "Herramientas" },
-    { value: "0 €", label: "Coste" },
-    { value: "Free", label: "Sin registro" },
+    { value: String(labs.length), label: "Herramientas" },
+    { value: "0 €", label: "Gratis y sin registro" },
   ];
 
   return (
     <>
+      <Header />
       <main id="contenido" className="min-h-screen bg-page">
       <JsonLd
         id="ld-labs-breadcrumbs"
@@ -117,57 +106,25 @@ export default function LabsPage() {
         <JsonLd key={`ld-lab-${i}`} id={`ld-lab-${i}`} data={schema} />
       ))}
 
-      {/* Inline header */}
-      <header className="border-b border-line bg-page">
-        <Container>
-          <div className="flex h-16 items-center justify-between">
-            <Link href="/" aria-label="Ir a inicio" className="flex items-center gap-2">
-              <Logo />
-            </Link>
-            <ThemeToggle className="ml-auto mr-5" />
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 text-sm font-medium text-soft transition-colors hover:text-brand"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-              Inicio
-            </Link>
-          </div>
-        </Container>
-      </header>
-
       {/* Hero */}
       <section className="border-b border-line bg-page">
         <Container>
-          <div className="pt-20 pb-14 sm:pt-24 sm:pb-16">
-            <p className="section-tag">Laboratorio abierto</p>
+          <div className="pt-14 pb-14 sm:pt-16 sm:pb-16">
+            <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Labs" }]} />
+            <p className="section-tag">Labs</p>
             <h1 className="mt-8 max-w-4xl text-h1">
               Herramientas <span className="text-brand">gratuitas</span> para tu negocio
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-soft">
-              Calculadoras, plantillas y análisis listos para usar. Sin registro, sin coste. Si necesitas adaptarlos a tu empresa,{" "}
-              <a
-                href="/#contacto"
-                className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-brand"
-              >
-                hablamos
-              </a>
-              .
+              Calculadoras y un análisis para poner números a tu negocio. Entras, contestas y ves el resultado al momento.
             </p>
           </div>
 
-          <dl className="grid grid-cols-3 divide-x divide-line border-t border-line">
+          <dl className="grid grid-cols-2 divide-x divide-line border-t border-line">
             {heroStats.map((s) => (
-              <div key={s.label} className="px-5 py-8 first:pl-0 sm:px-8 sm:py-10">
-                <dt className="sr-only">{s.label}</dt>
-                <dd>
-                  <span className="block text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-                    {s.value}
-                  </span>
-                  <span className="mt-1.5 block text-sm text-mute">{s.label}</span>
-                </dd>
+              <div key={s.label} className="flex flex-col-reverse justify-end px-5 py-8 first:pl-0 sm:px-8 sm:py-10">
+                <dt className="mt-1.5 text-sm text-mute">{s.label}</dt>
+                <dd className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{s.value}</dd>
               </div>
             ))}
           </dl>
@@ -183,54 +140,36 @@ export default function LabsPage() {
           </h2>
 
           <ul className="grid gap-px bg-line sm:grid-cols-2">
-            {available.map((t: Lab) => (
+            {labs.map((t) => (
               <li key={t.slug} className="bg-page">
-                <div className="group flex h-full flex-col p-6 transition-colors sm:p-8">
+                <div className="flex h-full flex-col p-6 sm:p-8">
                   <div className="flex items-start gap-4">
                     <span className="inline-flex h-10 w-10 flex-none items-center justify-center border border-line text-ink">
                       <LabIcon slug={t.slug} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="mb-2 flex items-start justify-between gap-3">
-                        <h3 className="text-lg font-semibold leading-snug tracking-tight text-ink">
-                          {t.title}
-                        </h3>
-                        <span className="flex-none border border-line px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.1em] text-mute">
-                          Disponible
-                        </span>
-                      </div>
-                      <p className="text-sm leading-relaxed text-soft">{t.desc}</p>
+                      <h3 className="text-lg font-semibold leading-snug tracking-tight text-ink">{t.title}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-soft">{t.desc}</p>
                     </div>
                   </div>
 
-                  {t.tags && t.tags.length > 0 && (
-                    <ul className="mt-5 flex flex-wrap gap-x-2 gap-y-2">
-                      {t.tags.map((tag) => (
-                        <li
-                          key={tag}
-                          className="border border-line px-2.5 py-1 text-xs text-soft"
-                        >
-                          {tag}
-                        </li>
-                      ))}
-                    </ul>
+                  {DETAILS[t.slug] && (
+                    <dl className="mt-6 divide-y divide-line border-t border-line text-sm leading-relaxed">
+                      <div className="py-4">
+                        <dt className="font-medium text-ink">Qué necesitas</dt>
+                        <dd className="mt-1 text-soft">{DETAILS[t.slug].needs}</dd>
+                      </div>
+                      <div className="py-4">
+                        <dt className="font-medium text-ink">Qué te llevas</dt>
+                        <dd className="mt-1 text-soft">{DETAILS[t.slug].gets}</dd>
+                      </div>
+                    </dl>
                   )}
 
-                  <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-7">
+                  <div className="mt-auto pt-4">
                     <Button as="a" href={labHref(t)} variant="primary" size="sm">
                       {t.cta}
                     </Button>
-                    <a
-                      className="group/link inline-flex items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-brand"
-                      href="/#contacto"
-                    >
-                      <span className="border-b border-line-strong transition-colors group-hover/link:border-brand">
-                        Adaptar a mi empresa
-                      </span>
-                      <svg className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                      </svg>
-                    </a>
                   </div>
                 </div>
               </li>
@@ -239,28 +178,14 @@ export default function LabsPage() {
         </Container>
       </section>
 
-      {/* Coming soon — oculto hasta que estén disponibles */}
-
-      {/* CTA bottom */}
-      <section className="border-t border-line bg-surface py-20 sm:py-24">
+      <section className="border-t border-line bg-page py-20 sm:py-24">
         <Container>
-          <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7">
-              <p className="section-tag">Soporte profesional</p>
-              <h2 className="mt-6 max-w-2xl text-h2">¿Necesitas una versión a medida?</h2>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-soft">
-                Adaptamos cualquier herramienta a tu operativa real: integración con tus datos, automatización y seguimiento continuo.
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:items-end lg:justify-end">
-              <Button as="a" href="/#contacto" variant="primary" className="w-full sm:w-auto">
-                Hablar con Qubelia
-              </Button>
-              <Button as="a" href="/servicios" variant="ghost" className="w-full sm:w-auto">
-                Ver todos los servicios
-              </Button>
-            </div>
-          </div>
+          <FinalCta
+            title="Te hacemos una herramienta con tus datos"
+            text="Se conecta con los programas que ya usas y hace justo lo que necesitas. La primera conversación son 30 minutos, sin coste."
+            secondaryHref="/servicios"
+            secondaryLabel="Ver los servicios"
+          />
         </Container>
       </section>
       </main>

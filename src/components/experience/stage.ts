@@ -46,6 +46,12 @@ export type SceneKey =
   | "name"
   | "piece"
   | "seal"
+  | "alminar"
+  | "giralda"
+  | "torre"
+  | "mark"
+  | "whole"
+  | "open"
   | "out";
 
 /**
@@ -83,12 +89,14 @@ type Live = { slot: number };
 type SceneDef = {
   key: SceneKey;
   pts: Float32Array;
+  /** Entre dos escenas macizas los cubos no giran sobre sí mismos: solo se mueve lo que cambia de sitio. */
+  solid?: true;
   dyn?: (j: number, t: number, o: Float32Array, k: number, live: Live) => void;
   /** La pieza son 27 puntos, y cada letra escrita convierte el suyo en un cubo. */
   letters?: true;
   desk: Place;
   mob: Place;
-  /** En móvil, lo que ocupa por encima y por debajo de su centro (en tamaños): se ajusta al hueco sobre el titular. */
+  /** Lo que ocupa por encima y por debajo de su centro (en tamaños). En móvil, si la figura abre la página, se ajusta al hueco sobre el titular. */
   fit?: [number, number];
   alpha: number;
   /** Cuánto se funde la pieza con el fondo (0 = color pleno). Opaco: no deja ver lo de detrás. */
@@ -304,7 +312,40 @@ function buildScenes(): SceneDef[] {
     o[k + 4] = turn;
   };
 
-  /* 10 · Salida: todo se dispersa y desaparece */
+  /* 10 · Giralda: el alminar (12 pisos de 8 cubos, el centro del primero y la azotea) y, encima, el campanario con los 27 de la pieza */
+  const RG = 9.5;
+  const towerBase: Cell[] = [[0, 2.8, 0, 1], [0, -8.2, 0, 1]];
+  const towerAcc: Cell[] = [];
+  for (let l = 0; l < 12; l++)
+    for (let x = -1; x <= 1; x++)
+      for (let z = -1; z <= 1; z++) {
+        if (x === 0 && z === 0) continue;
+        const inset = (x === 0 || z === 0) && l % 3 === 1 ? 0.66 : 1; // los balcones, hundidos en la calle central
+        towerBase.push([x * inset, l - 8.2, z * inset, 1]);
+      }
+  for (const x of [-1, 1])
+    for (const z of [-1, 1]) {
+      towerAcc.push([x, 3.72, z, 0.8], [x, 4.52, z, 0.8]); // pilares del cuerpo de campanas
+      towerAcc.push([x, 6.2, z, 0.36]); // azucenas
+      towerAcc.push([x * 0.42, 6.35, z * 0.42, 0.84]); // segundo cuerpo
+    }
+  for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) if (x || z) towerAcc.push([x, 5.45, z, 1]); // cornisa
+  towerAcc.push([0, 4.35, 0, 0.72], [0, 7.2, 0, 0.8], [0, 7.95, 0, 0.4]); // campana, linterna y Giraldillo
+  const towerPts = pack(towerBase, towerAcc, RG);
+  const crown: SceneDef["dyn"] = (j, t, o, k, live) => {
+    if (j >= N_BASE) o[k + 1] += ((2.6 + Math.sin(t * 1.1) * 0.18) * (1 - live.slot)) / RG;
+  };
+
+  /* 11 · Logo: la pieza, fuera y abajo a la derecha, hace de cola de la Q */
+  const tail = cubeAcc.map(([x, y, z, s]): Cell => [x + 3.3, y - 1.7, z, s]);
+  const markPts = pack(cubeBase, tail, RC);
+  const slide: SceneDef["dyn"] = (j, t, o, k, { slot }) => {
+    if (j < N_BASE) return;
+    o[k] += (Math.sin(t * 1.1) * 0.16 * (1 - slot) - 3.3 * slot) / RC;
+    o[k + 1] += (1.7 * slot + Math.sin(Math.PI * slot) * 0.9) / RC; // entra por arriba para no cruzar el cubo
+  };
+
+  /* 12 · Salida: todo se dispersa y desaparece */
   const outPts = new Float32Array(cloudPts);
   for (let i = 0; i < N; i++) {
     outPts[i * 4] *= 1.9;
@@ -319,12 +360,12 @@ function buildScenes(): SceneDef[] {
   const common = { alpha: 1, dim: 0, mobDim: 0, yaw: 0, pitch: 0, tone: 0, shadow: 1, drop: 0.86 };
 
   return [
-    { ...common, key: "hero", pts: cubePts, dyn: lifted(3.3), desk: { x: 0.745, y: 0.5, size: 0.37 }, mob: { x: 0.5, y: 0.31, size: 0.46 } },
+    { ...common, key: "hero", pts: cubePts, dyn: lifted(3.3), desk: { x: 0.745, y: 0.5, size: 0.37 }, mob: { x: 0.5, y: 0.31, size: 0.46 }, fit: [0.87, 0.78] },
     { ...common, key: "cloud", pts: cloudPts, dyn: drift, desk: { x: 0.68, y: 0.5, size: 0.7 }, mob: { x: 0.5, y: 0.5, size: 1.1 }, dim: 0.6, mobDim: 0.8, shadow: 0 },
-    { ...common, key: "layers", pts: layPts, dyn: breathe, desk: side, mob: sideMob },
-    { ...common, key: "flow", pts: flowPts, dyn: stream, desk: { x: 0.735, y: 0.5, size: 0.3 }, mob: { ...sideMob, size: 0.5 }, shadow: 0.7, drop: 0.5 },
-    { ...common, key: "columns", pts: colPts, dyn: hover, desk: { x: 0.735, y: 0.5, size: 0.3 }, mob: { ...sideMob, size: 0.46 }, shadow: 0.8, drop: 0.66 },
-    { ...common, key: "window", pts: winPts, dyn: pop, desk: side, mob: sideMob, yaw: 0.42, shadow: 0.6, drop: 0.72 },
+    { ...common, key: "layers", pts: layPts, dyn: breathe, desk: side, mob: sideMob, fit: [0.9, 1] },
+    { ...common, key: "flow", pts: flowPts, dyn: stream, desk: { x: 0.735, y: 0.5, size: 0.3, cap: 0.225 }, mob: { ...sideMob, size: 0.5 }, fit: [0.5, 0.36], shadow: 0.7, drop: 0.5 },
+    { ...common, key: "columns", pts: colPts, dyn: hover, desk: { x: 0.735, y: 0.5, size: 0.3, cap: 0.225 }, mob: { ...sideMob, size: 0.46 }, fit: [0.48, 0.5], shadow: 0.8, drop: 0.66 },
+    { ...common, key: "window", pts: winPts, dyn: pop, desk: side, mob: sideMob, fit: [0.6, 0.72], yaw: 0.42, shadow: 0.6, drop: 0.72 },
     { ...common, key: "floor", pts: floorPts, dyn: wave, desk: { x: 0.7, y: 0.6, size: 0.92 }, mob: { x: 0.5, y: 0.6, size: 1.3 }, dim: 0.8, mobDim: 0.9, pitch: 0.1, shadow: 0 },
     { ...common, key: "cta", pts: cubePts, dyn: lifted(3.6), desk: { x: 0.5, y: 0.29, size: 0.2 }, mob: { x: 0.5, y: 0.2, size: 0.28 }, tone: 1, shadow: 0.5 },
     { ...common, key: "gap", pts: cubePts, letters: true, desk: { x: 0.75, y: 0.48, size: 0.4, cap: 0.32 }, mob: { x: 0.5, y: 0.25, size: 0.46 }, fit: [0.74, 0.8], yaw: 0.2, pitch: -0.06 },
@@ -333,6 +374,12 @@ function buildScenes(): SceneDef[] {
     { ...common, key: "name", pts: cubePts, letters: true, desk: { x: 0.76, y: 0.5, size: 0.6, cap: 0.47 }, mob: { x: 0.5, y: 0.185, size: 0.54, cap: 0.28 }, yaw: 0.24, pitch: -0.1, tone: 1, shadow: 0.5 },
     { ...common, key: "piece", pts: cubePts, letters: true, desk: besideForm, mob: { x: 0.5, y: 0.3, size: 0.9 }, mobDim: 0.95, yaw: 0.24, pitch: -0.1, tone: 1, shadow: 0.5 },
     { ...common, key: "seal", pts: cubePts, letters: true, desk: besideForm, mob: { x: 0.5, y: 0.305, size: 0.52, cap: 0.24 }, yaw: 0.24, pitch: -0.1, tone: 1, shadow: 0.5 },
+    { ...common, key: "alminar", pts: towerPts, solid: true, dyn: crown, desk: { x: 0.76, y: 0.7, size: 0.45 }, mob: { x: 0.83, y: 0.36, size: 0.53 }, fit: [1.03, 1.02], pitch: -0.36, drop: 0.95 },
+    { ...common, key: "giralda", pts: towerPts, solid: true, desk: { x: 0.77, y: 0.95, size: 0.9 }, mob: { x: 0.5, y: 0.5, size: 0.9 }, yaw: 0.34, pitch: -0.5, shadow: 0 },
+    { ...common, key: "torre", pts: towerPts, solid: true, desk: { x: 0.22, y: 0.5, size: 0.42 }, mob: { x: 0.5, y: 0.5, size: 0.9 }, mobDim: 0.86, yaw: Math.PI / 2 + 0.2, pitch: -0.36, drop: 0.95 },
+    { ...common, key: "mark", pts: markPts, solid: true, dyn: slide, desk: { x: 0.72, y: 0.48, size: 0.37, cap: 0.285 }, mob: { x: 0.46, y: 0.31, size: 0.46 }, fit: [0.75, 0.96] },
+    { ...common, key: "whole", pts: cubePts, solid: true, desk: { x: 0.26, y: 0.5, size: 0.4, cap: 0.32 }, mob: { x: 0.5, y: 0.23, size: 0.4, cap: 0.2 } },
+    { ...common, key: "open", pts: cubePts, solid: true, dyn: lifted(3.3), desk: { x: 0.76, y: 0.55, size: 0.35, cap: 0.28 }, mob: { x: 0.5, y: 0.265, size: 0.34, cap: 0.17 } },
     { ...common, key: "out", pts: outPts, desk: { x: 0.5, y: 0.29, size: 0.5 }, mob: { x: 0.5, y: 0.2, size: 0.6 }, alpha: 0, tone: 1, shadow: 0 },
   ];
 }
@@ -485,15 +532,17 @@ export function createStage(
       })
       .sort((a, b) => a.y - b.y);
     // offsetTop y no el rectángulo: el titular se desplaza con el scroll y aquí cuenta dónde está en reposo.
+    // El hueco acaba donde empieza el titular, o en el elemento marcado con data-room si la figura cabe a su lado.
     const title = document.querySelector<HTMLElement>(".xp-hero__main");
-    if (title) room = { top: 80, bottom: title.offsetTop - 14 };
+    const edge = title?.querySelector<HTMLElement>("[data-room]");
+    if (title) room = { top: 80, bottom: title.offsetTop + (edge?.offsetTop ?? 0) - 14 };
   }
 
   /** Sitio y tamaño (en píxeles) de la pieza en una escena. */
   function place(scene: SceneDef, unit: number) {
     const p = mobile ? scene.mob : scene.desk;
     const size = Math.min(p.size * unit, (p.cap ?? Infinity) * (mobile ? height : width));
-    if (!mobile || !scene.fit) return { x: p.x * width, y: p.y * height, size };
+    if (!mobile || !scene.fit || scene !== scenes[anchors[0]?.scene]) return { x: p.x * width, y: p.y * height, size };
     const [up, down] = scene.fit;
     const free = Math.max(0, room.bottom - room.top); // con el texto muy ampliado, el titular llega arriba
     const fitted = Math.min(size, free / (up + down));
@@ -643,6 +692,7 @@ export function createStage(
     const shadow = lerp(A.shadow, B.shadow, E) * palettes.shadow * (1 - dim); // lo atenuado no da sombra
     const drop = lerp(A.drop, B.drop, E);
     const lettered = lerp(A.letters ? 1 : 0, B.letters ? 1 : 0, E);
+    const tumble = A.solid && B.solid ? 0 : 1;
 
     pointer.sx += (pointer.x - pointer.sx) * (1 - Math.exp(-dt * 4));
     pointer.sy += (pointer.y - pointer.sy) * (1 - Math.exp(-dt * 4));
@@ -678,7 +728,7 @@ export function createStage(
         y = lerp(y, by, e) + Math.sin(Math.PI * e) * 0.17 * Math.min(1, dist * 1.3);
         z = lerp(z, bz, e);
         s = lerp(s, bufB[k + 3], e);
-        spin = lerp(spin, bufB[k + 4], e) + turns[j] * e;
+        spin = lerp(spin, bufB[k + 4], e) + turns[j] * e * tumble;
       }
       if (intro < 1) {
         const e = easeOut(clamp01(intro * 1.6 - introDelay[j] * 0.6));

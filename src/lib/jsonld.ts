@@ -1,38 +1,58 @@
 import { CONTACT } from "@/config/contact";
-import { AREAS } from "./locations";
-import { BASE_URL } from "./seo";
+import { PRICES, thousands } from "@/content/prices";
+import { serviceOrder, services, type ServiceSlug } from "@/content/services";
+import { BASE_URL, SITE_NAME, SITE_TAGLINE } from "./seo";
 
 /**
- * Identificadores estables de las entidades del grafo. Sin `@id`, Google ve
- * Organization, ProfessionalService y WebSite como tres negocios distintos que
- * casualmente comparten nombre y URL, y no consolida el NAP en una sola entidad.
+ * Identificadores estables: la empresa, la web y cada servicio son una sola entidad cada uno, y las demás
+ * páginas las citan por su `@id` en vez de volver a describirlas.
  */
 export const ORGANIZATION_ID = `${BASE_URL}/#organization`;
-export const LOCAL_BUSINESS_ID = `${BASE_URL}/#localbusiness`;
 export const WEBSITE_ID = `${BASE_URL}/#website`;
+const serviceId = (url: string) => `${url}#service`;
 
 /** Formato E.164 sin espacios ni guiones: el que recomienda Google y el que casa con GBP. */
 export const TELEPHONE_E164 = CONTACT.phone.replace(/[^\d+]/g, "");
 
-export function organizationJsonLd({
-  name,
-  url,
-  logoUrl,
-  sameAs = [] as string[],
-}: {
-  name: string;
-  url: string;
-  logoUrl: string;
-  sameAs?: string[];
-}) {
+const LOGO_URL = `${BASE_URL}/brand/logo-qubelia-512.png`;
+
+function priceJsonLd(slug: ServiceSlug) {
+  return {
+    "@type": "Offer",
+    priceSpecification: {
+      "@type": "PriceSpecification",
+      priceCurrency: "EUR",
+      minPrice: PRICES[slug].from,
+      maxPrice: PRICES[slug].to,
+    },
+  };
+}
+
+/** La empresa. Va una sola vez, en el layout. */
+export function organizationJsonLd() {
+  const prices = Object.values(PRICES);
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["Organization", "LocalBusiness"],
     "@id": ORGANIZATION_ID,
-    name,
-    url,
-    logo: { "@type": "ImageObject", url: logoUrl },
-    sameAs,
+    name: SITE_NAME,
+    url: BASE_URL,
+    description: "Empresa de software a medida con base en Sevilla, para empresas de toda España.",
+    logo: { "@type": "ImageObject", url: LOGO_URL },
+    image: LOGO_URL,
+    telephone: TELEPHONE_E164,
+    email: CONTACT.email,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: CONTACT.city,
+      addressRegion: "Andalucía",
+      addressCountry: CONTACT.country,
+    },
+    areaServed: [
+      { "@type": "City", name: "Sevilla" },
+      { "@type": "Country", name: "España" },
+    ],
+    priceRange: `${thousands(Math.min(...prices.map((p) => p.from)))}–${thousands(Math.max(...prices.map((p) => p.to)))} €`,
     contactPoint: {
       "@type": "ContactPoint",
       telephone: TELEPHONE_E164,
@@ -41,101 +61,31 @@ export function organizationJsonLd({
       areaServed: "ES",
       availableLanguage: "Spanish",
     },
-  };
-}
-
-export function professionalServiceJsonLd({
-  name,
-  url,
-  logoUrl,
-  telephone,
-  address,
-  sameAs = [] as string[],
-}: {
-  name: string;
-  url: string;
-  logoUrl: string;
-  telephone: string;
-  address: {
-    addressLocality: string;
-    addressRegion: string;
-    addressCountry: string;
-  };
-  sameAs?: string[];
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    "@id": LOCAL_BUSINESS_ID,
-    name,
-    url,
-    parentOrganization: { "@id": ORGANIZATION_ID },
-    logo: logoUrl,
-    image: logoUrl,
-    telephone: telephone.replace(/[^\d+]/g, ""),
-    email: CONTACT.email,
-    address: { "@type": "PostalAddress", ...address },
-    geo: {
-      "@type": "GeoCoordinates",
-      // Centro del municipio de Sevilla, a propósito: la web no publica la dirección.
-      latitude: 37.3891,
-      longitude: -5.9845,
-    },
-    areaServed: [
-      { "@type": "Country", name: "España" },
-      { "@type": "AdministrativeArea", name: "Andalucía" },
-      ...AREAS.map((area) => ({ "@type": "City" as const, name: area.name })),
-    ],
-    priceRange: "€€€",
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-      opens: "09:00",
-      closes: "18:00",
-    },
-    sameAs,
+    sameAs: [CONTACT.linkedin, CONTACT.instagram],
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "Servicios de desarrollo de software",
-      itemListElement: [
-        {
-          "@type": "Offer",
-          itemOffered: { "@type": "Service", name: "Software a medida", description: "Desarrollo de herramientas internas, portales y plataformas a medida para empresas B2B" },
+      name: "Servicios de Qubelia",
+      itemListElement: serviceOrder.map((slug) => ({
+        ...priceJsonLd(slug),
+        itemOffered: {
+          "@type": "Service",
+          "@id": serviceId(`${BASE_URL}${services[slug].href}`),
+          name: services[slug].shortTitle,
         },
-        {
-          "@type": "Offer",
-          itemOffered: { "@type": "Service", name: "Web a medida", description: "Diseño y desarrollo de páginas web profesionales orientadas a captación y posicionamiento SEO" },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: { "@type": "Service", name: "Automatización e integraciones", description: "Flujos automáticos e integraciones entre ERP, CRM y herramientas empresariales" },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: { "@type": "Service", name: "CRM / Intranet a medida", description: "CRM personalizado e intranet corporativa para procesos comerciales y operativos complejos" },
-        },
-      ],
+      })),
     },
   };
 }
 
-export function websiteJsonLd({
-  url,
-  name,
-  description,
-}: {
-  url: string;
-  name: string;
-  description?: string;
-}) {
+export function websiteJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     // Sólo la marca: es el valor que Google usa como sitename en la SERP.
-    name,
-    ...(description ? { description } : {}),
-    url,
+    name: SITE_NAME,
+    description: SITE_TAGLINE,
+    url: BASE_URL,
     publisher: { "@id": ORGANIZATION_ID },
     inLanguage: "es",
   };
@@ -165,30 +115,27 @@ export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
 export function serviceJsonLd({
   name,
   description,
-  areaName,
   url,
-  serviceType,
+  slug,
+  areaName,
 }: {
   name: string;
   description: string;
+  url: string;
+  /** El servicio del que habla la página: pone su precio publicado. */
+  slug?: ServiceSlug;
   areaName?: string;
-  url?: string;
-  serviceType?: string;
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
+    "@id": serviceId(url),
     name,
     description,
-    inLanguage: "es",
-    ...(url ? { url } : {}),
-    ...(serviceType ? { serviceType } : {}),
-    areaServed: areaName
-      ? { "@type": "City", name: areaName }
-      : { "@type": "Country", name: "España" },
-    // Referencia a la entidad ya declarada en el layout, en vez de un tercer
-    // Organization suelto que Google no puede vincular con el NAP.
-    provider: { "@id": LOCAL_BUSINESS_ID },
+    url,
+    areaServed: areaName ? { "@type": "City", name: areaName } : { "@type": "Country", name: "España" },
+    provider: { "@id": ORGANIZATION_ID },
+    ...(slug ? { offers: priceJsonLd(slug) } : {}),
   };
 }
 

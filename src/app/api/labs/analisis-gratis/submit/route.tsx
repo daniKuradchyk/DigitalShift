@@ -5,7 +5,13 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import AuditReportPdf from "@/app/labs/analisis-gratis/AuditReportPdf";
 import { fetchWithDbTimeout } from "@/lib/db-timeout";
-import { auditSubmissionSchema, calculateAuditResult, type AuditSubmission } from "@/lib/labs/audit";
+import {
+  GOAL_LABELS,
+  VERTICAL_LABELS,
+  auditSubmissionSchema,
+  calculateAuditResult,
+  type AuditSubmission,
+} from "@/lib/labs/audit";
 import {
   sendCustomerLeadAcknowledgement,
   sendInternalLeadNotification,
@@ -14,27 +20,6 @@ import {
 const RATE_WINDOW_MS = 5 * 60 * 1000;
 const RATE_MAX = 10;
 const rateLimit = new Map<string, { count: number; resetAt: number }>();
-
-const verticalLabel: Record<string, string> = {
-  local: "Pyme local",
-  ecommerce: "E-commerce",
-  despacho: "Despacho profesional",
-  clinica: "Clínica / Salud",
-  restaurante: "Restauración",
-  saas: "SaaS / Tech",
-  inmobiliaria: "Inmobiliaria",
-  educacion: "Educación",
-};
-
-const goalLabel: Record<string, string> = {
-  "captar-leads": "Captar leads",
-  "vender-mas": "Vender más",
-  "ahorrar-tiempo": "Ahorrar tiempo",
-  "reducir-errores": "Reducir errores",
-  "mejorar-control": "Mejorar control",
-  "escalar": "Escalar el negocio",
-  "digitalizar": "Digitalizar procesos",
-};
 
 function getIp(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -106,17 +91,17 @@ function buildAuditLeadContext(submission: AuditSubmission, report: ReturnType<t
   const website = submission.contact.website?.trim();
 
   const leadMessage = [
-    `Analisis gratuito (${verticalLabel[submission.vertical] ?? submission.vertical} · ${goalLabel[submission.goal] ?? submission.goal}).`,
-    `Score total ${report.scores.total}/100.`,
+    `Análisis gratuito (${VERTICAL_LABELS[submission.vertical]} · ${GOAL_LABELS[submission.goal]}).`,
+    `Puntuación: ${report.scores.total} de 100.`,
     website ? `Web: ${website}.` : "",
   ]
     .filter(Boolean)
     .join(" ");
 
   const note = [
-    `Analisis gratuito enviado el ${new Date().toLocaleDateString("es-ES")}.`,
+    `Análisis gratuito enviado el ${new Date().toLocaleDateString("es-ES")}.`,
     summary,
-    quickWins ? `Quick wins: ${quickWins}.` : "",
+    quickWins ? `Primeros pasos: ${quickWins}` : "",
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -224,8 +209,8 @@ async function maybeSendEmail(submission: AuditSubmission, report: ReturnType<ty
         <AuditReportPdf
           report={report.report}
           scores={report.scores}
-          verticalLabel={verticalLabel[submission.vertical] ?? submission.vertical}
-          goalLabel={goalLabel[submission.goal] ?? submission.goal}
+          verticalLabel={VERTICAL_LABELS[submission.vertical]}
+          goalLabel={GOAL_LABELS[submission.goal]}
           logoSrc={logoSrc}
         />
       );
@@ -245,7 +230,7 @@ async function maybeSendEmail(submission: AuditSubmission, report: ReturnType<ty
         phone: submission.contact.phone?.trim() || null,
         company: submission.contact.companyName?.trim() || null,
         budget: null,
-        objective: `Análisis gratuito para ${goalLabel[submission.goal] ?? submission.goal}`,
+        objective: `Análisis gratuito para ${GOAL_LABELS[submission.goal].toLowerCase()}`,
       },
       { attachment }
     );
@@ -265,7 +250,6 @@ async function maybeSendInternalLeadAlert(
 ) {
   const context = leadSyncResult?.context ?? buildAuditLeadContext(submission, report);
   if (!context.email) return false; // análisis sin datos de contacto
-  if (leadSyncResult && !leadSyncResult.created) return false; // ya estaba en el CRM: allí queda actualizado
 
   // Hay contacto y no consta que haya llegado al CRM (la base de datos falla o tarda, entera o solo `leads`):
   // el email puede ser la única copia, así que lleva también la nota del CRM y el cuello de botella.
@@ -273,7 +257,7 @@ async function maybeSendInternalLeadAlert(
   const { bottleneck } = submission.operations;
   const objective = storageFailed
     ? [context.leadMessage, context.note, bottleneck && `Cuello de botella: ${bottleneck}`].filter(Boolean).join("\n\n")
-    : context.leadMessage;
+    : `${leadSyncResult.created ? "" : "Ya estaba en el CRM. "}${context.leadMessage}`;
 
   try {
     // Devuelve false, sin lanzar, si falta la configuración de correo.

@@ -39,7 +39,7 @@ function buildIndex(): IndexEntry[] {
       excerpt: truncate(service.cardSummary),
       type: "Servicio",
       haystack: normalize(
-        [service.title, service.shortTitle, service.intent, service.cardSummary, service.metaDescription, ...service.deliverables, ...service.benefits].join(" ")
+        [service.title, service.shortTitle, service.intent, service.cardSummary, service.metaDescription, ...service.deliverables].join(" ")
       ),
     });
   }
@@ -57,7 +57,7 @@ function buildIndex(): IndexEntry[] {
 
   const tools: Array<Omit<IndexEntry, "haystack"> & { keywords: string }> = [
     {
-      title: "Calculadora de ROI de automatización",
+      title: "Calculadora de ROI de automatización de procesos",
       href: "/labs/roi-automatizacion",
       excerpt: "Calcula cuántas horas y euros puede ahorrar tu empresa automatizando tareas repetitivas.",
       type: "Herramienta",
@@ -73,7 +73,7 @@ function buildIndex(): IndexEntry[] {
     {
       title: "Análisis gratuito de tu negocio",
       href: "/labs/analisis-gratis",
-      excerpt: "Auditoría guiada de tu operativa digital con informe PDF y recomendaciones accionables.",
+      excerpt: "Un autodiagnóstico de tu operativa digital, con un plan de 90 días.",
       type: "Herramienta",
       keywords: "analisis auditoria gratis diagnostico operativa digital informe",
     },
@@ -85,11 +85,11 @@ function buildIndex(): IndexEntry[] {
       keywords: "irpf autonomos impuestos cuota estimacion directa modulos hacienda",
     },
     {
-      title: "Casos de éxito",
+      title: "Proyectos",
       href: "/casos",
-      excerpt: "Proyectos reales con resultados medibles: problema, solución aplicada e impacto en el negocio.",
+      excerpt: "Qué problema había y qué se construyó en cada uno.",
       type: "Página",
-      keywords: "casos exito clientes proyectos resultados referencias",
+      keywords: "casos exito trabajos clientes referencias",
     },
     {
       title: "Servicios de Qubelia",
@@ -97,6 +97,13 @@ function buildIndex(): IndexEntry[] {
       excerpt: "Software a medida, web a medida, automatización e integraciones, y CRM o intranet a medida.",
       type: "Página",
       keywords: "servicios catalogo software web automatizacion crm intranet",
+    },
+    {
+      title: "Qué es Qubelia",
+      href: "/sobre-qubelia",
+      excerpt: "Qué hace, cuánto cuesta, qué firma siempre y qué proyectos no acepta.",
+      type: "Página",
+      keywords: "sobre nosotros quienes somos empresa sevilla contacto telefono",
     },
     {
       title: "Trabaja con nosotros",
