@@ -139,7 +139,7 @@ function buildIndex(): IndexEntry[] {
   return entries;
 }
 
-export function searchSite(query: string, limit = 20): SearchResult[] {
+export function searchSite(query: string): SearchResult[] {
   const q = normalize(query.trim());
   if (q.length < 2) return [];
 
@@ -165,7 +165,7 @@ export function searchSite(query: string, limit = 20): SearchResult[] {
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score);
 
-  return scored.slice(0, limit).map(({ entry }) => ({
+  return scored.map(({ entry }) => ({
     title: entry.title,
     href: entry.href,
     excerpt: entry.excerpt,
