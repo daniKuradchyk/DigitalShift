@@ -19,6 +19,8 @@ const LOGO_URL = `${BASE_URL}/brand/logo-qubelia-512.png`;
 function priceJsonLd(slug: ServiceSlug) {
   return {
     "@type": "Offer",
+    // Qué cubre el importe: sin esto, el máximo de un primer módulo parecería el de cualquier proyecto.
+    name: PRICES[slug].scope,
     priceSpecification: {
       "@type": "PriceSpecification",
       priceCurrency: "EUR",
