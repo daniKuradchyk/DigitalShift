@@ -49,6 +49,8 @@ export default function ContactForm({ topic = "project" }: { topic?: Topic }) {
     if (sending.current) return;
     const formEl = ev.currentTarget;
     const form = new FormData(formEl);
+    // Recién enviado y vacío: un Intro de más no cambia el «Gracias» por un error.
+    if (status === "ok" && ![...form.values()].some((v) => String(v).trim())) return;
     const found = validate(form, consent, topic);
     setErrors(found);
     const first = ORDER.find((name) => found[name]);

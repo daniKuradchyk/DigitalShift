@@ -735,14 +735,14 @@ export default function Calculator() {
         list.push("Aviso: ingresos a empresas/profesionales superiores a 75.000 EUR pueden excluir de módulos.");
       }
     }
-    if (showAutonomo && !isModulos && (includeOffice || includeMeals)) {
+    if (showAutonomo && helpersTotal > 0) {
       list.push("Has sumado suministros o manutención: revisa que los importes sean correctos y se puedan justificar.");
     }
     if (result?.warnings?.length) {
       list.push(...result.warnings);
     }
     return list;
-  }, [region, showAutonomo, includeOffice, includeMeals, isModulos, modulosIncomeTotal, modulosInvoiceTotal, result]);
+  }, [region, showAutonomo, helpersTotal, isModulos, modulosIncomeTotal, modulosInvoiceTotal, result]);
 
   function addOtherPayer() {
     setOtherPayers((prev) => [...prev, { id: createId(), gross: "", withhold: "", ss: "" }]);
