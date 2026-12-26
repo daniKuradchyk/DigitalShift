@@ -1048,9 +1048,9 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
   .xp-svc__list li[data-active] { position: relative; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
   .xp-svc__mark { display: none; }
   .xp-svc__detail { position: relative; z-index: 0; min-height: 13.5rem; }
-  /* Al salir, el texto tapa la figura en vez de pisarla. */
+  /* Al salir, el texto tapa la figura en vez de pisarla. De lado a lado: en tableta el párrafo es más estrecho que la pantalla. */
   .xp-svc__list { position: relative; z-index: 1; }
-  .xp-svc__detail::before { content: ""; position: absolute; inset: -5.5rem calc(var(--pad) * -1) -4rem; z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg) 1.5rem, var(--bg) calc(100% - 4rem), transparent); }
+  .xp-svc__detail::before { content: ""; position: absolute; inset: -5.5rem auto -4rem calc(var(--pad) * -1); z-index: -1; width: 100vw; background: linear-gradient(to bottom, transparent, var(--bg) 1.5rem, var(--bg) calc(100% - 4rem), transparent); }
   .xp-svc__fig { display: block; }
 
   .xp-work__row { grid-template-columns: minmax(0, 1fr); row-gap: 0.9rem; }
@@ -1174,6 +1174,10 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
   /* Las figuras cambian de golpe: el texto que entra o sale tapa la que tenga detrás. */
   .xp-half .xp-sheet { position: relative; }
   .xp-half .xp-sheet::before { content: ""; position: absolute; inset: -4rem calc(var(--pad) * -1); z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg) 3rem, var(--bg) calc(100% - 3rem), transparent); }
+  @media (min-width: 51.26rem) { /* a media pantalla: sin velar la sección de abajo ni cortar la figura en seco */
+    .xp-half .xp-sheet::before { bottom: -3rem; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--pad)), transparent); mask-image: linear-gradient(to right, #000 calc(100% - var(--pad)), transparent); }
+    .xp-half--right .xp-sheet::before { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--pad)), transparent); mask-image: linear-gradient(to left, #000 calc(100% - var(--pad)), transparent); }
+  }
   /* El servidor manda el panel recortado (CtaPanel) y React no retira ese estilo al hidratar. */
   .xp-cta__bg { clip-path: none !important; }
 }
@@ -1233,7 +1237,7 @@ html[data-theme="dia"] .xp-aca__sides > :last-child .xp-aca__word { font-style: 
 
 @media (min-width: 51.26rem) {
   /* Los cubos sueltos del primer módulo se apagan antes de llegar al texto, y el texto del último tapa el cubo que entra. */
-  .xp-aca__mods > :is(:first-child, :last-child)::before { content: ""; position: absolute; inset: 0 50% 0 0; z-index: -1; background: linear-gradient(to right, var(--bg) 70%, transparent); mask-image: linear-gradient(to top, transparent, #000 2rem); transition: opacity 0.5s ease; }
+  .xp-aca__mods > :is(:first-child, :last-child)::before { content: ""; position: absolute; inset: 0 50% 0 0; z-index: -1; background: linear-gradient(to right, var(--bg) 70%, transparent); -webkit-mask-image: linear-gradient(to top, transparent, #000 2rem, #000 calc(100% - 4rem), transparent); mask-image: linear-gradient(to top, transparent, #000 2rem, #000 calc(100% - 4rem), transparent); transition: opacity 0.5s ease; }
   .xp-aca__mods > :not([data-at="on"])::before { opacity: 0; }
   .xp-aca .xp-half__in .xp-grab { right: 100%; left: -100%; }
 }
