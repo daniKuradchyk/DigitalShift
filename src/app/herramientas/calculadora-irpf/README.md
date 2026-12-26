@@ -1,6 +1,7 @@
 # Feedback calculadora IRPF
 
 Feature: formulario de feedback publico para reportar errores de calculo o datos en la calculadora IRPF.
+El cálculo está explicado en `docs/irpf-calculator.md`.
 
 ## API
 - `POST /api/labs/irpf-feedback`

@@ -64,6 +64,7 @@ export default function FeedbackForm() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (status === "loading") return;
     const payload: IrpfFeedbackPayload = {
       ...form,
       page: typeof window !== "undefined" ? window.location.pathname : "",
@@ -219,7 +220,7 @@ export default function FeedbackForm() {
       </div>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Button type="submit" disabled={status === "loading"} className="w-full sm:w-auto">
+        <Button type="submit" aria-disabled={status === "loading"} className="w-full sm:w-auto">
           {status === "loading" ? "Enviando..." : "Enviar feedback"}
         </Button>
         <p

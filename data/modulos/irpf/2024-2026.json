@@ -1,0 +1,43 @@
+{
+  "activities": [
+    {
+      "iae": "659.4",
+      "name": "Comercio al por menor de prensa, revistas y libros en quioscos situados en la vía pública",
+      "modules": [
+        { "key": "personal_asalariado", "label": "Personal asalariado", "unit": "persona", "annualYieldPerUnit": 3476.83 },
+        { "key": "personal_no_asalariado", "label": "Personal no asalariado", "unit": "persona", "annualYieldPerUnit": 17220.39 },
+        { "key": "energia", "label": "Consumo de energía eléctrica", "unit": "kWh", "unitSize": 100, "actualConsumption": true, "annualYieldPerUnit": 403.11 },
+        { "key": "superficie", "label": "Superficie del local", "unit": "m²", "annualYieldPerUnit": 844.02 }
+      ],
+      "indices": [
+        {
+          "key": "ubicacion_quiosco",
+          "label": "Ubicación del quiosco",
+          "options": [
+            { "value": "madrid-barcelona", "label": "Madrid o Barcelona", "multiplier": 1 },
+            { "value": "mas-100000", "label": "Más de 100.000 habitantes", "multiplier": 0.95 },
+            { "value": "resto", "label": "Resto de municipios", "multiplier": 0.8 }
+          ]
+        },
+        {
+          "key": "pequena_dimension",
+          "label": "Pequeña dimensión",
+          "help": "Persona física, un solo local y, como mucho, un vehículo de hasta 1.000 kg de carga.",
+          "options": [
+            { "value": "no", "label": "No la cumplo", "multiplier": 1 },
+            { "value": "sin-2000", "label": "Sin asalariados, hasta 2.000 habitantes", "multiplier": 0.7 },
+            { "value": "sin-5000", "label": "Sin asalariados, de 2.001 a 5.000", "multiplier": 0.75 },
+            { "value": "sin-mas", "label": "Sin asalariados, más de 5.000", "multiplier": 0.8 },
+            { "value": "con", "label": "Con uno o dos asalariados", "multiplier": 0.9 }
+          ]
+        }
+      ],
+      "excess": {
+        "over": 28860.22,
+        "multiplier": 1.3,
+        "unlessIndex": "pequena_dimension"
+      },
+      "maxStaff": 2
+    }
+  ]
+}

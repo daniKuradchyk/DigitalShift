@@ -37,6 +37,4 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## IRPF calculator notes
 
-- Yearly tax rules live in `tax-rules/2024.json` and `tax-rules/2025.json`; add a new year file and extend `src/lib/tax-engine/index.ts`.
-- Modulos dataset lives in `data/modulos/irpf/2025.json`; add activities or a new year file and wire it in `src/lib/tax-engine/modulos.ts`.
-- To add real CCAA scales, fill `CCAA_SCALES` in `src/app/herramientas/calculadora-irpf/Calculator.tsx` or load them from a new dataset and map by CCAA key.
+How it works, where each figure comes from and how to add a year: `docs/irpf-calculator.md` (in Spanish).

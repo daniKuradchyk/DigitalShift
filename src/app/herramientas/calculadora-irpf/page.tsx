@@ -11,7 +11,7 @@ import { breadcrumbJsonLd, faqJsonLd, softwareAppJsonLd } from "@/lib/jsonld";
 
 const pageTitle = "Estimador de cuota IRPF anual";
 const pageDescription =
-  "Estimador de cuota IRPF para cuenta ajena, autónomos y pluriactividad. Calcula cuota diferencial con desglose y avisos legales. No guarda datos.";
+  "Estimador de cuota IRPF de 2024, 2025 y 2026 para cuenta ajena, autónomos y pluriactividad. Con desglose por tramos y sin guardar datos.";
 
 export const metadata: Metadata = {
   title: titleTemplate(pageTitle),
@@ -44,30 +44,45 @@ const faqItems = [
   },
   {
     q: "¿Qué régimen incluye el estimador?",
-    a: "Solo régimen común (AEAT). País Vasco y Navarra no están soportados.",
+    a: "Solo el régimen común (AEAT). País Vasco y Navarra tienen su propio impuesto y no están incluidos.",
+  },
+  {
+    q: "¿Las cifras de 2026 son definitivas?",
+    a: "Son las publicadas en el BOE hasta el 24 de diciembre de 2026, con el cambio de noviembre: el gasto de difícil justificación de los autónomos sube al 10 %, con un tope de 3.000 €, y la reducción general de módulos también sube al 10 % (al 15 % en las actividades agrarias, que aquí no se calculan). La declaración de 2026 se presenta en la primavera de 2027.",
   },
   {
     q: "¿Se guardan mis datos?",
-    a: "No. Los cálculos se hacen en tu navegador y no salen de él. Solo guardamos lo que nos escribas en el formulario de errores, si lo envías.",
+    a: "No. Los cálculos se hacen en tu navegador y no salen de él. Solo guardamos lo que nos escribas en el formulario de errores, junto con la página y el navegador que usas, si lo envías.",
   },
 ];
 
 const heroFacts = [
   { label: "Modo", value: "Estimador" },
-  { label: "Ejercicio", value: "2024-2025" },
+  { label: "Ejercicio", value: "2024-2026" },
   { label: "Datos", value: "No guardados" },
 ];
 
 const includedItems = [
-  "Cuenta ajena, autónomo (directa o módulos) y pluriactividad.",
-  "Escala general, ahorro y deducción 340 (2025).",
+  "Cuenta ajena, autónomo (directa simplificada o módulos) y pluriactividad.",
+  "Escala general, ahorro y mínimo personal y familiar.",
+  "Ventajas por sueldos y rentas bajas.",
   "Suministros y manutención del autónomo.",
 ];
 
+const excludedItems = [
+  "País Vasco y Navarra, que tienen su propio impuesto.",
+  "Las escalas y deducciones propias de cada comunidad y la deducción de Ceuta, Melilla y La Palma.",
+  "Lo que cobras por alquilar un inmueble, la renta que Hacienda te suma por una segunda vivienda, la discapacidad y los ascendientes a cargo.",
+  "Las deducciones por maternidad y por familia numerosa o monoparental, la pensión de alimentos a los hijos y los planes de pensiones.",
+  "Las deducciones por vivienda, por donativos y la de 2026 por vivir de alquiler.",
+  "La estimación directa normal, la reducción por empezar una actividad y la de autónomos con un solo cliente.",
+  "En módulos, las actividades agrarias y los índices de temporada (hasta 180 días al año) y de actividad nueva.",
+];
+
 const methodItems = [
-  "Escala general progresiva + ahorro.",
-  "Reducciones trabajo y conjunta (si aplica).",
-  "Cuota líquida - retenciones y pagos a cuenta.",
+  "Cada renta, con sus gastos y sus reducciones.",
+  "Escala general y del ahorro, menos lo que corresponde al mínimo personal y familiar.",
+  "Cuota líquida, menos retenciones y pagos a cuenta.",
 ];
 
 const feedbackItems = [
@@ -78,52 +93,68 @@ const feedbackItems = [
 
 const sourceLinks = [
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2024/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-estatal.html",
-    label: "Escala estatal base general (IRPF 2024)",
+    href: "https://www.boe.es/buscar/act.php?id=BOE-A-2026-3810",
+    label: "Deducción por trabajo de 2026 (Real Decreto-ley 5/2026, art. 28)",
   },
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2024/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico.html",
-    label: "Gravamen autonómico (CCAA)",
+    href: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764",
+    label: "Ley del IRPF, texto al día (BOE)",
   },
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2024/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-ahorro/gravamen-estatal.html",
-    label: "Escala ahorro IRPF 2024",
+    href: "https://sede.agenciatributaria.gob.es/Sede/irpf/novedades-impuesto/novedades-normativa-2026.html",
+    label: "Novedades de 2026 (AEAT)",
   },
   {
-    href: "https://www.boe.es/buscar/act.php?id=BOE-A-2024-26694",
-    label: "Cambio 2025 ahorro (Ley 7/2024)",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-estatal.html",
+    label: "Escala estatal de la base general (IRPF 2025)",
   },
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2024/7-cumplimentacion-irpf/7_1-rendimientos-trabajo-personal/7_1_6-reduccion-obtencion-rendimientos-trabajo.html",
-    label: "Reducción rendimientos trabajo",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico.html",
+    label: "Escalas de las comunidades autónomas (IRPF 2025)",
   },
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2024/c07-rendimientos-actividades-economicas-estimacion-directa/cuadro-resumen.html",
-    label: "Estimación directa simplificada",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-ahorro/gravamen-estatal.html",
+    label: "Escala del ahorro (IRPF 2025)",
   },
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2024/7-cumplimentacion-irpf/7_4-rendimientos-actividades-economicas/7_4_2-regimen-estimacion-directa/7_4_2_3-gastos-fiscalmente-deducibles/suministros.html",
-    label: "Suministros vivienda autónomo",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/rendimiento-neto-trabajo-integrar-base-imponible/esquema-general.html",
+    label: "Gastos y reducción del trabajo (IRPF 2025)",
   },
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2024/7-cumplimentacion-irpf/7_4-rendimientos-actividades-economicas/7_4_2-regimen-estimacion-directa/7_4_2_3-gastos-fiscalmente-deducibles/gastos-manutencion-contribuyente.html",
-    label: "Gastos manutención autónomo",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/deducciones-cuota-liquida-total/deduccion-obtencion-rendimientos-trabajo.html",
+    label: "Deducción por rendimientos del trabajo (IRPF 2025)",
   },
   {
-    href: "https://www.seg-social.es/descarga/es/Tabla_Autonomo",
-    label: "Tabla tramos cotización autónomos 2025",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c07-rendimientos-actividades-economicas-estimacion-directa/cuadro-resumen.html",
+    label: "Estimación directa simplificada (IRPF 2025)",
   },
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/irpf/tengo-que-presentar-declaracion/declaracion-individual-conjunta/caracteristicas-tributacion-conjunta.html",
-    label: "Reducción tributación conjunta",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c07-rendimientos-actividades-economicas-estimacion-directa/fase-3-determinacion-rendimiento-neto-total/reducciones-generales-ejercicio/reduccion-contribuyentes-rentas-no-exentas.html",
+    label: "Reducción por rentas de menos de 12.000 € (IRPF 2025)",
   },
   {
-    href: "https://www.boe.es/buscar/act.php?id=BOE-A-2025-15424",
-    label: "Deducción 340 desde 2025",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c07-rendimientos-actividades-economicas-estimacion-directa/fase-1-determinacion-rendimiento-neto/gastos-fiscalmente-deducibles/servicios-exteriores/suministros.html",
+    label: "Suministros de la vivienda del autónomo (IRPF 2025)",
   },
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/irpf/novedades-impuesto/novedades-normativa-2025/principales-novedades-tributarias-introducidas-ley-julio.html",
-    label: "Novedades AEAT 2025",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c07-rendimientos-actividades-economicas-estimacion-directa/fase-1-determinacion-rendimiento-neto/gastos-fiscalmente-deducibles/gastos-titular-actividad.html",
+    label: "Manutención y cuota de autónomo (IRPF 2025)",
+  },
+  {
+    href: "https://sede.agenciatributaria.gob.es/Sede/irpf/empresarios-individuales-profesionales/regimenes-determinar-rendimiento-actividad/estimacion-objetiva.html",
+    label: "Módulos: quién puede y con qué límites (AEAT)",
+  },
+  {
+    href: "https://www.boe.es/buscar/act.php?id=BOE-A-2025-25272",
+    label: "Módulos de 2026 (Orden HAC/1425/2025)",
+  },
+  {
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/cuadro-resumen-minimo-personal-familiar.html",
+    label: "Mínimo personal y familiar (IRPF 2025)",
+  },
+  {
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c13-determinacion-renta-contribuyente-sujeta-gravamen/reducciones-base-imponible-general/reduccion-tributacion-conjunta.html",
+    label: "Reducción por tributación conjunta (IRPF 2025)",
   },
 ];
 
@@ -162,8 +193,8 @@ export default function CalculatorPage() {
               <h1 className="mt-8 max-w-2xl text-h1">Estimador de cuota IRPF anual</h1>
 
               <p className="mt-6 max-w-2xl text-lg leading-relaxed text-soft">
-                Estimación rápida para cuenta ajena, autónomo (directa o módulos) o pluriactividad. Incluye desglose por tramos, deducciones básicas
-                y avisos de precisión.
+                Estimación rápida para cuenta ajena, autónomo (directa simplificada o módulos) o pluriactividad. Incluye desglose por
+                tramos, la deducción por trabajo y avisos de precisión.
               </p>
 
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
@@ -192,13 +223,20 @@ export default function CalculatorPage() {
               </div>
 
               <div className="border-l-2 border-brand bg-surface px-5 py-4 text-sm leading-relaxed text-soft">
-                Régimen foral no soportado. Para País Vasco y Navarra consulta fuentes oficiales.
+                No sirve para País Vasco ni Navarra, y deja fuera los alquileres que cobras, la discapacidad y las deducciones de tu
+                comunidad, entre otros casos.{" "}
+                <a
+                  href="#no-incluye"
+                  className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-brand hover:text-brand"
+                >
+                  Qué más no incluye
+                </a>
               </div>
 
               <div>
                 <p className={panelTitle}>Nota legal</p>
                 <p className="mt-3 text-sm leading-relaxed text-mute">
-                  Estimación orientativa. No sustituye asesoramiento profesional. Normativa cambia por año y CCAA.
+                  Estimación orientativa. No sustituye asesoramiento profesional. La normativa cambia cada año y en cada comunidad.
                 </p>
               </div>
             </aside>
@@ -221,7 +259,7 @@ export default function CalculatorPage() {
               <p className="section-tag">Metodología</p>
               <h2 className="mt-6 text-h2">Fuentes y metodología</h2>
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-soft">
-                Los cálculos usan las reglas de cada año. La parte autonómica es una aproximación: se calcula igual que la estatal, también si eliges comunidad.
+                Los cálculos usan las reglas de cada año. La parte autonómica es una aproximación: usa la misma escala para todas las comunidades, también si eliges la tuya.
               </p>
 
               <ul className="mt-8 divide-y divide-line border-y border-line">
@@ -243,6 +281,15 @@ export default function CalculatorPage() {
                 <p className={panelTitle}>Cómo se calcula</p>
                 <ul className="mt-4 divide-y divide-line">
                   {methodItems.map((item) => (
+                    <li key={item} className={listItem}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div id="no-incluye" className="scroll-mt-28 border border-line bg-page p-6 rounded-[4px]">
+                <p className={panelTitle}>Qué no incluye</p>
+                <ul className="mt-4 divide-y divide-line">
+                  {excludedItems.map((item) => (
                     <li key={item} className={listItem}>{item}</li>
                   ))}
                 </ul>
