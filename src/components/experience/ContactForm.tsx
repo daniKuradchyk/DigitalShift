@@ -198,7 +198,8 @@ export default function ContactForm({ topic = "project" }: { topic?: Topic }) {
         </label>
         {hint("privacyAccepted")}
 
-        <button type="submit" className="xp-btn xp-btn--invert" disabled={!ready || status === "loading"}>
+        {/* aria-disabled y no disabled al enviar: un botón apagado pierde el foco y con teclado no se puede reintentar. */}
+        <button type="submit" className="xp-btn xp-btn--invert" disabled={!ready} aria-disabled={status === "loading"}>
           <span>{status === "loading" ? "Enviando…" : copy.send}</span>
           <span className="xp-btn__arrow" aria-hidden>
             ↗

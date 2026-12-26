@@ -53,7 +53,11 @@ export default async function SearchPage({ searchParams }: { searchParams: any }
       ]}
       eyebrow="Búsqueda"
       title={q ? `Resultados para «${q}»` : "Buscar en Qubelia"}
-      description="En los servicios, el blog, las herramientas gratuitas y las zonas donde trabajamos."
+      description={
+        results.length > 0
+          ? `${results.length} ${results.length === 1 ? "página encontrada" : "páginas encontradas"}.`
+          : "En los servicios, el blog, las herramientas gratuitas y las zonas donde trabajamos."
+      }
       // Con una búsqueda hecha, lo primero son los resultados: en móvil las sugerencias los empujaban fuera de la pantalla.
       aside={q ? null : (
         <>
@@ -105,7 +109,7 @@ export default async function SearchPage({ searchParams }: { searchParams: any }
 
         {q && results.length === 0 ? (
           <p className="mt-10 border-t border-line pt-8 text-[15px] leading-relaxed text-soft">
-            No hay resultados para <strong className="font-semibold text-ink">{q}</strong>. Prueba
+            No hay resultados para <strong className="font-semibold text-ink wrap-anywhere">{q}</strong>. Prueba
             con otro término o navega por los{" "}
             <Link
               href="/servicios"

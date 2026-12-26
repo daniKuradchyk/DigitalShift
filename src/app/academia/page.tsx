@@ -9,7 +9,7 @@ import { buildMetadata, canonical } from "@/lib/seo";
 export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
-  title: "Curso online: desarrollar con agentes de IA | Qubelia",
+  title: "Curso online de agentes de IA, en preparación | Qubelia",
   description:
     "Curso online en preparación para quien ya programa: 6 módulos, 18 clases y 18 simuladores para trabajar con agentes de IA y responder de lo que entregas.",
   path: "/academia",

@@ -36,7 +36,7 @@ export const SYLLABUS = {
       minutes: 31,
       lessons: [
         "Tu agente y tu panel de trabajo",
-        "De Fathom al plan de pruebas",
+        "De la reunión al plan de pruebas",
         "Cómo entender un proyecto desconocido",
       ],
     },
@@ -107,7 +107,7 @@ export const LESSON = {
     "Practicas en un simulador, como este.",
     "Te llevas lo que has hecho.",
   ],
-  note: "Dos proyectos inventados: una papelería y un panel",
+  note: "Practicas con dos proyectos inventados: una papelería y un panel",
   fig: "Fig. 08 — Según el agente, terminado.",
   figTurned: "Fig. 08 — El mismo cubo, por el otro lado.",
 } as const;

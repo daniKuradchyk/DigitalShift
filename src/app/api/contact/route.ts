@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { CONTACT } from "@/config/contact";
 import { fetchWithDbTimeout } from "@/lib/db-timeout";
 import {
   sendCustomerLeadAcknowledgement,
@@ -128,7 +129,7 @@ export async function POST(request: Request) {
   // Solo devolvemos error si el lead se ha perdido de verdad: ni CRM ni email.
   if (!stored && !internalEmailSent) {
     return NextResponse.json(
-      { ok: false, message: "Error al guardar el formulario" },
+      { ok: false, message: `No se ha podido guardar. Inténtalo de nuevo o escríbenos a ${CONTACT.email}.` },
       { status: 500 }
     );
   }

@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useId } from "react";
 import { PRICES, euros, thousands, weeksRange } from "@/content/prices";
 import { trackEvent } from "@/lib/analytics";
+import { useCopy, type CopyState } from "@/lib/use-copy";
 import {
   HOURLY_RATE,
   PROJECT_TYPES,
@@ -242,8 +243,6 @@ function Breakdown({ result }: { result: CalcResult }) {
     </div>
   );
 }
-
-type CopyState = "idle" | "done" | "error";
 
 function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: CopyState; onCopy: () => void }) {
   return (
@@ -607,7 +606,7 @@ function AdvancedMode({ form, set }: ModeProps) {
 export default function CostCalculator() {
   const [mode, setMode] = useState<Mode>("quick");
   const [form, setForm] = useState<AdvancedInput>(DEFAULT_FORM);
-  const [copied, setCopied] = useState<CopyState>("idle");
+  const { state: copied, copy } = useCopy();
 
   const result = useMemo(() => (mode === "quick" ? calcQuick(form) : calcAdvanced(form)), [mode, form]);
 
@@ -618,7 +617,7 @@ export default function CostCalculator() {
     trackEvent("calculadora_coste_modo_cambio", { mode: m });
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     const { low, mid, high } = result.scenarios;
     const text = [
       "Estimación de coste de software a medida · Qubelia",
@@ -632,17 +631,7 @@ export default function CostCalculator() {
       "",
       `La misma estimación, para cambiarla: ${window.location.origin}${window.location.pathname}?c=${encodeURIComponent(encodeState(mode, form))}`,
     ].join("\n");
-    const show = (state: CopyState) => {
-      setCopied(state);
-      setTimeout(() => setCopied("idle"), 2500);
-    };
-    navigator.clipboard.writeText(text).then(
-      () => {
-        show("done");
-        trackEvent("calculadora_coste_cta", { from: "copy_summary" });
-      },
-      () => show("error") // el navegador puede negar el permiso
-    );
+    if (await copy(text)) trackEvent("calculadora_coste_cta", { from: "copy_summary" });
   };
 
   // Track page view once and open the shared estimate, if the link brings one
