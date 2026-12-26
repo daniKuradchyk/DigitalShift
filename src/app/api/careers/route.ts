@@ -11,11 +11,13 @@ const WINDOW_MS = 10 * 60_000;
 const MAX_PER_WINDOW = 5;
 const recent = new Map<string, number[]>();
 
-function tooMany(request: Request) {
-  const ip = request.headers.get("x-nf-client-connection-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim();
+const clientIp = (request: Request) =>
+  request.headers.get("x-nf-client-connection-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
+
+function tooMany(ip: string) {
   if (!ip) return false;
   const since = Date.now() - WINDOW_MS;
-  for (const [key, times] of recent) if (times[times.length - 1] < since) recent.delete(key);
+  for (const [key, times] of recent) if (!(times[times.length - 1] >= since)) recent.delete(key);
   const times = (recent.get(ip) ?? []).filter((t) => t >= since);
   if (times.length >= MAX_PER_WINDOW) return true;
   recent.set(ip, [...times, Date.now()]);
@@ -56,7 +58,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: "El currículum no es un PDF válido.", errors: { cv: "No es un PDF válido" } }, { status: 400 });
   }
 
-  if (tooMany(request)) return fail(`Demasiados envíos seguidos. ${byEmail}`, 429);
+  const ip = clientIp(request);
+  if (tooMany(ip)) return fail(`Demasiados envíos seguidos. ${byEmail}`, 429);
 
   const sent = await sendJobApplication({
     name: input.name,
@@ -69,5 +72,7 @@ export async function POST(request: Request) {
     return false;
   });
 
-  return sent ? NextResponse.json({ ok: true }) : fail(`No se ha podido enviar. Inténtalo de nuevo o escríbenos a ${CONTACT.email}.`, 502);
+  if (sent) return NextResponse.json({ ok: true });
+  recent.get(ip)?.pop(); // si falla el correo, el intento no gasta cupo
+  return fail(`No se ha podido enviar. Inténtalo de nuevo o escríbenos a ${CONTACT.email}.`, 502);
 }

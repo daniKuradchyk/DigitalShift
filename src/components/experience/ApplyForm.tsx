@@ -155,9 +155,10 @@ export default function ApplyForm() {
   async function onSubmit(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
     if (sending.current) return;
+    sync(); // por si el navegador ha rellenado el nombre sin avisar
     const formEl = ev.currentTarget;
     const form = new FormData(formEl);
-    const text = (name: string) => String(form.get(name) ?? "").trim();
+    const text = (name: string) => String(form.get(name) ?? "").replace(/\r\n?/g, "\n").trim();
     const picked = form.get("cv");
     const cv = picked instanceof File && picked.name ? picked : null;
     const reject = (found: ApplicationErrors) => {
@@ -182,19 +183,10 @@ export default function ApplyForm() {
     if (Object.keys(found).length > 0) return reject(found);
 
     sending.current = true;
-    if (cv) {
-      // Se sube una copia ya leída: si el PDF ha cambiado desde que se eligió, el navegador se niega a enviarlo.
-      const bytes = await cv.arrayBuffer().catch(() => null);
-      if (!bytes) {
-        sending.current = false;
-        return reject({ cv: "No se puede leer. Vuelve a elegirlo" });
-      }
-      form.set("cv", new File([bytes], cv.name, { type: cv.type }));
-    }
     setErrors({});
     setStatus("loading");
     setMessage("Enviando la candidatura…");
-    const res = await fetch("/api/careers", { method: "POST", body: form, signal: AbortSignal.timeout?.(90_000) }).catch(() => null);
+    const res = await fetch("/api/careers", { method: "POST", body: form, signal: AbortSignal.timeout?.(180_000) }).catch(() => null);
     const result = res ? ((await res.json().catch(() => null)) as { ok?: boolean; message?: string; errors?: ApplicationErrors } | null) : null;
     sending.current = false;
     if (res?.ok && result?.ok) {
@@ -225,10 +217,25 @@ export default function ApplyForm() {
       </span>
     ) : null;
 
-  function pickCv(file: File | undefined) {
+  // Se guarda una copia al elegirlo: si después el PDF cambia, se mueve o venía de Drive, el navegador se niega a enviarlo.
+  async function pickCv(file?: File) {
+    const error = file && checkCv(file);
+    if (errors.cv) setMessage("");
     setCvName(file?.name ?? "");
-    setErrors((prev) => ({ ...prev, cv: file ? checkCv(file) : undefined }));
-    setMessage("");
+    setErrors((prev) => ({ ...prev, cv: error }));
+    if (!file || error) return;
+    const bytes = await file.arrayBuffer().catch(() => null);
+    const input = cvInput.current;
+    if (input?.files?.[0] !== file) return; // mientras tanto, ha elegido otro o lo ha quitado
+    if (bytes) {
+      const copy = new DataTransfer();
+      copy.items.add(new File([bytes], file.name, { type: file.type }));
+      input.files = copy.files;
+    } else {
+      input.value = "";
+      setCvName("");
+      setErrors((prev) => ({ ...prev, cv: "No se puede leer. Vuelve a elegirlo" }));
+    }
   }
 
   const noScript = (

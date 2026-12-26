@@ -598,7 +598,7 @@ export function createStage(
         push = -push; // alterna el lado: sumados, los empujones girarían el cubo un cuarto de vuelta
         if (!reduce) stageBus.velYaw += push * 0.22;
       }
-      if (!isSet && set[i] && grown[i] < 1) grown[i] = 0; // borrada en pleno vuelo: no pasa por su celda
+      if (set[i] !== isSet && grown[i] < 1) grown[i] = 0; // a medio camino no hay vuelta: desaparece o vuelve a salir
       set[i] = isSet;
       const before = grown[i];
       grown[i] = reduce ? isSet : clamp01(before + (isSet ? dt / 0.75 : -dt / 0.25));
@@ -616,8 +616,7 @@ export function createStage(
       stageBus.dragYaw += stageBus.velYaw * dt;
       stageBus.velYaw *= Math.exp(-dt * 2.4);
       if (Math.abs(stageBus.velYaw) < 0.25) {
-        // El cubo es igual cada cuarto de vuelta y vuelve al más cercano. Con el hueco no: vuelve de frente.
-        const turn = A.letters || B.letters ? Math.PI * 2 : Math.PI / 2;
+        const turn = Math.PI * 2; // el hueco mira al frente: se vuelve siempre a esa cara
         const rest = Math.round(stageBus.dragYaw / turn) * turn;
         stageBus.dragYaw += (rest - stageBus.dragYaw) * (1 - Math.exp(-dt * 1.6));
         stageBus.dragPitch += (0 - stageBus.dragPitch) * (1 - Math.exp(-dt * 1.6));

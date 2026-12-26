@@ -711,6 +711,7 @@ html[data-theme="dia"] .xp-names__row--ghost { font-style: italic; }
 }
 /* La franja de la etiqueta es borde y no relleno: al desplazarse, el texto no pasa por debajo. */
 .xp .xp-field textarea { min-height: calc(3lh + 2.2rem + 1px); max-height: 45svh; padding-top: 0; border-top: 1.5rem solid transparent; field-sizing: content; }
+@media (forced-colors: active) { .xp .xp-field textarea { border-top-color: Canvas; } }
 /* El navegador pinta de claro lo que rellena él, y la etiqueta es blanca. */
 .xp .xp-cta input:-webkit-autofill { -webkit-text-fill-color: #fff; caret-color: #fff; transition: background-color 0s 9999s; }
 .xp-cta :focus-visible, .xp-foot :focus-visible { --tw-ring-color: #fff; --tw-ring-offset-color: var(--cta-bg); }
@@ -1020,6 +1021,7 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
 
   .xp-piece { width: auto; padding: 16svh var(--pad) 0; }
   .xp-file { background: linear-gradient(to bottom, transparent, var(--cta-bg) 1rem); } /* pasa sobre el cubo cuando se enciende */
+  .xp-jobs .xp-btn { white-space: normal; } /* con la letra al doble, el botón ensancharía la página */
   .xp-piece__send, .xp-received { min-height: 100svh; padding-top: 47svh; }
   .xp-piece__send .xp-sheet, .xp-received .xp-sheet { margin-inline: calc(var(--pad) * -1); padding: 3.5rem var(--pad) 3rem; background: linear-gradient(to bottom, transparent, var(--cta-bg) 3.5rem); }
   .xp-received { align-content: start; width: auto; padding-inline: var(--pad); padding-bottom: 0; }
