@@ -57,9 +57,7 @@ export function professionalServiceJsonLd({
   logoUrl: string;
   telephone: string;
   address: {
-    streetAddress: string;
     addressLocality: string;
-    postalCode: string;
     addressRegion: string;
     addressCountry: string;
   };
@@ -79,9 +77,7 @@ export function professionalServiceJsonLd({
     address: { "@type": "PostalAddress", ...address },
     geo: {
       "@type": "GeoCoordinates",
-      // TODO(SEO local): estas coordenadas son el centroide del municipio de Sevilla,
-      // no la geocodificación de Calle Torrelodones 84B. Sustituir por las exactas y
-      // alinearlas con el pin de la ficha de Google Business Profile.
+      // Centro del municipio de Sevilla, a propósito: la web no publica la dirección.
       latitude: 37.3891,
       longitude: -5.9845,
     },

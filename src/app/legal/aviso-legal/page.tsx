@@ -40,7 +40,7 @@ export default function AvisoLegal() {
             <p>NIF: 30865688X</p>
             <p>{CONTACT.email}</p>
             <p>{CONTACT.phone}</p>
-            <p>Calle Torrelodones 84B, 41016 Sevilla, España</p>
+            <p>{CONTACT.address}</p>
           </div>
         </>
       }
@@ -53,7 +53,7 @@ export default function AvisoLegal() {
           </p>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-soft">
             <li>NIF: 30865688X</li>
-            <li>Domicilio: Calle Torrelodones 84B, 41016 Sevilla, España</li>
+            <li>Domicilio: {CONTACT.address}</li>
             <li>Email: {CONTACT.email}</li>
             <li>Teléfono: {CONTACT.phone}</li>
             <li>Actividad: consultoría tecnológica, desarrollo de software a medida y automatización para empresas.</li>

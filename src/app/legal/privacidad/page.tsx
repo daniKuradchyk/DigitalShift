@@ -48,7 +48,7 @@ export default function Privacidad() {
         <section className={cardClass}>
           <h2 className="text-xl font-semibold tracking-tight text-ink">1. Responsable del tratamiento</h2>
           <p className="mt-3 text-sm leading-relaxed text-soft">
-            El responsable del tratamiento es Daniil Kuradchik Pekarskaya, que opera como Qubelia, con domicilio en Calle Torrelodones 84B, 41016 Sevilla, España. Para cualquier cuestión relacionada con datos personales puedes escribir a {CONTACT.email}.
+            El responsable del tratamiento es Daniil Kuradchik Pekarskaya, que opera como Qubelia, con domicilio en {CONTACT.address}. Para cualquier cuestión relacionada con datos personales puedes escribir a {CONTACT.email}.
           </p>
         </section>
 
