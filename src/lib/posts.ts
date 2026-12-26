@@ -135,7 +135,7 @@ export const posts: Post[] = [
     slug: "ecosistemas-software-conectados-erp-crm-pymes",
     title: "Datos repartidos en varios programas: cómo conectarlos",
     description:
-      "Cómo saber si tus programas no se hablan, qué dato conectar primero, cuánto cuesta y cuánto tarda. Para empresas con ERP, CRM y hojas de Excel.",
+      "Cómo reconocer los silos de datos, qué dato conectar primero, cuánto cuesta y cuánto tarda. Para empresas con ERP, CRM y hojas de Excel.",
     h1: "Datos repartidos en varios programas: cómo conectarlos",
     date: "2026-04-03",
     updated: "2026-12-26",
@@ -205,7 +205,7 @@ export const posts: Post[] = [
     slug: "seguridad-zero-trust-desarrollo-software-medida",
     title: "Seguridad en un software a medida: qué pedir por escrito",
     description:
-      "Qué medidas pedir a quien te hace un programa, cómo comprobarlas sin saber programar y qué obliga el RGPD si guarda datos de personas.",
+      "Qué medidas pedir a quien te hace un programa, cómo comprobarlas sin saber programar, qué es Zero Trust y qué obliga el RGPD si guarda datos de personas.",
     h1: "Seguridad en un software a medida: qué pedir por escrito",
     date: "2026-04-03",
     updated: "2026-12-26",
@@ -234,7 +234,7 @@ export const posts: Post[] = [
         },
       },
       {
-        title: "Qué es la confianza cero",
+        title: "Qué es la confianza cero (Zero Trust)",
         body: [
           "«Confianza cero», o Zero Trust, es una forma de diseñar la seguridad. La describe una guía de 2020 del NIST, el instituto de estándares de Estados Unidos. Parte de una idea: estar dentro de la red de la empresa no basta para fiarse de una persona ni de un equipo.",
           "Llevado a un programa, se traduce en tres cosas. Cada acceso se comprueba. Cada persona ve solo lo que necesita para su trabajo. Y el diseño cuenta con que algún día se filtrará una contraseña.",

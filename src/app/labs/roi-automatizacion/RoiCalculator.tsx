@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useId, useRef, useCallback, type ReactNode } from "react";
 import Link from "next/link";
 import { PRICES, euros, priceRange, thousands } from "@/content/prices";
+import { useCopy } from "@/lib/use-copy";
 
 // ── Supuestos de partida por tipo de proceso ─────────────────────────────────
 
@@ -574,7 +575,7 @@ export default function RoiCalculator() {
   const [project,  setProject]  = useState<Project>(() => ({ ...DEFAULT_PROJECT, ...STARTER_DEFAULT.project }));
   const [scenario, setScenario] = useState<ScenarioKey>("base");
   const [activeIndustry, setActiveIndustry] = useState<string>(STARTER_DEFAULT.key);
-  const [shareStatus, setShareStatus] = useState<"idle" | "copied">("idle");
+  const { state: shareStatus, copy } = useCopy();
   const [showMethodology, setShowMethodology] = useState(false);
   const calcSectionRef = useRef<HTMLDivElement | null>(null);
 
@@ -619,14 +620,9 @@ export default function RoiCalculator() {
   const recovers = R !== null && R.payback <= 36;
   const paybackLabel = R && (R.payback < 1 ? "menos de un mes" : unit(num(R.payback), "mes", "meses"));
 
-  const handleShare = async () => {
+  const handleShare = () => {
     const encoded = encodeState(procs, project, scenario);
-    const url = `${window.location.origin}${window.location.pathname}?c=${encodeURIComponent(encoded)}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      setShareStatus("copied");
-      setTimeout(() => setShareStatus("idle"), 2200);
-    } catch { /* silent */ }
+    void copy(`${window.location.origin}${window.location.pathname}?c=${encodeURIComponent(encoded)}`);
   };
 
   const handlePrint = () => window.print();
@@ -936,7 +932,9 @@ export default function RoiCalculator() {
                   onClick={handleShare}
                   className="inline-flex items-center justify-center gap-2 border border-line-strong px-3 py-2.5 text-xs font-medium text-ink transition-colors hover:border-ink"
                 >
-                  {shareStatus === "copied" ? (
+                  {shareStatus === "error" ? (
+                    "No se ha podido copiar"
+                  ) : shareStatus === "done" ? (
                     <>
                       <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 8l3 3 7-7" /></svg>
                       Copiado

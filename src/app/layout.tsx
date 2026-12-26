@@ -51,7 +51,7 @@ const NO_SCRIPT_CSS =
   ".xp-cta__bg{clip-path:none!important}" +
   ".xp-half,.xp-half__in{min-height:0!important}.xp-half{padding-top:0!important}.xp-half__in{padding-block:5rem!important}.xp-name{height:auto!important}" +
   ".xp-svc,.xp-svc__sticky{position:relative!important;height:auto!important}.xp-svc__list{margin-block:2rem!important}.xp-svc__list li{position:relative!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;white-space:normal!important;opacity:1!important}" +
-  ".xp-nav__menu,.xp-theme{display:none!important}";
+  ".xp-nav[data-overlay]{position:relative!important}.xp-nav__menu,.xp-theme{display:none!important}";
 
 const DESCRIPTION =
   "Empresa de software a medida en Sevilla: aplicaciones internas, CRM, integraciones y automatización. Alcance, plazo y precio cerrados antes de empezar.";

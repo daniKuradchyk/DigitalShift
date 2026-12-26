@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { CONTACT } from "@/config/contact";
-import { trackLeadFormSuccess } from "@/lib/gtm";
+import { TOPICS, type Topic } from "@/content/contact-topics";
+import { pushToDataLayer, trackLeadFormSuccess } from "@/lib/gtm";
 import { isEmail } from "@/lib/utils";
 
 type Field = "name" | "email" | "phone" | "objective" | "privacyAccepted";
@@ -14,7 +15,7 @@ const BUDGETS = ["Hasta 8.000 €", "8.000–20.000 €", "20.000–50.000 €",
 const TIMELINES = ["Lo antes posible", "1–3 meses", "3–6 meses", "Sin prisa, estoy explorando"];
 const ORDER: Field[] = ["name", "email", "phone", "objective", "privacyAccepted"];
 
-function validate(form: FormData, consent: boolean): Errors {
+function validate(form: FormData, consent: boolean, topic: Topic): Errors {
   const e: Errors = {};
   if (!String(form.get("name") || "").trim()) e.name = "Obligatorio";
   const email = String(form.get("email") || "").trim();
@@ -22,14 +23,15 @@ function validate(form: FormData, consent: boolean): Errors {
   else if (!isEmail(email)) e.email = "Correo no válido";
   const phone = String(form.get("phone") || "").trim();
   if (phone && phone.replace(/\D/g, "").length < 7) e.phone = "Teléfono no válido";
-  if (!String(form.get("objective") || "").trim()) e.objective = "Obligatorio";
+  if (topic === "project" && !String(form.get("objective") || "").trim()) e.objective = "Obligatorio";
   if (!consent) e.privacyAccepted = "Hay que aceptar la política de privacidad.";
   return e;
 }
 
 /* Formulario de contacto de la home. Mismo contrato que el anterior:
    POST /api/contact, mismos nombres de campo y mismos eventos de analítica. */
-export default function ContactForm() {
+export default function ContactForm({ topic = "project" }: { topic?: Topic }) {
+  const copy = TOPICS[topic];
   const pathname = usePathname();
   const sending = useRef(false);
   const [ready, setReady] = useState(false);
@@ -47,7 +49,9 @@ export default function ContactForm() {
     if (sending.current) return;
     const formEl = ev.currentTarget;
     const form = new FormData(formEl);
-    const found = validate(form, consent);
+    // Recién enviado y vacío: un Intro de más no cambia el «Gracias» por un error.
+    if (status === "ok" && ![...form.values()].some((v) => String(v).trim())) return;
+    const found = validate(form, consent, topic);
     setErrors(found);
     const first = ORDER.find((name) => found[name]);
     if (first) {
@@ -69,17 +73,22 @@ export default function ContactForm() {
     const res = await fetch("/api/contact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...data, privacyAccepted: consent }),
+      body: JSON.stringify({ ...data, topic, privacyAccepted: consent }),
     }).catch(() => null);
     const result = res ? ((await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null) : null;
     if (res?.ok && result?.ok) {
-      trackLeadFormSuccess({
-        formName: "home_contact_form",
-        pagePath: pathname,
-        serviceInterest: new URLSearchParams(window.location.search).get("service")?.trim() || undefined,
-      });
+      // Pedir un aviso no es un contacto comercial: no suma en generate_lead.
+      if (topic === "academy") {
+        pushToDataLayer({ event: "academy_waitlist_success", page_path: pathname });
+      } else {
+        trackLeadFormSuccess({
+          formName: "home_contact_form",
+          pagePath: pathname,
+          serviceInterest: new URLSearchParams(window.location.search).get("service")?.trim() || undefined,
+        });
+      }
       setStatus("ok");
-      setMessage("Gracias. Te respondemos en 24 horas laborables.");
+      setMessage(copy.sent);
       formEl.reset();
       setConsent(false);
     } else {
@@ -109,55 +118,61 @@ export default function ContactForm() {
       id="formulario"
       className="xp-form"
       data-stage="out"
-      aria-label="Contacto"
+      aria-label={copy.label}
       method="post"
       noValidate
       onSubmit={onSubmit}
     >
-      <p className="xp-tag xp-form__title">O escríbenos aquí</p>
+      <p className="xp-tag xp-form__title">{copy.title}</p>
 
       <div className="xp-field">
         <input id="cf-name" name="name" type="text" autoComplete="name" placeholder=" " required {...field("name")} />
         <label htmlFor="cf-name">Nombre *</label>
         {hint("name")}
       </div>
-      <div className="xp-field">
-        <input id="cf-company" name="company" type="text" autoComplete="organization" placeholder=" " />
-        <label htmlFor="cf-company">Empresa</label>
-      </div>
+      {topic === "project" && (
+        <div className="xp-field">
+          <input id="cf-company" name="company" type="text" autoComplete="organization" placeholder=" " />
+          <label htmlFor="cf-company">Empresa</label>
+        </div>
+      )}
       <div className="xp-field">
         <input id="cf-email" name="email" type="email" autoComplete="email" placeholder=" " required {...field("email")} />
         <label htmlFor="cf-email">Correo *</label>
         {hint("email")}
       </div>
-      <div className="xp-field">
-        <input id="cf-phone" name="phone" type="tel" autoComplete="tel" placeholder=" " {...field("phone")} />
-        <label htmlFor="cf-phone">Teléfono (opcional)</label>
-        {hint("phone")}
-      </div>
-      <div className="xp-field xp-field--select">
-        <select id="cf-budget" name="budget" defaultValue="">
-          <option value="">Sin indicar</option>
-          {BUDGETS.map((b) => (
-            <option key={b}>{b}</option>
-          ))}
-        </select>
-        <label htmlFor="cf-budget">Presupuesto orientativo</label>
-      </div>
-      <div className="xp-field xp-field--select">
-        <select id="cf-timeline" name="timeline" defaultValue="">
-          <option value="">Sin indicar</option>
-          {TIMELINES.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
-        <label htmlFor="cf-timeline">Plazo deseado</label>
-      </div>
-      <div className="xp-field xp-field--wide">
-        <textarea id="cf-objective" name="objective" rows={2} placeholder=" " required {...field("objective")} />
-        <label htmlFor="cf-objective">Qué proceso quieres resolver *</label>
-        {hint("objective")}
-      </div>
+      {topic === "project" && (
+        <>
+          <div className="xp-field">
+            <input id="cf-phone" name="phone" type="tel" autoComplete="tel" placeholder=" " {...field("phone")} />
+            <label htmlFor="cf-phone">Teléfono (opcional)</label>
+            {hint("phone")}
+          </div>
+          <div className="xp-field xp-field--select">
+            <select id="cf-budget" name="budget" defaultValue="">
+              <option value="">Sin indicar</option>
+              {BUDGETS.map((b) => (
+                <option key={b}>{b}</option>
+              ))}
+            </select>
+            <label htmlFor="cf-budget">Presupuesto orientativo</label>
+          </div>
+          <div className="xp-field xp-field--select">
+            <select id="cf-timeline" name="timeline" defaultValue="">
+              <option value="">Sin indicar</option>
+              {TIMELINES.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+            <label htmlFor="cf-timeline">Plazo deseado</label>
+          </div>
+          <div className="xp-field xp-field--wide">
+            <textarea id="cf-objective" name="objective" rows={2} placeholder=" " required {...field("objective")} />
+            <label htmlFor="cf-objective">Qué proceso quieres resolver *</label>
+            {hint("objective")}
+          </div>
+        </>
+      )}
 
       {/* Trampa para bots: un campo que una persona no ve ni rellena. */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
@@ -185,8 +200,9 @@ export default function ContactForm() {
         </label>
         {hint("privacyAccepted")}
 
-        <button type="submit" className="xp-btn xp-btn--invert" disabled={!ready || status === "loading"}>
-          <span>{status === "loading" ? "Enviando…" : "Pedir diagnóstico"}</span>
+        {/* aria-disabled y no disabled al enviar: un botón apagado pierde el foco y con teclado no se puede reintentar. */}
+        <button type="submit" className="xp-btn xp-btn--invert" disabled={!ready} aria-disabled={status === "loading"}>
+          <span>{status === "loading" ? "Enviando…" : copy.send}</span>
           <span className="xp-btn__arrow" aria-hidden>
             ↗
           </span>
@@ -201,7 +217,7 @@ export default function ContactForm() {
           {message}
         </p>
         <p className="xp-form__legal">
-          Responsable: Daniil Kuradchik Pekarskaya. Finalidad: atender tu consulta. Derechos: acceso, rectificación y
+          Responsable: Daniil Kuradchik Pekarskaya. Finalidad: {copy.purpose}. Derechos: acceso, rectificación y
           supresión en hola@qubelia.es.
         </p>
       </div>

@@ -15,11 +15,12 @@ const NAV: NavItem[] = [
   { label: "Método", home: "#metodologia", inner: "/#metodologia" },
   { label: "Blog", href: "/blog" },
   { label: "Labs", href: "/labs" },
+  { label: "Academia", href: "/academia" },
   { label: "Empleo", href: "/trabaja-con-nosotros" },
 ];
 
 /* Páginas con portada a pantalla completa: la cabecera va encima, sin fondo. */
-const FULL_BLEED = /^\/$|^\/area\/sevilla$|^\/sobre-qubelia$|^\/trabaja-con-nosotros$|^\/servicios\/./;
+const FULL_BLEED = /^\/$|^\/academia$|^\/area\/sevilla$|^\/sobre-qubelia$|^\/trabaja-con-nosotros$|^\/servicios\/./;
 
 const hrefOf = (item: NavItem, isHome: boolean) => item.href ?? (isHome ? item.home! : item.inner!);
 

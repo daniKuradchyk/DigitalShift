@@ -130,6 +130,8 @@ async function syncLeadFromAudit(
     .from("leads")
     .select("id, nombre, telefono, empresa, mensaje, score, fuente, notas")
     .eq("email", context.email)
+    // Quien solo pidió el aviso de la academia no es un cliente: su ficha se queda como está y aquí se abre otra.
+    .or("fuente.is.null,fuente.neq.academia")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();

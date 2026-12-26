@@ -4,10 +4,10 @@ import { QUBELIA } from "./author";
 
 export const digitalizacion: Post = {
   slug: "digitalizacion-pymes-espana-guia-2026",
-  title: "Ayudas para digitalizar una pyme en Sevilla",
+  title: "Ayudas a la digitalización de pymes en Sevilla",
   description:
     "Qué ayudas siguen abiertas para digitalizar una pyme en Sevilla, cuánto pagan, qué pasa con Kit Digital en 2027 y por dónde empezar sin ayuda.",
-  h1: "Ayudas para digitalizar una pyme en Sevilla, abiertas y cerradas",
+  h1: "Ayudas a la digitalización de pymes en Sevilla, abiertas y cerradas",
   date: "2026-04-07",
   updated: "2026-12-26",
   author: QUBELIA,

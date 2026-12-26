@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { CONTACT } from "@/config/contact";
 import { fetchWithDbTimeout } from "@/lib/db-timeout";
 import {
   sendCustomerLeadAcknowledgement,
@@ -16,6 +17,7 @@ type Payload = {
   budget?: string;
   website?: string;
   privacyAccepted?: boolean;
+  topic?: string;
 };
 
 function isPhone(value: string) {
@@ -45,7 +47,8 @@ export async function POST(request: Request) {
   const name = data.name?.trim();
   const email = data.email?.trim().toLowerCase();
   const phone = data.phone?.trim() || null;
-  const objective = data.objective?.trim();
+  const academy = data.topic === "academy";
+  const objective = academy ? "Avisar cuando abra el curso de la academia." : data.objective?.trim();
   const company = data.company?.trim() || null;
   const budget = data.budget?.trim() || null;
   const privacyAccepted = data.privacyAccepted === true;
@@ -82,7 +85,7 @@ export async function POST(request: Request) {
         mensaje: objective,
         estado: "nuevo",
         score: "medio",
-        fuente: "web",
+        fuente: academy ? "academia" : "web",
       },
     ]);
 
@@ -97,7 +100,7 @@ export async function POST(request: Request) {
   }
 
   const emailPayload = {
-    source: "contact" as const,
+    source: academy ? ("academy" as const) : ("contact" as const),
     name,
     email,
     phone,
@@ -126,7 +129,7 @@ export async function POST(request: Request) {
   // Solo devolvemos error si el lead se ha perdido de verdad: ni CRM ni email.
   if (!stored && !internalEmailSent) {
     return NextResponse.json(
-      { ok: false, message: "Error al guardar el formulario" },
+      { ok: false, message: `No se ha podido guardar. Inténtalo de nuevo o escríbenos a ${CONTACT.email}.` },
       { status: 500 }
     );
   }

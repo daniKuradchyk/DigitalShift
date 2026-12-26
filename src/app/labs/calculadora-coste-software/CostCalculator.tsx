@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useId } from "react";
 import { PRICES, euros, thousands, weeksRange } from "@/content/prices";
 import { trackEvent } from "@/lib/analytics";
+import { useCopy, type CopyState } from "@/lib/use-copy";
 import {
   HOURLY_RATE,
   PROJECT_TYPES,
@@ -243,7 +244,7 @@ function Breakdown({ result }: { result: CalcResult }) {
   );
 }
 
-function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: boolean; onCopy: () => void }) {
+function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: CopyState; onCopy: () => void }) {
   return (
     <div className="space-y-6">
       {/* Scenarios */}
@@ -320,7 +321,9 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
             onClick={onCopy}
             className="inline-flex items-center gap-2 rounded-[2px] border border-white/30 px-4 py-2.5 text-sm font-medium tracking-tight text-white transition-colors hover:border-white"
           >
-            {copied ? (
+            {copied === "error" ? (
+              "No se ha podido copiar"
+            ) : copied === "done" ? (
               <>
                 <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M2 8l4 4 8-8" />
@@ -603,7 +606,7 @@ function AdvancedMode({ form, set }: ModeProps) {
 export default function CostCalculator() {
   const [mode, setMode] = useState<Mode>("quick");
   const [form, setForm] = useState<AdvancedInput>(DEFAULT_FORM);
-  const [copied, setCopied] = useState(false);
+  const { state: copied, copy } = useCopy();
 
   const result = useMemo(() => (mode === "quick" ? calcQuick(form) : calcAdvanced(form)), [mode, form]);
 
@@ -614,7 +617,7 @@ export default function CostCalculator() {
     trackEvent("calculadora_coste_modo_cambio", { mode: m });
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     const { low, mid, high } = result.scenarios;
     const text = [
       "Estimación de coste de software a medida · Qubelia",
@@ -628,11 +631,7 @@ export default function CostCalculator() {
       "",
       `La misma estimación, para cambiarla: ${window.location.origin}${window.location.pathname}?c=${encodeURIComponent(encodeState(mode, form))}`,
     ].join("\n");
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-      trackEvent("calculadora_coste_cta", { from: "copy_summary" });
-    });
+    if (await copy(text)) trackEvent("calculadora_coste_cta", { from: "copy_summary" });
   };
 
   // Track page view once and open the shared estimate, if the link brings one

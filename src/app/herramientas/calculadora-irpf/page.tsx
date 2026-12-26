@@ -221,7 +221,7 @@ export default function CalculatorPage() {
               <p className="section-tag">Metodología</p>
               <h2 className="mt-6 text-h2">Fuentes y metodología</h2>
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-soft">
-                Los cálculos usan reglas parametrizadas por año. La escala combinada es una aproximación estatal x2 si no se elige CCAA.
+                Los cálculos usan las reglas de cada año. La parte autonómica es una aproximación: se calcula igual que la estatal, también si eliges comunidad.
               </p>
 
               <ul className="mt-8 divide-y divide-line border-y border-line">

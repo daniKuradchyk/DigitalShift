@@ -1040,13 +1040,17 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
   .xp-hero__lead { font-size: 1.0625rem; }
   .xp-grab { top: 4.75rem; right: 0; bottom: auto; left: 0; height: 44svh; }
   .xp-mani { padding-block: 16vh 18vh; }
+  .xp-mani__base { margin-bottom: 22vh; } /* solo en la portada: el párrafo sale de la pantalla antes de que se monte la figura */
 
   .xp-svc__sticky { grid-template-rows: auto 1fr auto auto; padding: 5.5rem var(--pad) 2rem; }
   .xp-svc__list { align-self: end; max-width: none; margin-bottom: 1.25rem; }
   .xp-svc__list li { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .xp-svc__list li[data-active] { position: relative; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
   .xp-svc__mark { display: none; }
-  .xp-svc__detail { min-height: 13.5rem; }
+  .xp-svc__detail { position: relative; z-index: 0; min-height: 13.5rem; }
+  /* Al salir, el texto tapa la figura en vez de pisarla. De lado a lado: en tableta el párrafo es más estrecho que la pantalla. */
+  .xp-svc__list { position: relative; z-index: 1; }
+  .xp-svc__detail::before { content: ""; position: absolute; inset: -5.5rem auto -4rem calc(var(--pad) * -1); z-index: -1; width: 100vw; background: linear-gradient(to bottom, transparent, var(--bg) 1.5rem, var(--bg) calc(100% - 4rem), transparent); }
   .xp-svc__fig { display: block; }
 
   .xp-work__row { grid-template-columns: minmax(0, 1fr); row-gap: 0.9rem; }
@@ -1155,6 +1159,7 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
 @media (max-width: 51.25rem) and (max-height: 42rem) {
   .xp-rows__note, .xp-jobs .xp-hero__foot { display: none; }
   .xp-rows li { padding-block: 0.4rem; font-size: 0.875rem; }
+  .xp-svc__detail::before { top: -4rem; } /* aquí la figura llega casi hasta el título */
   .xp-rows--big li { font-size: 1rem; }
 }
 
@@ -1166,6 +1171,120 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
   .xp-name::after { height: calc(100svh - var(--foot, 0px) + 5.75rem); background: linear-gradient(to bottom, transparent, var(--cta-bg) 1rem, var(--cta-bg) calc(100% - 5rem), transparent); } /* sin velar la punta del cubo */
   .xp .xp-name input { scroll-margin-top: calc(var(--foot, 48svh) + 1.25rem); } /* al llegar desde la portada, el cubo entero a la vista */
   .xp-hero__scroll, .xp .xp-name input { animation: none; }
+  /* Las figuras cambian de golpe: el texto que entra o sale tapa la que tenga detrás. */
+  .xp-half .xp-sheet { position: relative; }
+  .xp-half .xp-sheet::before { content: ""; position: absolute; inset: -4rem calc(var(--pad) * -1); z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg) 3rem, var(--bg) calc(100% - 3rem), transparent); }
+  @media (min-width: 51.26rem) { /* a media pantalla: sin velar la sección de abajo ni cortar la figura en seco */
+    .xp-half .xp-sheet::before { bottom: -3rem; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--pad)), transparent); mask-image: linear-gradient(to right, #000 calc(100% - var(--pad)), transparent); }
+    .xp-half--right .xp-sheet::before { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--pad)), transparent); mask-image: linear-gradient(to left, #000 calc(100% - var(--pad)), transparent); }
+  }
   /* El servidor manda el panel recortado (CtaPanel) y React no retira ese estilo al hidratar. */
   .xp-cta__bg { clip-path: none !important; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ACADEMIA
+   ════════════════════════════════════════════════════════════════ */
+
+.xp-aca { --h1: clamp(2.6rem, 5.9vw, 6.4rem); text-wrap: pretty; }
+html[data-theme="noche"] .xp-aca { --h1: clamp(2.2rem, 4.6vw, 5rem); }
+/* La segunda línea acaba donde la primera, como una firma. */
+.xp-aca .xp-hero__title { width: fit-content; }
+.xp-aca .xp-hero__l2 { padding-left: 0; text-align: right; }
+.xp-aca .xp-fig:not([data-scene="cta"]) { color: var(--soft); }
+.xp-aca .xp-fig[data-scene="under"] { right: auto; left: var(--pad); }
+.xp-aca button.xp-hero__hint { text-transform: inherit; cursor: pointer; }
+.xp-aca button.xp-hero__hint[aria-disabled="true"] { cursor: default; }
+
+/* Temario: los seis módulos comparten sitio y solo se ve el activo */
+.xp-aca__plan { height: 660vh; }
+.xp-aca__plan .xp-svc__anchors { grid-template-rows: repeat(6, 1fr); }
+.xp-aca__mods { display: grid; }
+.xp-aca__mods > li { grid-area: 1 / 1; display: flex; flex-direction: column; max-width: calc(48vw - 4rem); padding-top: 11vh; }
+.xp-aca__mods > :not([data-at="on"]) { pointer-events: none; }
+.xp-aca__take { font-size: var(--h2); line-height: 1.02; color: var(--ink); }
+.xp-aca__take > span { display: block; text-wrap: balance; }
+.xp-aca__take > :first-child { color: var(--mute); }
+html[data-theme="dia"] .xp-aca__take .xp-rise { font-style: italic; }
+.xp-aca__also { margin-top: 1.5rem; font-size: 1.0625rem; color: var(--soft); }
+.xp-aca__lessons { margin-top: auto; padding-top: 1.75rem; font-size: 0.9375rem; color: var(--soft); }
+.xp-aca__lessons .xp-hero__kicker { margin-bottom: 0.75rem; }
+.xp-aca__lessons li { padding-block: 0.15rem; }
+.xp-aca__also, .xp-aca__lessons { opacity: 0; transition: opacity 0.25s ease; }
+.xp-aca__mods > [data-at="on"] :is(.xp-aca__also, .xp-aca__lessons) { opacity: 1; transition: opacity 0.7s ease 0.3s; }
+.xp-aca__mods > :not([data-at="on"]) .xp-aca__take > :first-child { opacity: 0; }
+.xp-aca__mods .xp-rise__w > span { transition: transform 0.3s ease-in; }
+.xp-aca__mods > [data-at="on"] .xp-rise__w > span { transition: transform 0.9s var(--ease); }
+.xp-aca__mods > [data-at="next"] .xp-rise__w > span { transform: translateY(120%) rotate(6deg); }
+.xp-aca__mods > [data-at="past"] .xp-rise__w > span { transform: translateY(-125%); }
+
+.xp-aca .xp-rows__note { text-wrap: balance; }
+.xp-aca__ask { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; min-height: 3.25rem; margin-top: 2rem; font-size: 1.0625rem; }
+.xp-aca__ask .xp-btn { padding-right: 1.75rem; } /* sin flecha, el texto va centrado */
+.xp-aca__ask p:focus { outline: none; } /* recibe el foco para que se lea, pero no se pulsa */
+
+/* Sí y no: dos palabras enormes y seis líneas */
+.xp-aca__fit { position: relative; z-index: 2; display: grid; align-content: center; min-height: 110vh; padding-block: 6rem; }
+.xp-aca__sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem clamp(2rem, 6vw, 6rem); margin-top: clamp(2.5rem, 7vh, 5rem); }
+.xp-aca__word { font-size: clamp(7rem, 22vw, 23rem); line-height: 0.8; color: var(--ink); }
+html[data-theme="dia"] .xp-aca__sides > :last-child .xp-aca__word { font-style: italic; }
+/* Las últimas líneas salen de la pantalla antes de que se monte el cubo. Sin transiciones, además, la sección lo tapa al pasar. */
+@media (max-width: 51.25rem), (prefers-reduced-motion: reduce) { .xp-aca__fit { padding-bottom: 40vh; } }
+@media (prefers-reduced-motion: reduce) {
+  .xp-aca__fit { background: linear-gradient(to bottom, transparent, var(--bg) 5rem, var(--bg) calc(100% - 5rem), transparent); }
+  .xp-aca .xp-fig[data-scene="under"] { z-index: 1; }
+}
+
+@media (min-width: 51.26rem) {
+  /* Los cubos sueltos del primer módulo se apagan antes de llegar al texto, y el texto del último tapa el cubo que entra. */
+  .xp-aca__mods > :is(:first-child, :last-child)::before { content: ""; position: absolute; inset: 0 50% 0 0; z-index: -1; background: linear-gradient(to right, var(--bg) 70%, transparent); -webkit-mask-image: linear-gradient(to top, transparent, #000 2rem, #000 calc(100% - 4rem), transparent); mask-image: linear-gradient(to top, transparent, #000 2rem, #000 calc(100% - 4rem), transparent); transition: opacity 0.5s ease; }
+  .xp-aca__mods > :not([data-at="on"])::before { opacity: 0; }
+  .xp-aca .xp-half__in .xp-grab { right: 100%; left: -100%; }
+}
+
+@media (max-width: 51.25rem) {
+  .xp-aca { --h1: clamp(2rem, 11vw, 5rem); }
+  html[data-theme="noche"] .xp-aca { --h1: clamp(1.7rem, 8.4vw, 4rem); }
+  .xp-aca .xp-hero__hint { display: inline; margin-left: 0; }
+  .xp-aca__plan .xp-svc__sticky { padding-top: 1.75rem; }
+  .xp-aca__mods { position: relative; z-index: 0; align-self: end; }
+  /* Al subir, el texto tapa el cubo en vez de pisarlo. */
+  .xp-aca .xp-hero__main { opacity: 1 !important; }
+  .xp-aca :is(.xp-hero__main, .xp-aca__mods)::before { content: ""; position: absolute; inset: -1.5rem calc(var(--pad) * -1) -4rem; z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg) 1.5rem, var(--bg) calc(100% - 4rem), transparent); }
+  .xp-aca__mods > li { max-width: none; padding-top: 0; }
+  .xp-aca__lessons .xp-hero__kicker { font-size: 0.6875rem; }
+  .xp-aca__sides { grid-template-columns: minmax(0, 1fr); }
+  .xp-aca__ask { gap: 0.5rem; margin-top: 1.25rem; font-size: 1rem; line-height: 1.5; }
+}
+
+/* Móviles bajos: el texto encoge para no tapar el cubo */
+@media (max-width: 51.25rem) and (max-height: 47rem) {
+  .xp-aca .xp-h2, .xp-aca__take { font-size: 1.75rem; }
+  .xp-aca__also { margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.4; }
+  .xp-aca__lessons { padding-top: 1rem; font-size: 0.875rem; }
+  .xp-aca__lessons .xp-hero__kicker { margin-bottom: 0.25rem; }
+  .xp-aca .xp-half__end { font-size: 0.8125rem; }
+}
+
+/* Ventanas anchas y bajas (portátiles): el texto cede para que se lean las tres clases */
+@media (min-width: 51.26rem) and (max-height: 47rem) {
+  .xp-aca__plan .xp-svc__sticky { padding-bottom: 2rem; }
+  .xp-aca__mods > li { padding-top: 2vh; }
+  .xp-aca__take { font-size: min(var(--h2), 7.4svh); }
+  .xp-aca__also { margin-top: 1rem; }
+  .xp-aca__lessons { padding-top: 1rem; }
+}
+/* Móviles apaisados */
+@media (min-width: 51.26rem) and (max-height: 32rem) {
+  .xp-aca__plan .xp-svc__sticky { padding-block: 1.5rem 1rem; }
+}
+
+/* Sin JavaScript, o en papel, no hay cubo ni fijado: los seis módulos se leen seguidos */
+@media (scripting: none), print {
+  .xp-aca :is(.xp-fig, .xp-hero__hint, .xp-svc__count, .xp-aca__ask) { display: none; }
+  .xp-aca__plan, .xp-aca__plan .xp-svc__sticky { position: static; height: auto; }
+  .xp-aca__mods { display: block; }
+  .xp-aca .xp-aca__mods::before { display: none; }
+  .xp-aca__mods > li { padding-top: 4.5rem; }
+  .xp-aca__mods > li :is(span, .xp-aca__also, .xp-aca__lessons) { opacity: 1 !important; }
 }

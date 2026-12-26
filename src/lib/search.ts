@@ -27,6 +27,18 @@ function truncate(text: string, max = 180) {
   return `${text.slice(0, max).replace(/\s+\S*$/, "")}…`;
 }
 
+/** Palabras que salen en casi cualquier texto: buscarlas devolvía la web entera. */
+const STOPWORDS = new Set(
+  "al como con cual cuando cuanto de del donde el en es hay la las lo los mas mi mis para por que se sin sobre su sus tu tus un una unas uno unos".split(" ")
+);
+
+/** Con dos letras («IA», «A3») solo vale la palabra entera: dentro de otras sale en todas partes. */
+function has(text: string, token: string) {
+  return token.length > 2 || /[^a-z0-9]/.test(token)
+    ? text.includes(token)
+    : text.split(/[^a-z0-9]+/).includes(token);
+}
+
 let index: IndexEntry[] | null = null;
 
 function buildIndex(): IndexEntry[] {
@@ -106,6 +118,13 @@ function buildIndex(): IndexEntry[] {
       keywords: "sobre nosotros quienes somos empresa sevilla contacto telefono",
     },
     {
+      title: "Academia: curso de agentes de IA",
+      href: "/academia",
+      excerpt: "Curso online en preparación para quien ya programa: 6 módulos y 18 clases para trabajar con agentes de IA.",
+      type: "Página",
+      keywords: "academia curso cursos formacion temario agentes ia codex claude code mcp skills certificado",
+    },
+    {
       title: "Trabaja con nosotros",
       href: "/trabaja-con-nosotros",
       excerpt: "Candidatura abierta: cómo se trabaja y cómo presentarte.",
@@ -132,12 +151,14 @@ function buildIndex(): IndexEntry[] {
   return entries;
 }
 
-export function searchSite(query: string, limit = 20): SearchResult[] {
+export function searchSite(query: string): SearchResult[] {
   const q = normalize(query.trim());
   if (q.length < 2) return [];
 
   index ??= buildIndex();
-  const tokens = q.split(/\s+/).filter((t) => t.length >= 2);
+  const words = q.split(/[\s¿?¡!«»"'(),;:]+/).filter((t) => t.length >= 2);
+  const meaningful = words.filter((t) => !STOPWORDS.has(t));
+  const tokens = meaningful.length > 0 ? meaningful : words;
   if (tokens.length === 0) return [];
 
   const scored = index
@@ -145,11 +166,11 @@ export function searchSite(query: string, limit = 20): SearchResult[] {
       const titleNorm = normalize(entry.title);
       let score = 0;
       for (const token of tokens) {
-        if (titleNorm.includes(token)) score += 3;
-        else if (entry.haystack.includes(token)) score += 1;
+        if (has(titleNorm, token)) score += 3;
+        else if (has(entry.haystack, token)) score += 1;
       }
       // Frase completa en el título o el cuerpo pesa más.
-      if (tokens.length > 1) {
+      if (words.length > 1) {
         if (titleNorm.includes(q)) score += 4;
         else if (entry.haystack.includes(q)) score += 2;
       }
@@ -158,7 +179,7 @@ export function searchSite(query: string, limit = 20): SearchResult[] {
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score);
 
-  return scored.slice(0, limit).map(({ entry }) => ({
+  return scored.map(({ entry }) => ({
     title: entry.title,
     href: entry.href,
     excerpt: entry.excerpt,

@@ -26,7 +26,7 @@ export default function StaticPageFrame({ breadcrumbs, eyebrow, title, descripti
               <div className="max-w-3xl">
                 <p className="section-tag">{eyebrow}</p>
 
-                <h1 className="mt-8 text-h1 text-ink">{title}</h1>
+                <h1 className="mt-8 text-h1 text-ink wrap-anywhere">{title}</h1>
 
                 <p className="mt-6 max-w-2xl text-lg leading-relaxed text-soft">
                   {description}
