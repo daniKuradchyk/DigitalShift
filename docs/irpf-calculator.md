@@ -75,6 +75,8 @@ No hay ejemplo de la AEAT que lo resuelva. Se ha elegido la lectura más literal
 - Alquileres cobrados, imputación de otras viviendas, discapacidad, ascendientes a cargo, planes de pensiones, donativos, vivienda y
   pensiones de alimentos a los hijos.
 - Las deducciones por maternidad y por familia numerosa o monoparental (arts. 81 y 81 bis).
+- La deducción por trabajo de quien cobra un sueldo y, el mismo año, una pensión o el paro. La ley la calcula solo sobre el sueldo y la
+  quita si lo demás pasa de 6.500 € (disposición adicional 61.ª); la calculadora suma todos los pagadores sin preguntar qué es cada uno.
 - Dos actividades cuando una tiene pérdidas: el gasto de difícil justificación se calcula en cada una por separado.
 - La deducción por alquiler de la vivienda habitual, nueva en 2026 (art. 68.6, Real Decreto-ley 29/2026).
 - La reducción por inicio de actividad y la de quien trabaja para un solo cliente (art. 32.2 y 32.3).

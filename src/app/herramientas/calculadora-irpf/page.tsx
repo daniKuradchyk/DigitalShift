@@ -75,6 +75,7 @@ const excludedItems = [
   "Lo que cobras por alquilar un inmueble, la renta que Hacienda te suma por una segunda vivienda, la discapacidad y los ascendientes a cargo.",
   "Las deducciones por maternidad y por familia numerosa o monoparental, la pensión de alimentos a los hijos y los planes de pensiones.",
   "Las deducciones por vivienda, por donativos y la de 2026 por vivir de alquiler.",
+  "La deducción por trabajo exacta si el mismo año cobras un sueldo y una pensión o el paro.",
   "La estimación directa normal, la reducción por empezar una actividad y la de autónomos con un solo cliente.",
   "En módulos, las actividades agrarias y los índices de temporada (hasta 180 días al año) y de actividad nueva.",
 ];

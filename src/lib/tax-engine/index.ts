@@ -352,7 +352,7 @@ export function calculateTax(input: TaxInput): TaxResult {
   const workDeduction = Math.min(calculateWorkDeduction(workGross, nonWorkIncome, rules), quotaGeneral * workShare);
 
   if (workDeduction > 0) {
-    warnings.push("El resultado ya resta la deducción por trabajo (la cifra de «Deducciones»), que es solo para salarios. Si has puesto una pensión o el paro, no te corresponde: el resultado empeora en esa cantidad.");
+    warnings.push("El resultado ya resta la deducción por trabajo (la cifra de «Deducciones»), que es solo para salarios. Si has puesto una pensión o el paro y ningún sueldo, no te corresponde: el resultado empeora en esa cantidad. Con las dos cosas, la cifra puede ser otra.");
   }
 
   const cuotaLiquida = Math.max(0, cuotaIntegra - workDeduction);

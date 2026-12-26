@@ -1243,20 +1243,23 @@ export default function Calculator() {
 
                               {modulosActivity.indices?.length ? (
                                 <div className="grid gap-4">
-                                  {modulosActivity.indices.map((index) => (
-                                    <SelectField
-                                      key={index.key}
-                                      id={`indice-${index.key}`}
-                                      label={index.label}
-                                      value={modulosIndexValues[index.key] ?? index.options[0].value}
-                                      onChange={(value) => setModulosIndexValues((prev) => ({ ...prev, [index.key]: value }))}
-                                      options={index.options.map((option) => ({
-                                        value: option.value,
-                                        label: `${option.label} (× ${formatNumber(option.multiplier)})`,
-                                      }))}
-                                      help={index.help}
-                                    />
-                                  ))}
+                                  {modulosActivity.indices.map((index) => {
+                                    const chosen =
+                                      index.options.find((option) => option.value === modulosIndexValues[index.key]) ?? index.options[0];
+                                    const effect =
+                                      chosen.multiplier === 1 ? "No cambia el rendimiento." : `Multiplica el rendimiento por ${formatNumber(chosen.multiplier)}.`;
+                                    return (
+                                      <SelectField
+                                        key={index.key}
+                                        id={`indice-${index.key}`}
+                                        label={index.label}
+                                        value={chosen.value}
+                                        onChange={(value) => setModulosIndexValues((prev) => ({ ...prev, [index.key]: value }))}
+                                        options={index.options}
+                                        help={index.help ? `${effect} ${index.help}` : effect}
+                                      />
+                                    );
+                                  })}
                                 </div>
                               ) : null}
 
