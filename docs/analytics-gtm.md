@@ -45,6 +45,16 @@ Payload fields:
 
 No personal data is sent to `dataLayer`.
 
+### Job application success
+
+Triggered only after `/api/careers` returns a real success response. It is not a lead, so it never pushes `generate_lead`:
+
+- `job_application_success`
+
+Payload fields:
+
+- `page_path`
+
 ### Contact channel clicks
 
 Triggered on the current commercial links already wired in the UI:

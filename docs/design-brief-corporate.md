@@ -42,11 +42,16 @@ El panel azul (`--cta-bg`, `#2747d6`) es igual en los dos temas: contacto, cierr
 ## La pieza
 
 `src/components/experience/stage.ts` dibuja 125 vóxeles en un `<canvas>` 2D, sin librerías.
-Cada sección de la home marca con `data-stage="hero|cloud|layers|flow|columns|window|floor|cta|out"`
+Cada sección de la home marca con `data-stage="hero|cloud|layers|flow|columns|window|floor|cta|gap|under|plank|name|piece|seal|out"`
 la forma que toma la pieza cuando esa sección pasa por el centro de la pantalla. Se puede
 arrastrar para girarla, cambia de paleta con el tema y encaja cuando el cursor se posa en el
 botón de contacto (`stageBus.slot`). Las paletas están en `themes.ts`; sus fondos deben coincidir
 con `--bg` y `--cta-bg`.
+
+Las seis escenas de `gap` a `seal` son de «Trabaja con nosotros». Ahí la pieza que falta son 27
+puntos, uno por letra del abecedario: al escribir en el formulario, cada letra distinta sale volando
+y ocupa su celda (`stageBus.letters`, `glyphs`, `fromX`, `fromY`). En la escena `name` de móvil, la
+posición y el tamaño del cubo se repiten en `--foot` (`experience.css`): si cambia uno, cambia el otro.
 
 ## Qué no tocar sin revisar
 

@@ -98,6 +98,14 @@ function buildIndex(): IndexEntry[] {
       type: "Página",
       keywords: "servicios catalogo software web automatizacion crm intranet",
     },
+    {
+      title: "Trabaja con nosotros",
+      href: "/trabaja-con-nosotros",
+      excerpt: "Candidatura abierta: cómo se trabaja y cómo presentarte.",
+      type: "Página",
+      keywords:
+        "empleo ofertas de empleo oferta de empleo bolsa de empleo ofertas de trabajo oferta de trabajo trabajar en qubelia candidatura curriculum cv vacantes equipo unirte",
+    },
   ];
   for (const tool of tools) {
     const { keywords, ...rest } = tool;

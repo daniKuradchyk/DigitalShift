@@ -51,6 +51,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     { url: `${base}/casos`, lastModified: siteLastUpdated, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/trabaja-con-nosotros`, lastModified: siteLastUpdated, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/area`, lastModified: siteLastUpdated, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/blog`, lastModified: latestPostDate, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/legal/aviso-legal`, lastModified: siteLastUpdated, changeFrequency: "yearly", priority: 0.3 },

@@ -44,6 +44,12 @@ export const CAPTIONS: Record<SceneKey, string> = {
   window: "Fig. 06 — Rápida, clara y sencilla de mantener.",
   floor: "",
   cta: "Fig. 07 — La pieza que falta.",
+  gap: "",
+  under: "",
+  plank: "",
+  name: "",
+  piece: "",
+  seal: "",
   out: "",
 };
 

@@ -54,6 +54,7 @@ export default function Footer() {
           <Link href="/herramientas/calculadora-irpf">Calculadora IRPF</Link>
           <Link href="/buscar">Buscar</Link>
           <Link href={isHome ? "#faq" : "/#faq"}>Preguntas frecuentes</Link>
+          <Link href="/trabaja-con-nosotros">Trabaja con nosotros</Link>
         </nav>
 
         <nav aria-label="Dónde trabajamos">

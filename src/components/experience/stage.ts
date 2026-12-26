@@ -31,15 +31,43 @@ export type StageTheme = {
   haze: number;
 };
 
-export type SceneKey = "hero" | "cloud" | "layers" | "flow" | "columns" | "window" | "floor" | "cta" | "out";
+export type SceneKey =
+  | "hero"
+  | "cloud"
+  | "layers"
+  | "flow"
+  | "columns"
+  | "window"
+  | "floor"
+  | "cta"
+  | "gap"
+  | "under"
+  | "plank"
+  | "name"
+  | "piece"
+  | "seal"
+  | "out";
 
 /**
  * Canal mínimo entre la interfaz y el motor.
  * - slot: el botón de contacto encaja la pieza (0 suelta, 1 encajada).
  * - dragYaw / dragPitch: giro añadido al arrastrar la pieza, en radianes.
  * - dragging / velYaw: mientras se arrastra manda la mano; al soltar queda la inercia.
+ * - letters: qué cubos de la pieza están puestos, un bit por letra del abecedario (27, como la pieza).
+ * - glyphs: la letra que lleva impresa cada cubo.
+ * - fromX / fromY: punto de la ventana del que sale volando el siguiente, en píxeles.
  */
-export const stageBus = { slot: 0, dragYaw: 0, dragPitch: 0, velYaw: 0, dragging: false };
+export const stageBus = {
+  slot: 0,
+  dragYaw: 0,
+  dragPitch: 0,
+  velYaw: 0,
+  dragging: false,
+  letters: 0,
+  glyphs: [] as string[],
+  fromX: 0,
+  fromY: 0,
+};
 
 const N_BASE = 98;
 const N_ACC = 27;
@@ -48,15 +76,20 @@ const STRIDE = 5; // x, y, z, escala, giro propio
 
 type Cell = [number, number, number, number];
 type Rgb = [number, number, number];
-type Place = { x: number; y: number; size: number };
+/** cap: tope del tamaño, en proporción al ancho (al alto en móvil). En pantallas raras cede la pieza, no el texto. */
+type Place = { x: number; y: number; size: number; cap?: number };
 type Live = { slot: number };
 
 type SceneDef = {
   key: SceneKey;
   pts: Float32Array;
   dyn?: (j: number, t: number, o: Float32Array, k: number, live: Live) => void;
+  /** La pieza son 27 puntos, y cada letra escrita convierte el suyo en un cubo. */
+  letters?: true;
   desk: Place;
   mob: Place;
+  /** En móvil, lo que ocupa por encima y por debajo de su centro (en tamaños): se ajusta al hueco sobre el titular. */
+  fit?: [number, number];
   alpha: number;
   /** Cuánto se funde la pieza con el fondo (0 = color pleno). Opaco: no deja ver lo de detrás. */
   dim: number;
@@ -247,7 +280,31 @@ function buildScenes(): SceneDef[] {
     o[k + 1] += Math.sin(t * 0.8 + (o[k] + o[k + 2]) * 9) * 0.022;
   };
 
-  /* 9 · Salida: todo se dispersa y desaparece */
+  /* 9 · Tablón: los mismos 27 cubos con otra forma. Baja, topa con el borde, da un cuarto de vuelta y vuelve a probar */
+  const plank: Cell[] = [];
+  for (let x = -3; x <= 5; x++) for (let z = 0; z <= 2; z++) plank.push([x, 5.6, z, 1]);
+  const plankPts = pack(cubeBase, plank, RC);
+  const height = (h: number) => {
+    if (h < 0.3) return 1 - Math.pow(h / 0.3, 2);
+    if (h < 0.42) return Math.sin(((h - 0.3) / 0.12) * Math.PI) * 0.2;
+    if (h < 0.5) return Math.sin(((h - 0.42) / 0.08) * Math.PI) * 0.07;
+    return smooth(0.62, 0.86, h);
+  };
+  const bump: SceneDef["dyn"] = (j, t, o, k) => {
+    if (j < N_BASE) return;
+    const tries = t / 3.5;
+    const h = tries % 1;
+    const turn = (Math.floor(tries) + smooth(0.66, 0.96, h)) * (Math.PI / 2);
+    const c = 1 / RC; // gira alrededor del centro de la muesca
+    const x = o[k] - c;
+    const z = o[k + 2] - c;
+    o[k] = c + x * Math.cos(turn) + z * Math.sin(turn);
+    o[k + 1] = (3 + height(h) * 2) / RC;
+    o[k + 2] = c - x * Math.sin(turn) + z * Math.cos(turn);
+    o[k + 4] = turn;
+  };
+
+  /* 10 · Salida: todo se dispersa y desaparece */
   const outPts = new Float32Array(cloudPts);
   for (let i = 0; i < N; i++) {
     outPts[i * 4] *= 1.9;
@@ -258,6 +315,7 @@ function buildScenes(): SceneDef[] {
 
   const side: Place = { x: 0.745, y: 0.5, size: 0.345 };
   const sideMob: Place = { x: 0.5, y: 0.31, size: 0.4 };
+  const besideForm: Place = { x: 0.77, y: 0.5, size: 0.38, cap: 0.3 };
   const common = { alpha: 1, dim: 0, mobDim: 0, yaw: 0, pitch: 0, tone: 0, shadow: 1, drop: 0.86 };
 
   return [
@@ -269,6 +327,12 @@ function buildScenes(): SceneDef[] {
     { ...common, key: "window", pts: winPts, dyn: pop, desk: side, mob: sideMob, yaw: 0.42, shadow: 0.6, drop: 0.72 },
     { ...common, key: "floor", pts: floorPts, dyn: wave, desk: { x: 0.7, y: 0.6, size: 0.92 }, mob: { x: 0.5, y: 0.6, size: 1.3 }, dim: 0.8, mobDim: 0.9, pitch: 0.1, shadow: 0 },
     { ...common, key: "cta", pts: cubePts, dyn: lifted(3.6), desk: { x: 0.5, y: 0.29, size: 0.2 }, mob: { x: 0.5, y: 0.2, size: 0.28 }, tone: 1, shadow: 0.5 },
+    { ...common, key: "gap", pts: cubePts, letters: true, desk: { x: 0.75, y: 0.48, size: 0.4, cap: 0.32 }, mob: { x: 0.5, y: 0.25, size: 0.46 }, fit: [0.74, 0.8], yaw: 0.2, pitch: -0.06 },
+    { ...common, key: "under", pts: cubePts, letters: true, desk: { x: 0.25, y: 0.5, size: 0.4, cap: 0.32 }, mob: { x: 0.5, y: 0.23, size: 0.4, cap: 0.2 }, yaw: Math.PI + 0.2, pitch: -1.16, shadow: 0 },
+    { ...common, key: "plank", pts: plankPts, dyn: bump, desk: { x: 0.75, y: 0.6, size: 0.33, cap: 0.27 }, mob: { x: 0.5, y: 0.29, size: 0.38, cap: 0.18 }, yaw: 0.12 },
+    { ...common, key: "name", pts: cubePts, letters: true, desk: { x: 0.76, y: 0.5, size: 0.6, cap: 0.47 }, mob: { x: 0.5, y: 0.185, size: 0.54, cap: 0.28 }, yaw: 0.24, pitch: -0.1, tone: 1, shadow: 0.5 },
+    { ...common, key: "piece", pts: cubePts, letters: true, desk: besideForm, mob: { x: 0.5, y: 0.3, size: 0.9 }, mobDim: 0.95, yaw: 0.24, pitch: -0.1, tone: 1, shadow: 0.5 },
+    { ...common, key: "seal", pts: cubePts, letters: true, desk: besideForm, mob: { x: 0.5, y: 0.305, size: 0.52, cap: 0.24 }, yaw: 0.24, pitch: -0.1, tone: 1, shadow: 0.5 },
     { ...common, key: "out", pts: outPts, desk: { x: 0.5, y: 0.29, size: 0.5 }, mob: { x: 0.5, y: 0.2, size: 0.6 }, alpha: 0, tone: 1, shadow: 0 },
   ];
 }
@@ -291,6 +355,8 @@ export function createStage(
   stageBus.dragPitch = 0;
   stageBus.velYaw = 0;
   stageBus.dragging = false;
+  stageBus.letters = 0;
+  stageBus.glyphs = [];
   const scenes = buildScenes();
   const sceneIndex = new Map(scenes.map((s, i) => [s.key, i]));
   const rnd = mulberry32(5);
@@ -388,6 +454,7 @@ export function createStage(
   let dpr = 1;
   let mobile = false;
   let anchors: Array<{ y: number; scene: number }> = [];
+  let room = { top: 0, bottom: 0 }; // hueco entre la cabecera y el titular de la portada
 
   // El mismo corte que el CSS (51.25rem), para que maquetación y pieza cambien a la vez.
   const mobileQuery = window.matchMedia("(max-width: 51.25rem)");
@@ -417,6 +484,20 @@ export function createStage(
         return { y: r.top + window.scrollY + r.height / 2, scene: sceneIndex.get(el.dataset.stage as SceneKey) ?? 0 };
       })
       .sort((a, b) => a.y - b.y);
+    // offsetTop y no el rectángulo: el titular se desplaza con el scroll y aquí cuenta dónde está en reposo.
+    const title = document.querySelector<HTMLElement>(".xp-hero__main");
+    if (title) room = { top: 80, bottom: title.offsetTop - 14 };
+  }
+
+  /** Sitio y tamaño (en píxeles) de la pieza en una escena. */
+  function place(scene: SceneDef, unit: number) {
+    const p = mobile ? scene.mob : scene.desk;
+    const size = Math.min(p.size * unit, (p.cap ?? Infinity) * (mobile ? height : width));
+    if (!mobile || !scene.fit) return { x: p.x * width, y: p.y * height, size };
+    const [up, down] = scene.fit;
+    const free = Math.max(0, room.bottom - room.top); // con el texto muy ampliado, el titular llega arriba
+    const fitted = Math.min(size, free / (up + down));
+    return { x: p.x * width, y: room.top + (free + (up - down) * fitted) / 2, size: fitted };
   }
 
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
@@ -436,6 +517,15 @@ export function createStage(
   const L = [-0.34, 0.66, 0.67]; // luz fija respecto a la cámara
   const BASE_YAW = -Math.PI / 4;
   const BASE_PITCH = Math.atan(1 / Math.SQRT2);
+
+  // Letras: cada una sale de donde se escribe, vuela y cae en su celda.
+  const set = new Uint8Array(N_ACC);
+  const grown = new Float32Array(N_ACC); // 0: punto · 1: cubo en su sitio
+  const landed = new Float32Array(N_ACC).fill(9); // segundos desde que cayó
+  const fromX = new Float32Array(N_ACC);
+  const fromY = new Float32Array(N_ACC);
+  let push = 1;
+  const mono = getComputedStyle(document.documentElement).getPropertyValue("--font-geist-mono") || "monospace";
 
   let sigma = -1; // sin fijar: el primer fotograma arranca en la escena que toque por scroll
   let started = 0;
@@ -466,7 +556,7 @@ export function createStage(
   function draw(now: number) {
     if (!started) started = now;
     const t = (now - started) / 1000;
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    const dt = Math.min(0.05, Math.max(0, now - last) / 1000 || 0.016); // al cambiar de tamaño se dibuja fuera de hora
     last = now;
     frame++;
 
@@ -488,7 +578,7 @@ export function createStage(
     const T = reduce ? Math.round(frac) : smooth(0.2, 0.8, frac);
     const A = scenes[anchors[iA]?.scene ?? 0];
     const B = scenes[anchors[Math.min(iA + 1, anchors.length - 1)]?.scene ?? 0];
-    const nearest = anchors[Math.round(sigma)]?.scene ?? 0;
+    const nearest = anchors[Math.min(Math.round(sigma), anchors.length - 1)]?.scene ?? 0;
     if (nearest !== currentScene) {
       currentScene = nearest;
       hooks.onScene?.(scenes[nearest].key);
@@ -499,6 +589,21 @@ export function createStage(
     const slotted = live.slot > 0.9;
     if (slotted && !wasSlotted) pulseAt = t;
     wasSlotted = slotted;
+
+    for (let i = 0; i < N_ACC; i++) {
+      const isSet = (stageBus.letters >>> i) & 1;
+      if (isSet && !set[i]) {
+        fromX[i] = stageBus.fromX;
+        fromY[i] = stageBus.fromY;
+        push = -push; // alterna el lado: sumados, los empujones girarían el cubo un cuarto de vuelta
+        if (!reduce) stageBus.velYaw += push * 0.22;
+      }
+      if (set[i] !== isSet && grown[i] < 1) grown[i] = 0; // a medio camino no hay vuelta: desaparece o vuelve a salir
+      set[i] = isSet;
+      const before = grown[i];
+      grown[i] = reduce ? isSet : clamp01(before + (isSet ? dt / 0.75 : -dt / 0.25));
+      landed[i] = before < 1 && grown[i] === 1 ? 0 : landed[i] + dt;
+    }
 
     if (themeMix < 1) {
       themeMix = Math.min(1, themeMix + dt / 0.75);
@@ -511,7 +616,7 @@ export function createStage(
       stageBus.dragYaw += stageBus.velYaw * dt;
       stageBus.velYaw *= Math.exp(-dt * 2.4);
       if (Math.abs(stageBus.velYaw) < 0.25) {
-        const turn = Math.PI / 2; // el cubo es igual cada cuarto de vuelta: vuelve al más cercano
+        const turn = Math.PI * 2; // el hueco mira al frente: se vuelve siempre a esa cara
         const rest = Math.round(stageBus.dragYaw / turn) * turn;
         stageBus.dragYaw += (rest - stageBus.dragYaw) * (1 - Math.exp(-dt * 1.6));
         stageBus.dragPitch += (0 - stageBus.dragPitch) * (1 - Math.exp(-dt * 1.6));
@@ -520,22 +625,24 @@ export function createStage(
 
     /* posición de cada vóxel */
     sample(A, t, bufA);
-    const same = A === B || T === 0;
+    // La misma forma en el mismo sitio no se desmonta para volver a montarse.
+    const same = T === 0 || (A.pts === B.pts && (mobile ? A.mob === B.mob : A.desk === B.desk));
     if (!same) sample(B, t, bufB);
     const E = easeInOut(T);
-    const pa = mobile ? A.mob : A.desk;
-    const pb = mobile ? B.mob : B.desk;
     // En tableta vertical la pieza no debe crecer con el ancho: se limita a 600 px.
     const unit = mobile ? Math.min(width, height * 0.95, 600) : Math.min(width, height * 1.25);
-    const sizePx = lerp(pa.size, pb.size, E) * unit;
-    const cx = lerp(pa.x, pb.x, E) * width;
-    const cy = lerp(pa.y, pb.y, E) * height;
+    const pa = place(A, unit);
+    const pb = place(B, unit);
+    const sizePx = lerp(pa.size, pb.size, E);
+    const cx = lerp(pa.x, pb.x, E);
+    const cy = lerp(pa.y, pb.y, E);
     const alpha = lerp(A.alpha, B.alpha, E);
     const dimBase = lerp(mobile ? A.mobDim : A.dim, mobile ? B.mobDim : B.dim, E);
     const dim = Math.min(0.95, dimBase * (1 + palettes.haze));
     const tone = lerp(A.tone, B.tone, E);
-    const shadow = lerp(A.shadow, B.shadow, E) * palettes.shadow;
+    const shadow = lerp(A.shadow, B.shadow, E) * palettes.shadow * (1 - dim); // lo atenuado no da sombra
     const drop = lerp(A.drop, B.drop, E);
+    const lettered = lerp(A.letters ? 1 : 0, B.letters ? 1 : 0, E);
 
     pointer.sx += (pointer.x - pointer.sx) * (1 - Math.exp(-dt * 4));
     pointer.sy += (pointer.y - pointer.sy) * (1 - Math.exp(-dt * 4));
@@ -590,6 +697,15 @@ export function createStage(
           boost += bump * 0.3;
         }
       }
+      let fly = 1; // 0: donde se escribió la letra · 1: en su celda
+      if (j >= N_BASE && lettered > 0) {
+        const i = j - N_BASE;
+        const sealed = reduce ? stageBus.slot : easeOut(clamp01(live.slot * 1.8 - (i / N_ACC) * 0.8));
+        const dot = 0.15 + (reduce ? 0 : Math.sin(t * 1.7 - i * 0.55) * 0.035);
+        s *= lerp(1, lerp(dot, 1, Math.max(easeOut(grown[i]), sealed)), lettered);
+        if (set[i]) fly = easeInOut(grown[i]);
+        if (landed[i] < 0.6) boost += Math.sin((landed[i] / 0.6) * Math.PI) * 0.5;
+      }
       const v = j * VIEW;
       view[v] = r00 * x + r02 * z;
       view[v + 1] = r10 * x + r11 * y + r12 * z;
@@ -598,6 +714,13 @@ export function createStage(
       view[v + 4] = spin;
       if (sweep < 9) boost += Math.max(0, 1 - Math.abs(view[v] * 0.9 + view[v + 1] * 0.6 - sweep) / 0.32) * 0.2;
       view[v + 5] = boost;
+      if (fly < 1) {
+        const i = j - N_BASE;
+        view[v] = lerp((fromX[i] - cx) / sizePx, view[v], fly);
+        view[v + 1] = lerp((cy - fromY[i]) / sizePx, view[v + 1], fly) + Math.sin(Math.PI * fly) * 0.16;
+        view[v + 2] += (1 - fly) * 9; // en vuelo pasa por delante de todo
+        view[v + 4] += (1 - fly) * Math.PI;
+      }
     }
     order.sort((a, b) => view[a * VIEW + 2] - view[b * VIEW + 2]);
 
@@ -647,6 +770,14 @@ export function createStage(
       ctx.stroke();
     };
 
+    const inked = lettered > 0.5 && dim < 0.7;
+    if (inked) {
+      ctx.font = `600 128px ${mono}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+    }
+    const ink = tone > 0.5 ? "#fff" : css(palettes.bg);
+
     for (let n = 0; n < N; n++) {
       const j = order[n];
       const v = j * VIEW;
@@ -670,6 +801,19 @@ export function createStage(
       face(px + sa * ax * h, py - sa * ay * h, bx * h, -by * h, gx * h, -gy * h, sa * ax, sa * ay, sa * az, accent, boost);
       face(px + sg * gx * h, py - sg * gy * h, ax * h, -ay * h, bx * h, -by * h, sg * gx, sg * gy, sg * gz, accent, boost);
       face(px + sb * bx * h, py - sb * by * h, ax * h, -ay * h, gx * h, -gy * h, sb * bx, sb * by, sb * bz, accent, boost);
+      if (!accent || !inked || !set[j - N_BASE] || grown[j - N_BASE] < 0.25) continue;
+      // La letra, impresa en las dos caras verticales que se ven.
+      const print = (ox: number, oy: number, ux: number, uy: number) => {
+        const k = dpr / 100;
+        ctx.setTransform(ux * h * k, uy * h * k, 0, by * h * k, ox * dpr, oy * dpr);
+        ctx.fillText(stageBus.glyphs[j - N_BASE] ?? "", 0, 8);
+      };
+      ctx.globalAlpha = alpha * clamp01(1 - dim * 1.4);
+      ctx.fillStyle = ink;
+      print(px + sg * gx * h, py - sg * gy * h, sg * ax, -sg * ay);
+      print(px + sa * ax * h, py - sa * ay * h, -sa * gx, sa * gy);
+      ctx.globalAlpha = alpha;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     ctx.globalAlpha = 1;
 
