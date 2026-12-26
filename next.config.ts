@@ -9,6 +9,15 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // La copia de Vercel lleva a la web publicada
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "qubelia.vercel.app" }],
+        destination: "https://qubelia.es/:path*",
+        permanent: true,
+      },
+      { source: "/sobre-nosotros", destination: "/sobre-qubelia", permanent: true },
+      { source: "/quienes-somos", destination: "/sobre-qubelia", permanent: true },
       // Legacy service URL redirects
       { source: "/servicios/software-medida", destination: "/servicios/software-a-medida", permanent: true },
       { source: "/servicios/diseno-web-sevilla", destination: "/servicios/web-a-medida", permanent: true },
@@ -27,15 +36,15 @@ const nextConfig = {
       { source: "/servicios/marketing-digital", destination: "/servicios/web-a-medida", permanent: true },
       {
         source: "/sevilla/desarrollo-software-a-medida",
-        destination: "/servicios/software-a-medida",
+        destination: "/area/sevilla",
         permanent: true,
       },
       // Blog slugs discovered by Google that no longer exist — redirect to relevant content
       { source: "/blog/ia-agentes-pymes-2026", destination: "/blog/agentes-ia-pymes-guia-automatizacion-2026", permanent: true },
       { source: "/blog/automatizacion-comercial-b2b", destination: "/blog/roi-automatizacion-procesos-b2b-guia-completa", permanent: true },
       { source: "/blog/seo-onpage-negocios-locales", destination: "/blog", permanent: true },
-      { source: "/blog/presupuesto-diseno-web-sevilla", destination: "/blog", permanent: true },
-      { source: "/blog/presupuesto-software-medida-2026", destination: "/blog", permanent: true },
+      { source: "/blog/presupuesto-diseno-web-sevilla", destination: "/servicios/web-a-medida", permanent: true },
+      { source: "/blog/presupuesto-software-medida-2026", destination: "/blog/cuanto-cuesta-software-a-medida", permanent: true },
       { source: "/blog/checklist-landing-conversion", destination: "/blog", permanent: true },
       { source: "/blog/go-to-market-saas-90-dias", destination: "/blog", permanent: true },
       { source: "/blog/brief-tecnico-proyecto-digital", destination: "/blog", permanent: true },
@@ -72,10 +81,6 @@ const nextConfig = {
       {
         source: "/fonts/(.*)",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-      },
-      {
-        source: "/logos/(.*)",
-        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
       },
       {
         source: "/brand/(.*)",

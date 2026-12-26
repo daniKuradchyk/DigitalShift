@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Container from "@/components/common/Container";
+import ServicePage from "@/components/experience/ServicePage";
 import FaqList from "@/components/marketing/FaqList";
 import JsonLd from "@/components/marketing/JsonLd";
 import ResourceLinks from "@/components/marketing/ResourceLinks";
-import EditorialHero from "@/components/marketing/editorial/EditorialHero";
 import EditorialSection from "@/components/marketing/editorial/EditorialSection";
 import {
   CaseInline,
@@ -40,12 +40,6 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function CrmServicePage() {
-  const breadcrumbs = [
-    { label: "Inicio", href: "/" },
-    { label: "Servicios", href: "/servicios" },
-    { label: service.shortTitle },
-  ];
-
   const breadcrumbData = breadcrumbJsonLd([
     { name: "Inicio", url: absoluteUrl("/") },
     { name: "Servicios", url: absoluteUrl("/servicios") },
@@ -56,6 +50,7 @@ export default function CrmServicePage() {
     name: service.shortTitle,
     description: service.metaDescription,
     url: canonical(service.href),
+    slug: service.slug,
   });
 
   return (
@@ -64,30 +59,25 @@ export default function CrmServicePage() {
       <JsonLd id="ld-crm-service" data={serviceData} />
       <JsonLd id="ld-crm-faq" data={faqJsonLd(service.faqs)} />
       <Header />
-      <main id="contenido" className="bg-page divide-y divide-line">
-        <EditorialHero
-          slug="crm-intranet-a-medida"
-          breadcrumbs={breadcrumbs}
-          eyebrow="CRM · Intranet · Sistemas internos"
-          title="El sistema interno que refleja tu operativa real."
-          subtitle="Cuando HubSpot, Pipedrive o una intranet genérica obligan a torcer cómo trabajáis, construimos el CRM, la intranet o la extranet que sí encaja. Roles, permisos, trazabilidad y paneles a medida — sin parches."
-          honestyLine="Si un HubSpot bien configurado cubre el 80% de lo que necesitáis, te lo decimos. Lo correcto a veces es contratar un buen consultor de HubSpot, no un proyecto a medida."
-          metaPills={[
-            { label: "Primera fase", value: "8–14 semanas" },
-            { label: "Inversión típica", value: "30–120k €" },
-            { label: "Permisos", value: "Por entidad y estado" },
-            { label: "Vendor lock-in", value: "Cero" },
-          ]}
-        />
+      <ServicePage
+        slug={service.slug}
+        claim="El CRM o la intranet con tus fases, tus permisos y tus reglas."
+        text="Cuando el CRM te obliga a trabajar por fuera, construimos uno que sigue tu proceso. Cada persona ve lo suyo, cada cambio queda registrado y los paneles enseñan lo que necesitas para decidir."
+        honesty="Si un HubSpot bien configurado cubre el 90 % de lo que necesitas, quédate con él. A veces lo que hace falta es quien lo configure bien."
+        facts={[
+          { k: "Permisos", v: "Por rol y estado" },
+          { k: "Código y datos", v: "Tuyos, siempre" },
+        ]}
+      >
 
-        {/* ── 01 · Síntomas / problemas ── */}
+        {/* ── 01 · Problemas ── */}
         <EditorialSection
           marker="01"
-          eyebrow="Cuándo deja de encajar"
-          title="Cuatro señales de que el CRM estándar ya no os sirve."
+          eyebrow="El problema"
+          title="Cuatro señales de que el CRM se te ha quedado corto."
         >
           <ProblemNarrative
-            intro="No empieza con un drama. Empieza con notas en Slack, hojas de Excel paralelas y reglas que solo conoce una persona. Estos son los síntomas que vemos cuando una operativa ya superó el límite de un CRM genérico."
+            intro="Empieza con notas en el chat, hojas de Excel paralelas y reglas que solo conoce una persona. Si te suenan estas cuatro señales, el programa ya no sigue a tu empresa."
             items={service.problems}
           />
         </EditorialSection>
@@ -96,19 +86,18 @@ export default function CrmServicePage() {
         <EditorialSection
           marker="02"
           eyebrow="Modelo de datos"
-          title="No es un CRM con módulos. Es vuestro modelo, codificado."
-          lead="Cada empresa tiene entidades propias — expedientes, contratos, instalaciones, certificados. Diseñamos el modelo sobre esas entidades reales, no sobre las que ya trae el SaaS de turno."
+          title="Tus fichas, con tus nombres."
+          lead="Expedientes, contratos, instalaciones o certificados: el sistema se construye sobre lo que tú manejas cada día."
         >
           <CrmEntityModel />
         </EditorialSection>
 
-
-        {/* ── 03 · Roles matrix detallada ── */}
+        {/* ── 03 · Permisos ── */}
         <EditorialSection
           marker="03"
-          eyebrow="Permisos finos"
+          eyebrow="Permisos"
           title="Cada rol ve lo que tiene que ver. Ni un campo más."
-          lead="Permisos por entidad, por estado, por equipo. Sin '15 perfiles que en realidad son tres'. Sin auditoría parcial. Cada acción queda trazada con actor, timestamp y diff."
+          lead="Los permisos se definen por ficha, por estado y por equipo. Cada acción queda registrada: quién, cuándo y qué cambió. Esta tabla es un ejemplo."
         >
           <CrmRolesMatrix />
         </EditorialSection>
@@ -117,39 +106,39 @@ export default function CrmServicePage() {
         <EditorialSection
           marker="04"
           eyebrow="Decisión"
-          title="A medida sí. A medida no. Antes de gastar un euro."
-          lead="Nuestra primera respuesta no siempre es construir. A veces es 'reconfigurar lo que tenéis', y otras es 'cambiar de herramienta'. Solo recomendamos a medida cuando aporta de verdad."
+          title="Cuándo construir uno propio y cuándo no."
+          lead="A veces basta con reconfigurar el CRM que tienes, o con cambiar de programa. Lo miramos antes de proponerte nada."
         >
           <DecisionDuo
             yes={[
-              "El proceso comercial u operativo tiene demasiadas particularidades para un CRM estándar.",
-              "Necesitáis roles, permisos, trazabilidad y paneles específicos por equipo o estado.",
-              "La empresa quiere una visión a 3–5 años y una base propia para crecer.",
-              "La herramienta actual ya obliga a trabajar fuera del sistema con notas paralelas.",
+              "Tu proceso tiene fases o reglas que un CRM ya hecho no admite.",
+              "Necesitas permisos y paneles distintos por equipo o por estado.",
+              "El equipo ya trabaja fuera del sistema, con notas paralelas.",
+              "Quieres una base propia para los próximos años.",
             ]}
             no={[
-              "Un CRM estándar bien configurado cubre el 80%+ de la necesidad sin fricción seria.",
-              "La empresa todavía no tiene el proceso definido y busca resolverlo solo con software.",
-              "Solo necesitáis una implantación ligera de una herramienta comercial existente.",
-              "No hay intención de mantener ni evolucionar el sistema después del lanzamiento.",
+              "Un CRM ya hecho, bien configurado, cubre el 90 % de lo que necesitas.",
+              "El proceso aún no está definido.",
+              "Solo necesitas poner en marcha una herramienta comercial que ya existe.",
+              "Nadie va a mantener el sistema después.",
             ]}
           />
         </EditorialSection>
 
-        {/* ── 05 · Panel mockup por rol ── */}
+        {/* ── 05 · Panel por rol ── */}
         <EditorialSection
           marker="05"
           eyebrow="Vista por rol"
-          title="Lo que ve un manager. Lo que ve un comercial. Lo que ve un cliente."
+          title="Cada persona abre el sistema y ve su trabajo."
         >
           <CrmPanelMockup />
         </EditorialSection>
 
-        {/* ── 06 · Escenarios ── */}
+        {/* ── 06 · Situaciones ── */}
         <EditorialSection
           marker="06"
           eyebrow="Qué construimos"
-          title="CRM, intranet o extranet. La forma depende de tu operativa."
+          title="CRM, intranet o extranet, según tu operativa."
         >
           <ScenarioRows items={service.scenarios} />
         </EditorialSection>
@@ -158,33 +147,33 @@ export default function CrmServicePage() {
         <EditorialSection
           marker="07"
           eyebrow="Lo que tiene dentro"
-          title="Las piezas estándar de un sistema interno serio."
-          lead="No es un módulo más, ni una plantilla. Estas son las capas que diseñamos a medida — adaptadas a vuestro proceso, no a una arquitectura genérica."
+          title="Las piezas que puede llevar."
+          lead="Se eligen según tu proceso. No hacen falta todas, y se pueden añadir por fases."
         >
           <IntegrationStrip
             items={[
-              "Roles · permisos finos por entidad",
-              "Estados · workflows · aprobaciones",
-              "Auditoría · histórico de cambios",
-              "Paneles · vistas por rol",
-              "Búsqueda · filtros avanzados",
-              "Documentación · ficheros · firma",
-              "Notificaciones · alertas · email",
-              "Integraciones ERP · facturación",
-              "API REST propia",
-              "Exportaciones · informes",
-              "SSO · autenticación corporativa",
-              "App móvil opcional",
+              "Roles y permisos",
+              "Estados y aprobaciones",
+              "Historial de cambios",
+              "Paneles por rol",
+              "Búsqueda y filtros",
+              "Documentos y firma",
+              "Avisos por correo",
+              "Conexión con el ERP y la facturación",
+              "Conexión con otros programas",
+              "Informes y exportaciones",
+              "Acceso con la cuenta de empresa",
+              "App móvil",
             ]}
           />
         </EditorialSection>
 
-        {/* ── 08 · Adoption gotchas (signature único) ── */}
+        {/* ── 08 · Que se use (signature único) ── */}
         <EditorialSection
           marker="08"
-          eyebrow="Lo que decide la adopción"
-          title="Por qué algunos CRM a medida se abandonan en seis meses."
-          lead="Construir el sistema es el 60% del trabajo. El otro 40% es asegurar que la gente lo usa. Estos son los puntos donde se gana o se pierde la adopción."
+          eyebrow="Que se use"
+          title="Un CRM sirve si el equipo lo usa."
+          lead="Estos seis puntos se deciden antes y durante la construcción."
         >
           <CrmAdoptionGotchas />
         </EditorialSection>
@@ -193,9 +182,9 @@ export default function CrmServicePage() {
         <EditorialSection
           marker="09"
           eyebrow="Cómo trabajamos"
-          title="Modelo operativo primero. Software después."
+          title="Primero el modelo. Después el programa."
           variant="narrow"
-          lead="Cuatro fases. La primera no es 'recoger requisitos'. Es entender entidades, ciclos de vida y reglas de negocio. Si esto no está bien, el sistema no se adopta — y se queda como un cementerio digital."
+          lead="Lo primero es entender tus fichas, sus estados y sus reglas. Si eso está mal, el sistema no se usa."
         >
           <ProcessRail items={service.process} />
         </EditorialSection>
@@ -204,19 +193,19 @@ export default function CrmServicePage() {
         <EditorialSection
           marker="10"
           eyebrow="Qué incluye"
-          title="Lo que entregamos en el alcance acordado."
+          title="Lo que te queda cuando terminamos."
         >
           <DeliverableSheet
             items={service.deliverables}
-            footer="Y un repositorio limpio, formación al equipo, documentación operativa por rol, y la capacidad de ampliar el sistema con nuevos módulos sin tener que rehacerlo."
+            footer="El código, los datos y los accesos son tuyos desde el primer día. El sistema admite módulos nuevos sin rehacerlo."
           />
         </EditorialSection>
 
         {service.caseStudyIds.length > 0 && (
           <EditorialSection
             marker="11"
-            eyebrow="Resultados reales"
-            title="Adopción, trazabilidad y operativa que sí refleja el negocio."
+            eyebrow="Proyectos"
+            title="Qué había que resolver."
           >
             <CaseInline ids={service.caseStudyIds} />
           </EditorialSection>
@@ -224,9 +213,9 @@ export default function CrmServicePage() {
 
         <EditorialSection
           id="faq"
-          marker="12"
+          marker={service.caseStudyIds.length > 0 ? "12" : "11"}
           eyebrow="Preguntas frecuentes"
-          title="Lo que se pregunta antes de firmar."
+          title="Lo que conviene saber antes de firmar."
           variant="narrow"
         >
           <FaqList items={service.faqs} />
@@ -234,7 +223,7 @@ export default function CrmServicePage() {
 
         <EditorialSection
           eyebrow="Sigue por aquí"
-          title="Otros servicios que suelen ir de la mano."
+          title="Otros servicios que se combinan con este."
           variant="narrow"
         >
           <RelatedNav slugs={service.relatedServices} />
@@ -252,14 +241,15 @@ export default function CrmServicePage() {
           <Container>
             <EditorialFinalCta
               kicker="Antes de pedir presupuesto"
-              title="Validamos contigo si tu caso necesita un sistema propio."
-              body="30 minutos para mapear vuestro proceso, evaluar si un CRM estándar puede cubrirlo y, si la respuesta es no, definir una primera fase realista. Honesto, sin presión comercial."
+              title="Vemos si necesitas un sistema propio o te basta con un CRM ya hecho."
+              body="Son 30 minutos, sin coste. Repasamos tu proceso contigo. Si hace falta construir, te decimos por qué fase empezar."
+              local="Un CRM se entiende viendo vender. En Sevilla, la primera reunión puede ser en tu oficina, con tu equipo delante."
               secondaryHref="/servicios/automatizacion-integraciones"
               secondaryLabel="Ver automatización"
             />
           </Container>
         </section>
-      </main>
+      </ServicePage>
       <Footer />
     </>
   );

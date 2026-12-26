@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Container from "@/components/common/Container";
 import Button from "@/components/common/Button";
-import Logo from "@/components/common/Logo";
-import ThemeToggle from "@/components/experience/ThemeToggle";
+import Breadcrumbs from "@/components/marketing/Breadcrumbs";
 import Footer from "@/components/sections/Footer";
+import Header from "@/components/sections/Header";
 import Calculator from "./Calculator";
 import FeedbackForm from "./FeedbackForm";
 import { canonical, openGraphImage, titleTemplate } from "@/lib/seo";
@@ -49,7 +48,7 @@ const faqItems = [
   },
   {
     q: "¿Se guardan mis datos?",
-    a: "No. Los cálculos se hacen en tu navegador y no se almacenan datos personales.",
+    a: "No. Los cálculos se hacen en tu navegador y no salen de él. Solo guardamos lo que nos escribas en el formulario de errores, si lo envías.",
   },
 ];
 
@@ -62,7 +61,7 @@ const heroFacts = [
 const includedItems = [
   "Cuenta ajena, autónomo (directa o módulos) y pluriactividad.",
   "Escala general, ahorro y deducción 340 (2025).",
-  "Helpers para suministros y manutención.",
+  "Suministros y manutención del autónomo.",
 ];
 
 const methodItems = [
@@ -79,19 +78,19 @@ const feedbackItems = [
 
 const sourceLinks = [
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2024/11-determinacion-cuotas-gramen-impuesto/11_1-cuota-integra/11_1_1-base-liquidable-general/gravamen-estatal.html",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2024/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-estatal.html",
     label: "Escala estatal base general (IRPF 2024)",
   },
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2024/11-determinacion-cuotas-gramen-impuesto/11_1-cuota-integra/11_1_1-base-liquidable-general/gravamen-autonomico.html",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2024/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico.html",
     label: "Gravamen autonómico (CCAA)",
   },
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2024/11-determinacion-cuotas-gramen-impuesto/11_1-cuota-integra/11_1_2-base-liquidable-ahorro/gravamen-base-liquidable-ahorro.html",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2024/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-ahorro/gravamen-estatal.html",
     label: "Escala ahorro IRPF 2024",
   },
   {
-    href: "https://www.boe.es/buscar/act.php?id=BOE-A-2024-27403",
+    href: "https://www.boe.es/buscar/act.php?id=BOE-A-2024-26694",
     label: "Cambio 2025 ahorro (Ley 7/2024)",
   },
   {
@@ -99,11 +98,11 @@ const sourceLinks = [
     label: "Reducción rendimientos trabajo",
   },
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2024/7-cumplimentacion-irpf/7_4-rendimientos-actividades-economicas/7_4_2-regimen-estimacion-directa/7_4_2_2-rendimiento-neto-calculado-conforme-art-30/estimacion-directa-simplificada.html",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2024/c07-rendimientos-actividades-economicas-estimacion-directa/cuadro-resumen.html",
     label: "Estimación directa simplificada",
   },
   {
-    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2019/7-cumplimentacion-irpf/7_4-rendimientos-actividades-economicas/7_4_2-regimen-estimacion-directa/7_4_2_3-gastos-fiscalmente-deducibles/suministros.html",
+    href: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2024/7-cumplimentacion-irpf/7_4-rendimientos-actividades-economicas/7_4_2-regimen-estimacion-directa/7_4_2_3-gastos-fiscalmente-deducibles/suministros.html",
     label: "Suministros vivienda autónomo",
   },
   {
@@ -149,28 +148,14 @@ export default function CalculatorPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appLd) }} />
+      <Header />
       <main id="contenido" className="bg-page">
-
-      {/* Barra superior */}
-      <div className="border-b border-line">
-        <Container>
-          <div className="flex flex-wrap items-center justify-between gap-4 py-5">
-            <Link href="/" aria-label="Ir a inicio" className="inline-flex items-center">
-              <Logo className="origin-left" />
-            </Link>
-            <div className="flex flex-wrap items-center gap-3">
-              <ThemeToggle />
-              <Button as="a" href="/labs" variant="ghost" size="sm">Volver a Labs</Button>
-              <Button as="a" href="/#contacto" variant="primary" size="sm">Hablar con Qubelia</Button>
-            </div>
-          </div>
-        </Container>
-      </div>
 
       {/* Hero */}
       <section className="border-b border-line">
-        <Container>
-          <div className="grid gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:py-24">
+        <Container className="pt-14 sm:pt-16">
+          <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Labs", href: "/labs" }, { label: "Calculadora de IRPF" }]} />
+          <div className="grid gap-12 pb-16 sm:pb-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:pb-24">
             <div>
               <p className="section-tag">Herramienta gratuita</p>
 

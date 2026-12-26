@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { getServices, type ServiceSlug } from "@/content/services";
+import { priceRange, weeksRange } from "@/content/prices";
+import { getService, type ServiceSlug, type ServiceStep } from "@/content/services";
 
 /**
  * ServicesHubBlocks — bloques únicos para /servicios.
- * No es la suma de cards genéricas: es un hub de decisión.
  * Server Components.
  */
 
@@ -16,55 +16,42 @@ const LABEL = "text-[11px] font-semibold uppercase tracking-[0.14em] text-mute";
 type Signature = {
   slug: ServiceSlug;
   signature: string;
-  cuando: string;
-  noCuando: string;
-  primeraEntrega: string;
-  inversion: string;
+  yes: string;
+  no: string;
 };
 
 const SIGNATURES: Signature[] = [
   {
     slug: "software-a-medida",
-    signature: "Sistema operativo propio",
-    cuando: "Un SaaS no encaja en tu proceso crítico",
-    noCuando: "Un SaaS cubre el 90% del proceso",
-    primeraEntrega: "4–8 semanas",
-    inversion: "desde 8k €",
+    signature: "Un programa propio",
+    yes: "Un proceso importante no cabe en ningún programa ya hecho.",
+    no: "Uno ya hecho cubre el 90 % de lo que necesitas.",
   },
   {
     slug: "web-a-medida",
-    signature: "Web rápida que posiciona",
-    cuando: "La web es pieza comercial real",
-    noCuando: "Solo necesitas una landing temporal",
-    primeraEntrega: "4–6 semanas",
-    inversion: "8–25k €",
+    signature: "Rápida y fácil de ampliar",
+    yes: "La web es parte de cómo vendes.",
+    no: "Solo necesitas una página temporal.",
   },
   {
     slug: "automatizacion-integraciones",
-    signature: "Sistemas que ya hablan",
-    cuando: "Hay 5+ herramientas que no se hablan",
-    noCuando: "Es un solo flujo simple sin recorrido",
-    primeraEntrega: "2–4 semanas",
-    inversion: "5–25k €",
+    signature: "Los programas que ya usas, conectados",
+    yes: "El mismo dato se copia a mano de un programa a otro.",
+    no: "Es un solo flujo sencillo: te basta con una herramienta como Make.",
   },
   {
     slug: "crm-intranet-a-medida",
-    signature: "Modelo de datos vuestro",
-    cuando: "Hay notas, Excel y reglas en cabezas",
-    noCuando: "HubSpot bien configurado cubre el 80%",
-    primeraEntrega: "8–14 semanas",
-    inversion: "30–120k €",
+    signature: "Tus fases, tus permisos y tus reglas",
+    yes: "El equipo trabaja con notas y Excel, fuera del CRM.",
+    no: "Un CRM ya hecho, bien configurado, te basta.",
   },
 ];
 
 export function ServicesComparison() {
-  const services = getServices();
-  const byId = (slug: ServiceSlug) => services.find((s) => s.slug === slug)!;
-
   return (
     <div className="grid grid-cols-1 gap-px border border-line bg-line md:grid-cols-2 lg:grid-cols-4">
       {SIGNATURES.map((sig, i) => {
-        const s = byId(sig.slug);
+        const s = getService(sig.slug);
         return (
           <Link
             key={sig.slug}
@@ -72,12 +59,9 @@ export function ServicesComparison() {
             className="group flex animate-fade-up flex-col bg-page p-6 transition-colors duration-200 hover:bg-surface sm:p-7"
             style={{ animationDelay: `${i * 80}ms` }}
           >
-            <div className="flex items-baseline gap-3">
-              <span className="text-2xl font-light leading-none tabular-nums tracking-tight text-faint">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className={LABEL}>{s.eyebrow}</span>
-            </div>
+            <span className="text-2xl font-light leading-none tabular-nums tracking-tight text-faint">
+              {String(i + 1).padStart(2, "0")}
+            </span>
 
             <h3 className="mt-4 text-lg font-semibold leading-tight tracking-tight text-ink transition-colors duration-200 group-hover:text-brand sm:text-xl">
               {s.shortTitle}
@@ -86,26 +70,20 @@ export function ServicesComparison() {
 
             <dl className="mt-6 flex-1 space-y-4 text-[13px]">
               <div>
-                <dt className={LABEL}>Cuando</dt>
-                <dd className="mt-1 leading-relaxed text-soft">{sig.cuando}</dd>
+                <dt className={LABEL}>Cuándo sí</dt>
+                <dd className="mt-1 leading-relaxed text-soft">{sig.yes}</dd>
               </div>
               <div>
-                <dt className={LABEL}>No cuando</dt>
-                <dd className="mt-1 leading-relaxed text-mute">{sig.noCuando}</dd>
+                <dt className={LABEL}>Cuándo no</dt>
+                <dd className="mt-1 leading-relaxed text-mute">{sig.no}</dd>
               </div>
-              <div className="grid grid-cols-2 gap-4 border-t border-line pt-4">
-                <div>
-                  <dt className={LABEL}>1ª entrega</dt>
-                  <dd className="mt-1 text-sm font-semibold text-ink">
-                    {sig.primeraEntrega}
-                  </dd>
-                </div>
-                <div>
-                  <dt className={LABEL}>Inversión</dt>
-                  <dd className="mt-1 text-sm font-semibold text-ink">
-                    {sig.inversion}
-                  </dd>
-                </div>
+              <div className="flex items-baseline justify-between gap-3 border-t border-line pt-4">
+                <dt className={LABEL}>{sig.slug === "software-a-medida" ? "1.er módulo" : "Precio"}</dt>
+                <dd className="whitespace-nowrap text-sm font-semibold text-ink">{priceRange(sig.slug)}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className={LABEL}>1.ª entrega</dt>
+                <dd className="text-sm font-semibold text-ink">{weeksRange(sig.slug)}</dd>
               </div>
             </dl>
 
@@ -133,40 +111,36 @@ export function ServicesComparison() {
    ──────────────────────────────────────────────────────────────── */
 
 export function ServicesTriage() {
-  const rows: Array<{
-    symptom: string;
-    leads: string;
-    service: { slug: ServiceSlug; label: string };
-  }> = [
+  const rows: Array<{ symptom: string; means: string; slug: ServiceSlug }> = [
     {
-      symptom: "Excel, notas en Slack, reglas en cabezas",
-      leads: "Vuestra operativa depende de personas concretas",
-      service: { slug: "crm-intranet-a-medida", label: "CRM/Intranet a medida" },
+      symptom: "El mismo dato entra a mano en dos sitios.",
+      means: "Tus programas no se hablan.",
+      slug: "automatizacion-integraciones",
     },
     {
-      symptom: "Web vieja, lenta, no aparece en Google",
-      leads: "Demanda B2B con intención de compra real",
-      service: { slug: "web-a-medida", label: "Web a medida" },
+      symptom: "Hay Excel, notas en el chat y reglas que solo conoce una persona.",
+      means: "La operativa no vive en ningún sistema.",
+      slug: "crm-intranet-a-medida",
     },
     {
-      symptom: "Datos que entran a mano en dos sitios",
-      leads: "Equipo pierde horas en tareas repetitivas",
-      service: { slug: "automatizacion-integraciones", label: "Automatización" },
+      symptom: "Pagas licencias y sigues trabajando con Excel.",
+      means: "El programa te obliga a trabajar a su manera.",
+      slug: "software-a-medida",
     },
     {
-      symptom: "SaaS obliga a torcer el proceso",
-      leads: "Pagáis licencias y aún así trabajáis con Excel paralelo",
-      service: { slug: "software-a-medida", label: "Software a medida" },
+      symptom: "Tus clientes llaman para saber cómo va lo suyo.",
+      means: "Falta un portal donde lo vean ellos.",
+      slug: "software-a-medida",
     },
     {
-      symptom: "Tickets de soporte repiten lo mismo",
-      leads: "Volumen alto de clasificación o extracción manual",
-      service: { slug: "automatizacion-integraciones", label: "Automatización · IA" },
+      symptom: "La web es lenta, antigua o no aparece en Google.",
+      means: "La web ya no ayuda a vender.",
+      slug: "web-a-medida",
     },
     {
-      symptom: "Cliente externo necesita ver su zona",
-      leads: "Portal de cliente con permisos por rol y entidad",
-      service: { slug: "crm-intranet-a-medida", label: "CRM/Intranet a medida" },
+      symptom: "El equipo clasifica correos o documentos uno a uno.",
+      means: "Hay repetición que se puede automatizar.",
+      slug: "automatizacion-integraciones",
     },
   ];
 
@@ -174,14 +148,14 @@ export function ServicesTriage() {
     <div className="border border-line">
       <div className="hidden border-b border-line bg-surface md:grid md:grid-cols-12">
         <div className="col-span-5 px-5 py-3">
-          <span className={LABEL}>Si te suena esto…</span>
+          <span className={LABEL}>Si te pasa esto</span>
         </div>
         <div className="col-span-4 px-5 py-3">
           <span className={LABEL}>Suele indicar</span>
         </div>
         <div className="col-span-3 px-5 py-3">
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
-            Servicio recomendado
+            Servicio
           </span>
         </div>
       </div>
@@ -197,15 +171,15 @@ export function ServicesTriage() {
               <span className="text-sm font-medium text-ink">{r.symptom}</span>
             </div>
             <div className="md:col-span-4 md:px-5 md:py-5">
-              <span className="text-sm leading-relaxed text-mute">{r.leads}</span>
+              <span className="text-sm leading-relaxed text-mute">{r.means}</span>
             </div>
             <div className="md:col-span-3 md:bg-surface md:px-5 md:py-5">
               <Link
-                href={`/servicios/${r.service.slug}`}
+                href={getService(r.slug).href}
                 className="group inline-flex items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-brand"
               >
                 <span className="border-b border-line-strong transition-colors group-hover:border-brand">
-                  {r.service.label}
+                  {getService(r.slug).shortTitle}
                 </span>
                 <svg
                   className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
@@ -232,7 +206,7 @@ export function HubFitPanels({ yes, no }: { yes: string[]; no: string[] }) {
       <div className="animate-fade-up bg-page p-6 sm:p-8">
         <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
           <span aria-hidden className="inline-block h-px w-3 bg-brand" />
-          Cuando encajamos
+          Cuándo encajamos
         </div>
         <ul className="mt-5 divide-y divide-line">
           {yes.map((it) => (
@@ -249,7 +223,7 @@ export function HubFitPanels({ yes, no }: { yes: string[]; no: string[] }) {
       <div className="animate-fade-up bg-surface p-6 delay-100 sm:p-8">
         <div className={`flex items-center gap-2 ${LABEL}`}>
           <span aria-hidden className="inline-block h-px w-3 bg-line-strong" />
-          Cuando no
+          Cuándo no
         </div>
         <ul className="mt-5 divide-y divide-line">
           {no.map((it) => (
@@ -269,11 +243,7 @@ export function HubFitPanels({ yes, no }: { yes: string[]; no: string[] }) {
 /* ────────────────────────────────────────────────────────────────
    PROCESS TIMELINE — version server
    ──────────────────────────────────────────────────────────────── */
-export function HubProcessTimeline({
-  items,
-}: {
-  items: Array<{ step: string; title: string; description: string }>;
-}) {
+export function HubProcessTimeline({ items }: { items: ServiceStep[] }) {
   return (
     <ol className="grid grid-cols-1 divide-y divide-line border-y border-line lg:grid-cols-4 lg:divide-x lg:divide-y-0">
       {items.map((step, i) => (

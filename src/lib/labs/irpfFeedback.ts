@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isEmail } from "@/lib/utils";
 
 const categoryOptions = ["calculo", "datos", "ui", "otro"] as const;
 const stepOptions = ["A", "B", "C", "D", "E", "unknown"] as const;
@@ -20,13 +21,11 @@ export const irpfFeedbackSchema = z
   })
   .superRefine((value, ctx) => {
     const email = value.email?.trim();
-    if (email) {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "El email no es válido", path: ["email"] });
-      }
-      if (!value.consent) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Debes aceptar la política de privacidad", path: ["consent"] });
-      }
+    if (email && !isEmail(email)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "El email no es válido", path: ["email"] });
+    }
+    if ((email || value.name?.trim()) && !value.consent) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Debes aceptar la política de privacidad", path: ["consent"] });
     }
   });
 

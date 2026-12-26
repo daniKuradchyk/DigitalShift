@@ -16,7 +16,7 @@ export function canonical(path: string) {
 
 /** Imagen de marca para redes sociales (1200x630). */
 export function openGraphImage(path = "/media/og-qubelia.jpg") {
-  return [{ url: absoluteUrl(path), width: 1200, height: 630, alt: SITE_NAME }];
+  return [{ url: absoluteUrl(path), width: 1200, height: 630, alt: `${SITE_NAME}: software a medida para empresas, desde Sevilla` }];
 }
 
 export function buildMetadata({

@@ -25,7 +25,7 @@ export async function generateMetadata({ searchParams }: { searchParams: any }):
       ...buildMetadata({
         title: "Buscar en Qubelia",
         description:
-          "Busca entre servicios de software a medida, artículos del blog, herramientas gratuitas y recursos sobre automatización, CRM e integraciones para empresas B2B.",
+          "Busca en los servicios, el blog, las herramientas gratuitas y las zonas donde trabajamos.",
         path: "/buscar",
       }),
       robots: { index: false, follow: true },
@@ -53,7 +53,7 @@ export default async function SearchPage({ searchParams }: { searchParams: any }
       ]}
       eyebrow="Búsqueda"
       title={q ? `Resultados para "${q}"` : "Buscar en Qubelia"}
-      description="Búsqueda sobre servicios, artículos del blog, herramientas gratuitas y zonas de trabajo."
+      description="En los servicios, el blog, las herramientas gratuitas y las zonas donde trabajamos."
       aside={
         <>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Sugerencias</p>

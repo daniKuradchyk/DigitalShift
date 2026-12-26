@@ -1,77 +1,27 @@
 [
   {
     "slug": "roi-automatizacion",
-    "title": "Calculadora de ROI de automatización",
-    "desc": "Calcula en 2 minutos el ahorro potencial de automatizar un proceso: coste actual, horas recuperables y payback estimado.",
-    "status": "disponible",
-    "cta": "Calcular ROI",
-    "tags": [
-      "automatización",
-      "roi",
-      "operaciones",
-      "costes"
-    ]
+    "title": "Calculadora de ROI de automatización de procesos",
+    "desc": "Cuánto te cuesta hoy un proceso manual, cuántas horas liberas al automatizarlo y en cuántos meses recuperas la inversión.",
+    "cta": "Calcular ROI"
   },
   {
     "slug": "calculadora-coste-software",
-    "title": "Calculadora de coste de software",
-    "desc": "Estima rango de presupuesto, horas, plazo y equipo según alcance, módulos, integraciones y nivel técnico.",
-    "status": "disponible",
-    "cta": "Estimar coste",
-    "tags": [
-      "software",
-      "estimación",
-      "presupuesto",
-      "producto"
-    ]
+    "title": "Calculadora de coste de software a medida",
+    "desc": "Horas, euros y semanas de trabajo de un software a medida, según el tipo de proyecto, los usuarios y los programas que haya que conectar.",
+    "cta": "Estimar coste"
   },
   {
     "slug": "analisis-gratis",
     "title": "Análisis gratuito de tu negocio",
-    "desc": "Detecta puntos flojos y recibe un plan de 30-90 días en minutos.",
-    "status": "disponible",
-    "cta": "Analizar ahora",
-    "tags": [
-      "digitalización",
-      "pymes",
-      "operaciones",
-      "ventas",
-      "web"
-    ]
+    "desc": "Completa diez pasos cortos sobre tu negocio y mira qué conviene arreglar primero.",
+    "cta": "Analizar ahora"
   },
   {
     "slug": "calculadora-irpf-autonomos",
     "title": "Estimador de cuota IRPF",
-    "desc": "Simula la cuota diferencial anual según ingresos, gastos deducibles, cuotas y retenciones.",
+    "desc": "Estima lo que te saldrá a pagar o a devolver en la declaración de la renta.",
     "href": "/herramientas/calculadora-irpf",
-    "status": "disponible",
-    "cta": "Calcular ahora",
-    "tags": [
-      "finanzas",
-      "autónomos",
-      "fiscalidad"
-    ]
-  },
-  {
-    "slug": "generador-brief-proyecto",
-    "title": "Generador de brief de proyecto",
-    "desc": "Define objetivos, alcance, riesgos y métricas en minutos. Exporta a PDF o Notion.",
-    "status": "en camino",
-    "cta": "Generar brief",
-    "tags": [
-      "producto",
-      "planificación"
-    ]
-  },
-  {
-    "slug": "checklist-rgpd-basico",
-    "title": "Checklist RGPD para webs y apps",
-    "desc": "Lista práctica de cumplimiento básico para empezar sin sustos. Incluye cookies y formularios.",
-    "status": "en camino",
-    "cta": "Revisar checklist",
-    "tags": [
-      "legal",
-      "rgpd"
-    ]
+    "cta": "Calcular ahora"
   }
 ]

@@ -1,8 +1,7 @@
 /**
- * Contenido de la home.
- * Las cifras y condiciones son las que ya publicaba la web (faqs.ts,
- * proof.ts, contact.ts); el titular viene de la idea original de la marca.
+ * Contenido de la home. Precios y plazos salen de prices.ts; el titular viene de la idea original de la marca.
  */
+import { FULL_PROJECT_FROM, PRICES, euros, priceBetween, weeksRange } from "./prices";
 
 export const NBSP = " ";
 
@@ -11,11 +10,16 @@ export const HERO = {
   kicker: ["Software a medida", "Automatización", "Sistemas internos"],
   title: ["Cada pieza,", "en su sitio."],
   lead: "Conectamos procesos, herramientas y personas con software que encaja en tu empresa.",
-  cta: "Agendar diagnóstico",
+  cta: "Pedir diagnóstico",
 } as const;
 
 export const MANIFESTO =
   "Las empresas crecen más deprisa que sus herramientas. Nosotros construimos las que faltan: sistemas internos, automatizaciones e integraciones hechos a la medida de cómo trabaja tu equipo.";
+
+export const BASE = {
+  text: "Qubelia es una empresa de software a medida con base en Sevilla. Atendemos a empresas de toda España.",
+  link: { label: "Software a medida en Sevilla", href: "/area/sevilla" },
+} as const;
 
 export const SERVICES = [
   {
@@ -81,20 +85,22 @@ export const WORK = [
   },
 ] as const;
 
+const MODULE = PRICES["software-a-medida"];
+
 export const TERMS = [
   {
     k: "Plazo",
-    prefix: "4–",
-    value: 8,
+    prefix: `${MODULE.weeks[0]}–`,
+    value: MODULE.weeks[1],
     suffix: `${NBSP}semanas`,
-    d: "Hasta la primera entrega en producción. Un proyecto completo, de tres a seis meses.",
+    d: `Hasta la primera entrega de un software a medida. Conectar dos programas, ${weeksRange("automatizacion-integraciones")}. Un CRM, ${weeksRange("crm-intranet-a-medida")}. Un proyecto completo, de tres a seis meses.`,
   },
   {
     k: "Inversión",
     prefix: "Desde ",
-    value: 8000,
+    value: PRICES["automatizacion-integraciones"].from,
     suffix: `${NBSP}€`,
-    d: `Un primer módulo, entre 8.000 y 20.000${NBSP}€. Proyectos completos, a partir de 20.000${NBSP}€.`,
+    d: `Automatizar un proceso o conectar dos programas. Un primer módulo de software, ${priceBetween("software-a-medida")}. Un proyecto completo, a partir de ${euros(FULL_PROJECT_FROM)}.`,
   },
   {
     k: "Propiedad",
@@ -105,15 +111,15 @@ export const TERMS = [
   },
   {
     k: "Continuidad",
-    prefix: "SLA de ",
+    prefix: "",
     value: 4,
     suffix: `${NBSP}horas`,
-    d: "Para incidencias críticas en mantenimiento. O formación a tu equipo para llevarlo sin nosotros.",
+    d: "Para responder a una incidencia crítica, si contratas el mantenimiento. O formamos a tu equipo para llevarlo sin nosotros.",
   },
 ] as const;
 
 export const METHOD = [
-  { title: "Diagnóstico", text: "Proceso, riesgos y puntos de fricción. Qué merece construirse y qué no." },
+  { title: "Estudio del proceso", text: "Cómo trabajas hoy, dónde se pierde el tiempo y qué merece construirse." },
   { title: "Alcance cerrado", text: "Módulos, integraciones y prioridades antes de escribir una línea." },
   { title: "Entregas quincenales", text: "Cada quince días, una demostración de lo construido." },
   { title: "Producción", text: "Acompañamos el arranque y medimos el uso." },
@@ -122,23 +128,23 @@ export const METHOD = [
 /* Herramientas de Labs que se enseñan en la home (las tres que ya están publicadas). */
 export const TOOLS = [
   {
-    title: "Calculadora de ROI de automatización",
+    title: "Calculadora de ROI de automatización de procesos",
     text: "Coste actual, horas recuperables y plazo de retorno de automatizar un proceso.",
     href: "/labs/roi-automatizacion",
   },
   {
-    title: "Calculadora de coste de software",
-    text: "Rango de presupuesto, horas, plazo y equipo según alcance e integraciones.",
+    title: "Calculadora de coste de software a medida",
+    text: "Horas, euros y semanas de trabajo según el tipo de proyecto y los programas que haya que conectar.",
     href: "/labs/calculadora-coste-software",
   },
   {
     title: "Análisis de tu negocio",
-    text: "Un autodiagnóstico de la operativa digital con un plan de 30 a 90 días.",
+    text: "Un autodiagnóstico de la operativa digital con un plan de 90 días.",
     href: "/labs/analisis-gratis",
   },
 ] as const;
 
 export const CTA = {
   title: "Pongamos la primera pieza en su sitio.",
-  lead: `Cuéntanos qué proceso te frena. Una primera conversación de 30${NBSP}minutos, sin coste, y respuesta en 24${NBSP}horas laborables.`,
+  lead: `Cuéntanos qué proceso te frena. El diagnóstico es una primera conversación de 30${NBSP}minutos, sin coste. Respondemos en 24${NBSP}horas laborables.`,
 } as const;

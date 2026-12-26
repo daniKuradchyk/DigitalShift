@@ -1,121 +1,103 @@
 "use client";
 
-import React, { useMemo, useState, useEffect, useRef } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Button from "@/components/common/Button";
 import { useCookieConsent } from "@/components/cookies/CookieConsentProvider";
+import { Counter, MotionRoot } from "@/components/experience/motion";
+import { CONTACT } from "@/config/contact";
 import { trackEvent } from "@/lib/analytics";
 import {
+  AREA_LABELS,
+  AUDIT_AREAS,
+  GOAL_LABELS,
+  LEVEL_LABELS,
+  VERTICAL_LABELS,
   auditSubmissionSchema,
   calculateAuditResult,
   scoreBucket,
-  INDUSTRY_BENCHMARKS,
   type AuditAnswers,
   type AuditContact,
   type AuditGoal,
   type AuditResult,
   type AuditVertical,
   type WeakPoint,
-  type QuickWin,
   type Opportunity,
 } from "@/lib/labs/audit";
 // @react-pdf/renderer (pdfkit + yoga-layout, ~526 kB gz) se carga bajo demanda dentro
-// de handlePdfDownload: sólo lo descarga quien pulsa "Descargar informe PDF".
+// de handlePdfDownload: sólo lo descarga quien pulsa "Descargar en PDF".
 
 // ── Step definitions ───────────────────────────────────────────────────────────
 
-const steps = [
-  { id: "1",  title: "Perfil",           summary: "Tipo y tamaño de negocio" },
-  { id: "2",  title: "Presencia Digital", summary: "Web, SEO y marca" },
-  { id: "3",  title: "Marketing",         summary: "Captación y canales" },
-  { id: "4",  title: "Ventas",            summary: "Pipeline y seguimiento" },
-  { id: "5",  title: "Operaciones",       summary: "Procesos y automatización" },
-  { id: "6",  title: "Clientes",          summary: "Retención y satisfacción" },
-  { id: "7",  title: "Datos e IA",        summary: "KPIs, reporting e inteligencia" },
-  { id: "8",  title: "Finanzas",          summary: "Margen, cashflow y pricing" },
-  { id: "9",  title: "Seguridad",         summary: "Compliance y riesgos" },
-  { id: "10", title: "Informe",           summary: "Recibir por email (opcional)" },
-  { id: "11", title: "Resultado",         summary: "Diagnóstico completo" },
-] as const;
+const STEPS = [
+  { title: "Tu negocio",            text: "Elige una opción en cada grupo. El sector decide cuánto pesa cada área en la puntuación." },
+  { title: AREA_LABELS.digital,     text: "Tu web, tu sitio en Google y tu marca. Cada pregunta trae una respuesta marcada. Cámbiala si no es la tuya." },
+  { title: AREA_LABELS.acquisition, text: "Cómo te llegan los clientes nuevos y cuántos son." },
+  { title: AREA_LABELS.sales,       text: "Qué pasa desde la primera consulta hasta el cobro." },
+  { title: AREA_LABELS.operations,  text: "Cómo se hace el trabajo, qué se repite y qué falla." },
+  { title: AREA_LABELS.customers,   text: "Cómo cuidas a los clientes que ya tienes." },
+  { title: AREA_LABELS.data,        text: "Qué números miras y cómo decides." },
+  { title: AREA_LABELS.finance,     text: "Márgenes, caja y precios." },
+  { title: AREA_LABELS.risk,        text: "Copias, accesos y protección de datos." },
+  { title: "Tu informe",            text: "Ya puedes ver el resultado y descargarlo en PDF. No hace falta que dejes tus datos." },
+];
+const CONTACT_STEP = STEPS.length - 1;
+const RESULT_STEP = STEPS.length;
 
-// ── Vertical / Goal / option labels ───────────────────────────────────────────
+// ── Vertical / Goal options ───────────────────────────────────────────────────
 
-const VERTICAL_CONFIG: Array<{ value: AuditVertical; label: string; desc: string }> = [
-  { value: "local",        label: "Pyme local",           desc: "Negocio local con foco en zona geográfica" },
-  { value: "ecommerce",    label: "E-commerce",           desc: "Ventas online, pedidos y logística" },
-  { value: "despacho",     label: "Despacho profesional", desc: "Servicios legales, contables o consultoría" },
-  { value: "clinica",      label: "Clínica / Salud",      desc: "Centros médicos, dentales, fisioterapia" },
-  { value: "restaurante",  label: "Restauración",         desc: "Restaurantes, bares y hostelería" },
-  { value: "saas",         label: "SaaS / Tech",          desc: "Software, apps y productos digitales" },
-  { value: "inmobiliaria", label: "Inmobiliaria",         desc: "Agencias, promotoras y gestión de activos" },
-  { value: "educacion",    label: "Educación",            desc: "Academias, formación y e-learning" },
+const VERTICAL_CONFIG: Array<{ value: AuditVertical; desc: string }> = [
+  { value: "local",        desc: "Comercio o servicio que vive de su zona" },
+  { value: "ecommerce",    desc: "Venta por internet, pedidos y envíos" },
+  { value: "despacho",     desc: "Abogados, asesorías y consultoras" },
+  { value: "clinica",      desc: "Centros médicos, dentales o de fisioterapia" },
+  { value: "restaurante",  desc: "Restaurantes, bares y hostelería" },
+  { value: "saas",         desc: "Programas, aplicaciones y productos digitales" },
+  { value: "inmobiliaria", desc: "Agencias, promotoras y gestión de inmuebles" },
+  { value: "educacion",    desc: "Academias, formación y cursos en línea" },
 ];
 
-const GOAL_CONFIG: Array<{ value: AuditGoal; label: string; desc: string }> = [
-  { value: "captar-leads",    label: "Captar más leads",     desc: "Aumentar el volumen de clientes potenciales" },
-  { value: "vender-mas",      label: "Vender más",           desc: "Mejorar conversión y ticket medio" },
-  { value: "ahorrar-tiempo",  label: "Ahorrar tiempo",       desc: "Eliminar tareas manuales y ganar eficiencia" },
-  { value: "reducir-errores", label: "Reducir errores",      desc: "Aumentar calidad y consistencia operativa" },
-  { value: "mejorar-control", label: "Mejorar control",      desc: "Más visibilidad y datos para decidir mejor" },
-  { value: "escalar",         label: "Escalar el negocio",   desc: "Crecer sin aumentar costes en la misma proporción" },
-  { value: "digitalizar",     label: "Digitalizar procesos", desc: "Llevar el negocio al siguiente nivel tecnologico" },
+const GOAL_CONFIG: Array<{ value: AuditGoal; desc: string }> = [
+  { value: "captar-leads",    desc: "Que pregunte más gente por lo que ofreces" },
+  { value: "vender-mas",      desc: "Cerrar más ventas o de más importe" },
+  { value: "ahorrar-tiempo",  desc: "Quitar tareas manuales" },
+  { value: "reducir-errores", desc: "Menos fallos y menos trabajo repetido" },
+  { value: "mejorar-control", desc: "Ver cómo va el negocio y decidir con datos" },
+  { value: "escalar",         desc: "Atender a más clientes sin que los costes suban igual" },
+  { value: "digitalizar",     desc: "Pasar del papel y las hojas sueltas a un sistema" },
 ];
-
-const VERTICAL_LABELS: Record<AuditVertical, string> = Object.fromEntries(
-  VERTICAL_CONFIG.map(v => [v.value, v.label])
-) as Record<AuditVertical, string>;
-const GOAL_LABELS: Record<AuditGoal, string> = Object.fromEntries(
-  GOAL_CONFIG.map(g => [g.value, g.label])
-) as Record<AuditGoal, string>;
 
 // ── Radar chart ───────────────────────────────────────────────────────────────
-
-const RADAR_AREAS: Array<{ key: keyof Omit<typeof AREA_LABELS, never>; label: string }> = [
-  { key: "digital",     label: "Digital" },
-  { key: "acquisition", label: "Captación" },
-  { key: "sales",       label: "Ventas" },
-  { key: "operations",  label: "Operaciones" },
-  { key: "customers",   label: "Clientes" },
-  { key: "data",        label: "Datos" },
-  { key: "finance",     label: "Finanzas" },
-  { key: "risk",        label: "Seguridad" },
-] as const;
-
-const AREA_LABELS = {
-  digital: "Digital", acquisition: "Captación", sales: "Ventas", operations: "Operaciones",
-  customers: "Clientes", data: "Datos", finance: "Finanzas", risk: "Seguridad",
-};
-
-type RadarScores = Partial<Record<keyof typeof AREA_LABELS, number>>;
 
 function radarPt(score: number, i: number, n: number, r: number, cx: number, cy: number) {
   const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
   return { x: cx + (score / 100) * r * Math.cos(angle), y: cy + (score / 100) * r * Math.sin(angle) };
 }
 
-function RadarChart({ scores, benchmarks }: { scores: RadarScores; benchmarks: Record<string, number> }) {
-  const n = RADAR_AREAS.length;
+/** `answered`: cuántas áreas están ya contestadas. Las demás se quedan a cero. */
+function RadarChart({ result, answered = AUDIT_AREAS.length }: { result: AuditResult; answered?: number }) {
+  const n = AUDIT_AREAS.length;
   const cx = 80, cy = 82, r = 52, lr = 70;
   const toPoly = (vals: number[]) => vals.map((s, i) => { const p = radarPt(s, i, n, r, cx, cy); return `${p.x},${p.y}`; }).join(" ");
   const gridLines = [25, 50, 75, 100];
-  const benchVals = RADAR_AREAS.map(a => benchmarks[a.key] ?? 50);
-  const scoreVals = RADAR_AREAS.map(a => scores[a.key] ?? 0);
+  const benchVals = AUDIT_AREAS.map(a => result.report.benchmarks[a]);
+  const scoreVals = AUDIT_AREAS.map((a, i) => (i < answered ? result.scores[a] : 0));
   // Colores con las variables del tema: el radar se lee en Día y en Noche.
   // El viewBox deja margen a los rótulos: con «0 0 160 164» los laterales (Finanzas, Ventas) salían cortados.
   // Al ser más ancho todo se dibuja más pequeño, así que el cuerpo de los rótulos sube de 7.5 a 9.5 para leerse igual.
   return (
-    <svg viewBox="-22 -5 204 174" className="w-full" aria-hidden>
+    <svg viewBox="-22 -5 204 174" className="mx-auto w-full max-w-64" aria-hidden>
       {gridLines.map(g => <polygon key={g} points={toPoly(Array(n).fill(g))} fill="none" stroke="var(--line)" strokeWidth="0.7" />)}
-      {RADAR_AREAS.map((_, i) => { const p = radarPt(100, i, n, r, cx, cy); return <line key={i} x1={cx} y1={cy} x2={p.x} y2={p.y} stroke="var(--line)" strokeWidth="0.7" />; })}
+      {AUDIT_AREAS.map((_, i) => { const p = radarPt(100, i, n, r, cx, cy); return <line key={i} x1={cx} y1={cy} x2={p.x} y2={p.y} stroke="var(--line)" strokeWidth="0.7" />; })}
       <polygon points={toPoly(benchVals)} fill="none" stroke="var(--line-strong)" strokeWidth="1" strokeDasharray="2,2" />
       <polygon points={toPoly(scoreVals)} fill="var(--brand)" fillOpacity="0.12" stroke="var(--brand)" strokeWidth="1.5" />
       {scoreVals.map((s, i) => { const p = radarPt(s, i, n, r, cx, cy); return <circle key={i} cx={p.x} cy={p.y} r={s > 0 ? 2.5 : 0} fill="var(--brand)" />; })}
-      {RADAR_AREAS.map((a, i) => {
+      {AUDIT_AREAS.map((a, i) => {
         const p = radarPt(115, i, n, lr, cx, cy);
         return (
-          <text key={a.key} x={p.x} y={p.y} textAnchor="middle" dominantBaseline="middle"
+          <text key={a} x={p.x} y={p.y} textAnchor="middle" dominantBaseline="middle"
             fontSize="9.5" fill="var(--mute)" fontFamily="system-ui,sans-serif" fontWeight="500">
-            {a.label}
+            {AREA_LABELS[a]}
           </text>
         );
       })}
@@ -123,31 +105,7 @@ function RadarChart({ scores, benchmarks }: { scores: RadarScores; benchmarks: R
   );
 }
 
-// ── Score display ──────────────────────────────────────────────────────────────
-
-function AnimatedCounter({ target }: { target: number }) {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (!target) return;
-    setCount(0);
-    const steps = 50;
-    const delay = 1500 / steps;
-    let i = 0;
-    const timer = setInterval(() => {
-      i++;
-      setCount(Math.round((target * i) / steps));
-      if (i >= steps) clearInterval(timer);
-    }, delay);
-    return () => clearInterval(timer);
-  }, [target]);
-  return <>{count}</>;
-}
-
 // ── Form components ────────────────────────────────────────────────────────────
-
-function RadioGrid({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">{children}</div>;
-}
 
 const FIELD_LABEL = "block text-sm font-medium text-ink";
 const FIELD_HINT  = "text-[13px] leading-snug text-mute";
@@ -155,23 +113,35 @@ const FIELD_CTRL  = "w-full border border-line-strong bg-page px-3 py-2.5 text-s
 const FIELD_ERROR = "text-[13px] leading-snug text-danger";
 // En línea a propósito: la regla global de los campos (sin capa) gana a border-danger.
 const ERROR_BORDER = { borderColor: "var(--danger)" } as const;
+// El campo de la tarjeta está oculto a la vista: el foco del teclado se dibuja en la tarjeta entera.
+const CARD_FOCUS = "has-focus-visible:ring-2 has-focus-visible:ring-brand/70 has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-page";
+
+function RadioGroup({ id, legend, error, children }: { id: string; legend: string; error: string | false; children: React.ReactNode }) {
+  return (
+    <fieldset className="min-w-0" aria-describedby={error ? `${id}-error` : undefined}>
+      <legend className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-mute">{legend}</legend>
+      {error && <p id={`${id}-error`} className={`${FIELD_ERROR} mb-3`}>{error}</p>}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{children}</div>
+    </fieldset>
+  );
+}
 
 type RadioCardProps = {
   name: string; value: string; checked: boolean; onChange: () => void;
-  title: string; description?: string;
+  title: string; description: string;
 };
 function RadioCard({ name, value, checked, onChange, title, description }: RadioCardProps) {
   return (
-    <label className={`relative flex cursor-pointer items-start gap-3 border p-4 text-sm transition-colors ${
+    <label className={`relative flex cursor-pointer items-start gap-3 border p-4 text-sm transition-colors ${CARD_FOCUS} ${
       checked
         ? "border-ink bg-surface"
         : "border-line bg-page hover:border-line-strong"
     }`}>
-      <input type="radio" name={name} value={value} checked={checked} onChange={onChange} className="sr-only" />
+      <input type="radio" name={name} value={value} checked={checked} onChange={onChange} required className="sr-only" />
       <span aria-hidden className={`mt-1 h-2 w-2 flex-none ${checked ? "bg-brand" : "bg-line-strong"}`} />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium leading-snug text-ink">{title}</span>
-        {description && <span className="mt-1 block text-[13px] leading-snug text-mute">{description}</span>}
+        <span className="mt-1 block text-[13px] leading-snug text-mute">{description}</span>
       </span>
     </label>
   );
@@ -180,11 +150,11 @@ function RadioCard({ name, value, checked, onChange, title, description }: Radio
 type SelectFieldProps = { id: string; label: string; hint?: string; value: string; onChange: (v: string) => void; options: ReadonlyArray<{ value: string; label: string }> };
 function SelectField({ id, label, hint, value, onChange, options }: SelectFieldProps) {
   return (
-    <div className="space-y-1.5">
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className={FIELD_LABEL}>{label}</label>
-      {hint && <p className={FIELD_HINT}>{hint}</p>}
-      <div className="relative">
-        <select id={id} value={value} onChange={e => onChange(e.target.value)}
+      {hint && <p id={`${id}-hint`} className={FIELD_HINT}>{hint}</p>}
+      <div className="relative mt-auto">
+        <select id={id} value={value} onChange={e => onChange(e.target.value)} aria-describedby={hint ? `${id}-hint` : undefined}
           className={`${FIELD_CTRL} appearance-none pr-9`}>
           {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
@@ -196,15 +166,15 @@ function SelectField({ id, label, hint, value, onChange, options }: SelectFieldP
   );
 }
 
-type ToggleCardProps = { label: string; description?: string; checked: boolean; onChange: () => void };
+type ToggleCardProps = { label: string; description: string; checked: boolean; onChange: () => void };
 function ToggleCard({ label, description, checked, onChange }: ToggleCardProps) {
   return (
-    <label className={`flex cursor-pointer items-center justify-between gap-4 border px-4 py-3.5 transition-colors ${
+    <label className={`relative flex cursor-pointer items-center justify-between gap-4 border px-4 py-3.5 transition-colors ${CARD_FOCUS} ${
       checked ? "border-ink bg-surface" : "border-line bg-page hover:border-line-strong"
     }`}>
       <span className="min-w-0">
         <span className="block text-sm font-medium text-ink">{label}</span>
-        {description && <span className="mt-1 block text-[13px] leading-snug text-mute">{description}</span>}
+        <span className="mt-1 block text-[13px] leading-snug text-mute">{description}</span>
       </span>
       <span aria-hidden className={`relative h-5 w-9 flex-none rounded-full transition-colors duration-200 ${checked ? "bg-brand-600" : "bg-line-strong"}`}>
         <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform duration-200 ${checked ? "translate-x-4" : "translate-x-0.5"}`} />
@@ -214,13 +184,12 @@ function ToggleCard({ label, description, checked, onChange }: ToggleCardProps) 
   );
 }
 
-type TextInputProps = { id: string; label: string; hint?: string; error?: string; value: string; onChange: (v: string) => void; placeholder?: string; inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"] };
-function TextInput({ id, label, hint, error, value, onChange, placeholder, inputMode = "text" }: TextInputProps) {
+type TextInputProps = { id: string; label: string; error?: string; value: string; onChange: (v: string) => void; placeholder: string; autoComplete: string; required?: boolean; inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"] };
+function TextInput({ id, label, error, value, onChange, placeholder, autoComplete, required, inputMode = "text" }: TextInputProps) {
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className={FIELD_LABEL}>{label}</label>
-      {hint && <p className={FIELD_HINT}>{hint}</p>}
-      <input id={id} type="text" inputMode={inputMode} value={value} onChange={e => onChange(e.target.value)}
+      <input id={id} type="text" inputMode={inputMode} autoComplete={autoComplete} required={required} value={value} onChange={e => onChange(e.target.value)}
         placeholder={placeholder} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined}
         className={FIELD_CTRL} style={error ? ERROR_BORDER : undefined} />
       {error && <p id={`${id}-error`} className={FIELD_ERROR}>{error}</p>}
@@ -228,58 +197,38 @@ function TextInput({ id, label, hint, error, value, onChange, placeholder, input
   );
 }
 
-type TextAreaInputProps = Omit<TextInputProps, "error" | "inputMode"> & { maxLength?: number };
+type TextAreaInputProps = { id: string; label: string; hint: string; value: string; onChange: (v: string) => void; placeholder: string; maxLength: number };
 function TextAreaInput({ id, label, hint, value, onChange, placeholder, maxLength }: TextAreaInputProps) {
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className={FIELD_LABEL}>{label}</label>
-      {hint && <p className={FIELD_HINT}>{hint}</p>}
-      <textarea id={id} value={value} onChange={e => onChange(e.target.value)} rows={3} maxLength={maxLength} placeholder={placeholder}
+      <p id={`${id}-hint`} className={FIELD_HINT}>{hint}</p>
+      <textarea id={id} value={value} onChange={e => onChange(e.target.value)} rows={3} maxLength={maxLength} placeholder={placeholder} aria-describedby={`${id}-hint`}
         className={`${FIELD_CTRL} resize-none`} />
     </div>
   );
 }
 
-function StepHeader({ step, title, description }: { step: string; title: string; description: string }) {
-  return (
-    <div className="flex items-start gap-4 border-b border-line pb-5">
-      <span className="flex h-10 w-10 flex-none items-center justify-center border border-line text-sm font-medium tabular-nums text-ink">
-        {String(step).padStart(2, "0")}
-      </span>
-      <div>
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Paso {step} de 9</p>
-        <h4 className="text-lg font-semibold leading-snug tracking-tight text-ink">{title}</h4>
-        <p className="mt-1 text-[13px] leading-relaxed text-soft">{description}</p>
-      </div>
-    </div>
-  );
-}
-
+// Entre 1024 y 1280 px la columna central es estrecha y el texto no cabe en dos columnas.
 function SectionGrid({ children }: { children: React.ReactNode }) {
-  return <div className="grid gap-3.5 sm:grid-cols-2">{children}</div>;
+  return <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">{children}</div>;
 }
 
 // ── Result components ──────────────────────────────────────────────────────────
 
-function ScoreBar({ label, value, benchmark }: { label: string; value: number; benchmark: number }) {
-  const diff = value - benchmark;
+function ScoreBar({ label, value, reference }: { label: string; value: number; reference: number }) {
   return (
-    <div>
-      <div className="flex items-center justify-between mb-2">
-        <span className="truncate text-sm text-soft">{label}</span>
-        <div className="ml-2 flex flex-none items-center gap-3">
-          <span className={`text-xs font-medium tabular-nums ${diff >= 0 ? "text-brand" : "text-faint"}`}>
-            {diff >= 0 ? "+" : ""}{diff}
-          </span>
-          <span className="text-sm font-semibold tabular-nums text-ink">{value}</span>
-        </div>
+    <li>
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <span className="text-sm text-soft">{label}</span>
+        <span className="text-sm font-semibold tabular-nums text-ink">{value}</span>
       </div>
       <div className="relative h-1.5 w-full overflow-hidden bg-line">
         <motion.div className="h-full bg-brand-600" initial={{ width: 0 }} animate={{ width: `${value}%` }} transition={{ duration: 0.7, ease: "easeOut" }} />
-        <div className="absolute top-0 h-full w-px bg-ink" style={{ left: `${benchmark}%` }} title={`Media sector: ${benchmark}`} />
+        <div className="absolute top-0 h-full w-px bg-ink" style={{ left: `${reference}%` }} />
       </div>
-      <p className="mt-1.5 text-xs text-mute">Media sector: {benchmark}</p>
-    </div>
+      <p className="mt-1.5 text-xs text-mute">Referencia orientativa: {reference}</p>
+    </li>
   );
 }
 
@@ -296,38 +245,24 @@ function SeverityBadge({ severity }: { severity: WeakPoint["severity"] }) {
   );
 }
 
-function EffortBadge({ effort }: { effort: QuickWin["effort"] }) {
-  return (
-    <span className="inline-flex flex-none items-center border border-line px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-mute">
-      {effort === "low" ? "Fácil" : "Medio"}
-    </span>
-  );
-}
-
 function OpportunityCard({ opp, index }: { opp: Opportunity; index: number }) {
   return (
-    <motion.div
+    <motion.li
       className="border border-line bg-page p-5"
       initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: index * 0.08 }}
     >
       <p className="mb-3 text-sm font-medium tabular-nums text-faint">{String(index + 1).padStart(2, "0")}</p>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-        <h5 className="text-sm font-semibold leading-snug tracking-tight text-ink">{opp.title}</h5>
+        <h4 className="text-sm font-semibold leading-snug tracking-tight text-ink">{opp.title}</h4>
         <span className="whitespace-nowrap text-xs text-mute">{opp.timeframe}</span>
       </div>
       <p className="mb-4 text-[13px] leading-relaxed text-soft">{opp.description}</p>
       <div className="border-t border-line pt-3">
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Impacto estimado</p>
+        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Qué mejora</p>
         <p className="text-sm font-semibold text-brand">{opp.estimatedImpact}</p>
       </div>
-    </motion.div>
+    </motion.li>
   );
-}
-
-function MaturityInfo(score: number): { label: string; description: string; color: string } {
-  if (score >= 65) return { label: "Avanzado", description: "Base sólida para escalar.", color: "border-ink text-ink" };
-  if (score >= 45) return { label: "En progreso", description: "Prioridades claras y accionables.", color: "border-line-strong text-ink" };
-  return { label: "Base", description: "Refuerza fundamentos clave.", color: "border-line text-ink" };
 }
 
 // ── Draft type ────────────────────────────────────────────────────────────────
@@ -367,77 +302,82 @@ function toAnswers(d: AuditDraft): AuditAnswers {
   return { vertical: d.vertical as AuditVertical, goal: d.goal as AuditGoal, companySize: d.companySize, yearsInBusiness: d.yearsInBusiness, digital: d.digital, marketing: d.marketing, sales: d.sales, operations: d.operations, customers: d.customers, data: d.data, finance: d.finance, risk: d.risk };
 }
 
-// ── Partial score calculator ───────────────────────────────────────────────────
-
-function computePartialScores(draft: AuditDraft, currentStep: number): RadarScores {
-  if (!draft.vertical) return {};
-  try {
-    const answers = toAnswers(draft);
-    const result = calculateAuditResult(answers);
-    const stepAreaMap: Record<number, Array<keyof RadarScores>> = {
-      1: [], 2: ["digital"], 3: ["digital", "acquisition"], 4: ["sales"], 5: ["operations"],
-      6: ["customers"], 7: ["data"], 8: ["finance"], 9: ["risk"],
-    };
-    const revealed = new Set(Object.values(stepAreaMap).flat().filter((_, i) => i < currentStep + 1));
-    const out: RadarScores = {};
-    (Object.keys(AREA_LABELS) as Array<keyof RadarScores>).forEach(k => {
-      if (revealed.has(k) || currentStep >= 9) out[k] = result.scores[k];
-    });
-    return out;
-  } catch { return {}; }
-}
-
 // ── Main component ─────────────────────────────────────────────────────────────
 
-export default function AuditWizard() {
+/** `pdfByEmail`: el servidor puede mandar el informe por correo. Si no puede, aquí no se ofrece. */
+export default function AuditWizard({ pdfByEmail }: { pdfByEmail: boolean }) {
   const { preferences } = useCookieConsent();
   const wizardRef = useRef<HTMLDivElement>(null);
+  const movedAt = useRef(0);
+  const lastSent = useRef("");
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<AuditDraft>(initialDraft);
-  const [result, setResult] = useState<AuditResult | null>(null);
-  const [error, setError] = useState("");
+  const [choicesChecked, setChoicesChecked] = useState(false);
   const [contactErrors, setContactErrors] = useState<ContactErrors>({});
   const [submitStatus, setSubmitStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [pdfSent, setPdfSent] = useState(false);
-  const [pdfStatus, setPdfStatus] = useState<"idle" | "loading" | "done">("idle");
+  const [pdfStatus, setPdfStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
 
-  const verticalLabel = draft.vertical ? VERTICAL_LABELS[draft.vertical] : "—";
-  const goalLabel     = draft.goal     ? GOAL_LABELS[draft.goal]         : "—";
-  const progress      = Math.round((step / (steps.length - 1)) * 100);
-  const partialScores = useMemo(() => computePartialScores(draft, step), [draft, step]);
-  const benchmarks    = draft.vertical ? (INDUSTRY_BENCHMARKS[draft.vertical] as Record<string, number>) : {};
-  const maturity      = result ? MaturityInfo(result.scores.total) : null;
-
-  const scoreCards = result ? [
-    { label: "Presencia Digital",  value: result.scores.digital,     bench: benchmarks["digital"] ?? 0 },
-    { label: "Marketing / Captación", value: result.scores.acquisition, bench: benchmarks["acquisition"] ?? 0 },
-    { label: "Ventas y Pipeline",  value: result.scores.sales,       bench: benchmarks["sales"] ?? 0 },
-    { label: "Operaciones",        value: result.scores.operations,  bench: benchmarks["operations"] ?? 0 },
-    { label: "Experiencia Cliente",value: result.scores.customers,   bench: benchmarks["customers"] ?? 0 },
-    { label: "Datos e Inteligencia",value: result.scores.data,       bench: benchmarks["data"] ?? 0 },
-    { label: "Finanzas",           value: result.scores.finance,     bench: benchmarks["finance"] ?? 0 },
-    { label: "Seguridad y Compliance", value: result.scores.risk,    bench: benchmarks["risk"] ?? 0 },
-  ] : [];
+  const verticalLabel = draft.vertical ? VERTICAL_LABELS[draft.vertical] : "Sin elegir";
+  const goalLabel     = draft.goal     ? GOAL_LABELS[draft.goal]         : "Sin elegir";
+  const progress      = Math.round((step / RESULT_STEP) * 100);
+  const result        = useMemo(() => (draft.vertical ? calculateAuditResult(toAnswers(draft)) : null), [draft]);
+  const errorMessage  = choicesChecked && !(draft.vertical && draft.goal)
+    ? "Elige una opción en cada grupo."
+    : draft.contact.wantsEmail && Object.values(contactErrors).some(Boolean)
+    ? "Revisa los campos marcados."
+    : "";
 
   // Al corregir un campo del contacto se retira su aviso.
   function setContact<K extends keyof AuditContact>(key: K, value: AuditContact[K]) {
     setDraft(p => ({ ...p, contact: { ...p.contact, [key]: value } }));
     setContactErrors(p => ({ ...p, [key]: undefined }));
-    setError("");
+  }
+
+  function goTo(target: number) {
+    movedAt.current = performance.now();
+    setChoicesChecked(false);
+    setContactErrors({});
+    setStep(target);
+  }
+
+  // El título se monta cuando ya ha salido el paso anterior: entonces recibe el foco y la vista sube al principio.
+  const titleRef = useCallback((title: HTMLHeadingElement | null) => {
+    if (!title || !movedAt.current) return;
+    title.focus({ preventScroll: true });
+    wizardRef.current?.scrollIntoView({ block: "start" });
+  }, []);
+
+  // El segundo clic de un doble clic caía ya en el paso nuevo: marcaba una casilla
+  // o pulsaba «Repetir análisis», que sale donde estaba «Ver resultado».
+  function ignoreDoubleClick(e: React.MouseEvent) {
+    if (e.timeStamp - movedAt.current > 500) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  // Espera a que se pinten los avisos: el campo aún no está marcado y la vista se movería a medias.
+  function focusField(selector: string) {
+    setTimeout(() => {
+      const field = wizardRef.current?.querySelector<HTMLElement>(selector);
+      field?.focus({ preventScroll: true });
+      field?.scrollIntoView({ block: "center" });
+    }, 50);
   }
 
   function validate(): boolean {
-    setError("");
-    setContactErrors({});
-    if (step === 0 && (!draft.vertical || !draft.goal)) { setError("Selecciona tipo de negocio y objetivo principal."); return false; }
-    if (step === steps.length - 2 && draft.contact.wantsEmail) {
+    if (step === 0 && (!draft.vertical || !draft.goal)) {
+      setChoicesChecked(true);
+      focusField(draft.vertical ? '[name="goal"]' : '[name="vertical"]');
+      return false;
+    }
+    if (step === CONTACT_STEP && draft.contact.wantsEmail) {
       const parsed = auditSubmissionSchema.shape.contact.safeParse(draft.contact);
       if (!parsed.success) {
         const found: ContactErrors = {};
         for (const issue of parsed.error.issues) found[issue.path[0] as keyof AuditContact] ??= issue.message;
         setContactErrors(found);
-        setError("Revisa los campos marcados.");
-        setTimeout(() => wizardRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 50);
+        focusField('[aria-invalid="true"]');
         return false;
       }
     }
@@ -446,38 +386,35 @@ export default function AuditWizard() {
 
   function goNext() {
     if (!validate()) return;
-    if (step === steps.length - 2) {
-      // Generate result
-      try {
-        const answers = toAnswers(draft);
-        const calc = calculateAuditResult(answers);
-        setResult(calc);
-        if (preferences.analytics) trackEvent("audit_completed", { vertical: draft.vertical, goal: draft.goal, score: calc.scores.total, bucket: scoreBucket(calc.scores.total) });
-        submit(answers, calc);
-      } catch (e) {
-        console.error(e);
-        setError("Error al calcular el análisis. Comprueba tus respuestas.");
-        return;
-      }
-    }
-    setStep(s => Math.min(s + 1, steps.length - 1));
-    setTimeout(() => wizardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    if (step === CONTACT_STEP) submit();
+    goTo(step + 1);
   }
 
-  function goBack() { setError(""); setStep(s => Math.max(s - 1, 0)); }
+  function restart() {
+    setDraft(initialDraft);
+    setPdfStatus("idle");
+    goTo(0);
+  }
 
-  async function submit(answers: AuditAnswers, calc: AuditResult) {
+  async function submit() {
+    // Con la casilla de los datos apagada no se envía lo que se hubiera escrito antes.
+    const contact = draft.contact.wantsEmail ? draft.contact : initialDraft.contact;
+    const body = JSON.stringify({ ...toAnswers(draft), contact });
+    if (body === lastSent.current) return; // volver atrás sin cambiar nada no lo envía otra vez
+    lastSent.current = body;
     setSubmitStatus("saving");
+    setPdfSent(false);
+    setPdfStatus("idle");
+    if (preferences.analytics && result) trackEvent("audit_completed", { vertical: draft.vertical, goal: draft.goal, score: result.scores.total, bucket: scoreBucket(result.scores.total) });
+    let json: { ok?: boolean; pdfSent?: boolean } | null = null;
     try {
-      // Con «Quiero recibir el informe» apagado no se envía lo que se hubiera escrito antes.
-      const payload = { ...answers, contact: draft.contact.wantsEmail ? draft.contact : initialDraft.contact };
-      const parsed = auditSubmissionSchema.safeParse(payload);
-      if (!parsed.success) { setSubmitStatus("error"); return; }
-      const res = await fetch("/api/labs/analisis-gratis/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      const json = await res.json();
-      if (json.ok) { setSubmitStatus("saved"); setPdfSent(json.pdfSent === true); }
-      else setSubmitStatus("error");
-    } catch { setSubmitStatus("error"); }
+      const res = await fetch("/api/labs/analisis-gratis/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+      json = await res.json();
+    } catch { /* sin conexión o sin respuesta válida: se avisa abajo */ }
+    if (body !== lastSent.current) return; // la respuesta es de un análisis anterior
+    if (!json?.ok) lastSent.current = "";
+    setSubmitStatus(json?.ok ? "saved" : "error");
+    setPdfSent(json?.pdfSent === true);
   }
 
   async function handlePdfDownload() {
@@ -510,31 +447,46 @@ export default function AuditWizard() {
       const a = document.createElement("a"); a.href = url; a.download = "analisis-qubelia.pdf"; a.click();
       URL.revokeObjectURL(url);
       setPdfStatus("done");
-    } catch (e) { console.error(e); setPdfStatus("idle"); }
+    } catch (e) { console.error(e); setPdfStatus("error"); }
   }
 
-  const nextLabel = step === steps.length - 2 ? "Ver resultado" : step === 0 && (!draft.vertical || !draft.goal) ? "Continuar" : "Siguiente";
+  const { wantsEmail } = draft.contact;
+  const submitMessage =
+    submitStatus === "saved"
+      ? !wantsEmail
+        ? "Análisis recibido."
+        : pdfSent
+        ? "Análisis recibido. Te hemos enviado el PDF por correo."
+        : pdfByEmail
+        ? "Análisis recibido. No se ha podido enviar el PDF por correo. Descárgalo con este botón."
+        : "Análisis recibido. Te respondemos en 24 horas laborables."
+      : submitStatus === "error"
+      ? wantsEmail
+        ? <>No se han podido enviar tus datos. Escríbenos a <a href={`mailto:${CONTACT.email}`} className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-brand">{CONTACT.email}</a>.</>
+        : "No se ha podido guardar el análisis. Tu resultado sigue aquí y puedes descargarlo."
+      : "";
 
   // ── Render ───────────────────────────────────────────────────────────────────
 
   return (
-    <div ref={wizardRef} className="grid grid-cols-1 lg:grid-cols-[220px_1fr_200px] xl:grid-cols-[240px_1fr_220px] gap-6 xl:gap-8 items-start">
+    <MotionRoot>
+    <div ref={wizardRef} className="grid scroll-mt-24 grid-cols-1 lg:grid-cols-[220px_1fr_200px] xl:grid-cols-[240px_1fr_220px] gap-6 xl:gap-8 items-start">
 
       {/* ── LEFT: Step tracker + Radar ───────────────────────────────── */}
-      <aside className="order-2 lg:order-none lg:sticky lg:top-24 space-y-6">
+      <aside aria-label="Progreso" className={`order-2 lg:order-none lg:sticky lg:top-24 space-y-6 ${step === RESULT_STEP ? "max-lg:hidden" : ""}`}>
         {/* Steps */}
         <div className="border border-line bg-page p-5">
           <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Progreso</p>
           <ol className="divide-y divide-line border-t border-line">
-            {steps.slice(0, 10).map((s, i) => {
+            {STEPS.map((s, i) => {
               const done = i < step;
               const active = i === step;
               return (
-                <li key={s.id} className="flex items-center gap-3 py-2.5">
-                  <span className={`flex h-5 w-5 flex-none items-center justify-center text-[10px] font-medium tabular-nums transition-colors ${
+                <li key={s.title} aria-current={active ? "step" : undefined} className="flex items-center gap-3 py-2.5">
+                  <span aria-hidden className={`flex h-5 w-5 flex-none items-center justify-center text-[10px] font-medium tabular-nums transition-colors ${
                     done ? "bg-ink text-page" : active ? "bg-brand-600 text-white" : "border border-line text-faint"
                   }`}>
-                    {s.id}
+                    {i + 1}
                   </span>
                   <span className={`text-xs leading-tight ${active ? "font-semibold text-ink" : done ? "text-soft" : "text-faint"}`}>{s.title}</span>
                 </li>
@@ -544,20 +496,20 @@ export default function AuditWizard() {
         </div>
 
         {/* Live Radar */}
-        {draft.vertical && (
+        {result && step < RESULT_STEP && (
           <div className="border border-line bg-page p-5">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Tu diagnóstico en tiempo real</p>
-            <RadarChart scores={partialScores} benchmarks={benchmarks} />
-            <div className="mt-2 flex items-center gap-4">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Tu puntuación</p>
+            <RadarChart result={result} answered={step} />
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
               <div className="flex items-center gap-2"><span className="inline-block h-0.5 w-3 bg-brand" /><span className="text-[11px] text-mute">Tu negocio</span></div>
-              <div className="flex items-center gap-2"><span className="inline-block w-3 border-t border-dashed border-line-strong" /><span className="text-[11px] text-mute">Media sector</span></div>
+              <div className="flex items-center gap-2"><span className="inline-block w-3 border-t border-dashed border-line-strong" /><span className="text-[11px] text-mute">Referencia orientativa</span></div>
             </div>
           </div>
         )}
       </aside>
 
       {/* ── CENTER: Main form ─────────────────────────────────────────── */}
-      <main className="order-1 lg:order-none min-w-0">
+      <div className="order-1 lg:order-none min-w-0" onClickCapture={ignoreDoubleClick}>
         <div className="border border-line bg-page">
           {/* Progress bar */}
           <div className="h-1 bg-line">
@@ -565,81 +517,78 @@ export default function AuditWizard() {
           </div>
 
           <div className="p-6 space-y-6 sm:p-8">
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+
+                <div className="mb-6 border-b border-line pb-5">
+                  <h2 ref={titleRef} tabIndex={-1} className="text-h3 outline-none">
+                    {step < RESULT_STEP && (
+                      <span className="mb-2 block font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Paso {step + 1} de {STEPS.length}</span>
+                    )}
+                    {step < RESULT_STEP ? STEPS[step].title : "Tu resultado"}
+                  </h2>
+                  <p className="mt-2 text-[15px] leading-relaxed text-soft">{step < RESULT_STEP ? STEPS[step].text : `${verticalLabel} · ${goalLabel}`}</p>
+                </div>
 
                 {/* ── STEP 0: Perfil ──────────────────────────────────── */}
                 {step === 0 && (
                   <div className="space-y-8">
-                    <div>
-                      {/* h2, no h3: el encabezado anterior de la página es el h1.
-                          La clase text-h3 mantiene la tipografía intacta. */}
-                      <h2 className="text-h3 mb-2">Cuéntanos sobre tu negocio</h2>
-                      <p className="text-[15px] leading-relaxed text-soft">El análisis se personaliza según tu sector y objetivo. Solo tarda 5-8 minutos.</p>
-                    </div>
-                    <div>
-                      <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-mute">Tipo de negocio *</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {VERTICAL_CONFIG.map(v => (
-                          <RadioCard key={v.value} name="vertical" value={v.value} checked={draft.vertical === v.value}
-                            onChange={() => setDraft(p => ({ ...p, vertical: v.value }))} title={v.label} description={v.desc} />
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-mute">Objetivo principal *</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {GOAL_CONFIG.map(g => (
-                          <RadioCard key={g.value} name="goal" value={g.value} checked={draft.goal === g.value}
-                            onChange={() => setDraft(p => ({ ...p, goal: g.value }))} title={g.label} description={g.desc} />
-                        ))}
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3.5">
-                      <SelectField id="companySize" label="Tamaño del equipo" value={draft.companySize}
+                    <RadioGroup id="vertical" legend="Tipo de negocio" error={choicesChecked && !draft.vertical && "Elige tu tipo de negocio"}>
+                      {VERTICAL_CONFIG.map(v => (
+                        <RadioCard key={v.value} name="vertical" value={v.value} checked={draft.vertical === v.value}
+                          onChange={() => setDraft(p => ({ ...p, vertical: v.value }))} title={VERTICAL_LABELS[v.value]} description={v.desc} />
+                      ))}
+                    </RadioGroup>
+                    <RadioGroup id="goal" legend="Objetivo principal" error={choicesChecked && !draft.goal && "Elige tu objetivo principal"}>
+                      {GOAL_CONFIG.map(g => (
+                        <RadioCard key={g.value} name="goal" value={g.value} checked={draft.goal === g.value}
+                          onChange={() => setDraft(p => ({ ...p, goal: g.value }))} title={GOAL_LABELS[g.value]} description={g.desc} />
+                      ))}
+                    </RadioGroup>
+                    <SectionGrid>
+                      <SelectField id="companySize" label="Personas en el equipo" value={draft.companySize}
                         onChange={v => setDraft(p => ({ ...p, companySize: v as AuditAnswers["companySize"] }))}
-                        options={[{ value: "solo", label: "Solo / freelance" }, { value: "2-5", label: "2-5 personas" }, { value: "6-20", label: "6-20 personas" }, { value: "20+", label: "Más de 20" }]} />
-                      <SelectField id="years" label="Años en activo" value={draft.yearsInBusiness}
+                        options={[{ value: "solo", label: "Solo yo" }, { value: "2-5", label: "De 2 a 5" }, { value: "6-20", label: "De 6 a 20" }, { value: "20+", label: "Más de 20" }]} />
+                      <SelectField id="years" label="Años en marcha" value={draft.yearsInBusiness}
                         onChange={v => setDraft(p => ({ ...p, yearsInBusiness: v as AuditAnswers["yearsInBusiness"] }))}
-                        options={[{ value: "menos-1", label: "Menos de 1 año" }, { value: "1-3", label: "1-3 años" }, { value: "3-10", label: "3-10 años" }, { value: "10+", label: "Más de 10 años" }]} />
-                    </div>
+                        options={[{ value: "menos-1", label: "Menos de 1" }, { value: "1-3", label: "De 1 a 3" }, { value: "3-10", label: "De 3 a 10" }, { value: "10+", label: "Más de 10" }]} />
+                    </SectionGrid>
                   </div>
                 )}
 
                 {/* ── STEP 1: Presencia Digital ────────────────────────── */}
                 {step === 1 && (
                   <div className="space-y-5">
-                    <StepHeader step="1" title="Presencia Digital" description="Web, SEO y marca. La vitrina de tu negocio en internet." />
                     <SectionGrid>
                       <SelectField id="webStatus" label="Estado de la web"
-                        hint="¿Tienes web y convierte visitas en contactos?"
+                        hint="Qué hace hoy tu web por tu negocio."
                         value={draft.digital.websiteStatus}
                         onChange={v => setDraft(p => ({ ...p, digital: { ...p.digital, websiteStatus: v as AuditAnswers["digital"]["websiteStatus"] } }))}
-                        options={[{ value: "none", label: "Sin web" }, { value: "basic", label: "Web básica (informativa)" }, { value: "ok", label: "Web funcional con CTA" }, { value: "optimized", label: "Web optimizada para conversión" }]} />
+                        options={[{ value: "none", label: "Sin web" }, { value: "basic", label: "Básica, solo informa" }, { value: "ok", label: "Con formulario de contacto" }, { value: "optimized", label: "Medida y ajustada" }]} />
                       <SelectField id="webSpeed" label="Velocidad de carga"
-                        hint="Google penaliza las webs lentas (Core Web Vitals)."
+                        hint="Cuánto tarda en verse la página principal en un móvil."
                         value={draft.digital.websiteSpeed}
                         onChange={v => setDraft(p => ({ ...p, digital: { ...p.digital, websiteSpeed: v as AuditAnswers["digital"]["websiteSpeed"] } }))}
-                        options={[{ value: "slow", label: "Lenta (más de 3 seg)" }, { value: "ok", label: "Normal (1-3 seg)" }, { value: "fast", label: "Rápida (menos de 1 seg)" }]} />
-                      <SelectField id="seoStrategy" label="Estrategia SEO"
-                        hint="¿Recibes visitas orgánicas de Google de forma consistente?"
+                        options={[{ value: "slow", label: "Más de 3 segundos" }, { value: "ok", label: "Entre 1 y 3 segundos" }, { value: "fast", label: "Menos de 1 segundo" }]} />
+                      <SelectField id="seoStrategy" label="Posicionamiento en buscadores"
+                        hint="Si te llegan visitas desde Google sin pagar anuncios."
                         value={draft.digital.seoStrategy}
                         onChange={v => setDraft(p => ({ ...p, digital: { ...p.digital, seoStrategy: v as AuditAnswers["digital"]["seoStrategy"] } }))}
-                        options={[{ value: "none", label: "Sin SEO activo" }, { value: "basic", label: "SEO básico (keywords, metas)" }, { value: "active", label: "SEO activo y en crecimiento" }]} />
-                      <SelectField id="brandConsistency" label="Consistencia de marca"
-                        hint="¿Logo, colores y tono son coherentes en todos los canales?"
+                        options={[{ value: "none", label: "No lo trabajo" }, { value: "basic", label: "Lo básico: títulos y textos" }, { value: "active", label: "Lo trabajo todo el año" }]} />
+                      <SelectField id="brandConsistency" label="Coherencia de marca"
+                        hint="Si el logo, los colores y el tono son iguales en todas partes."
                         value={draft.digital.brandConsistency}
                         onChange={v => setDraft(p => ({ ...p, digital: { ...p.digital, brandConsistency: v as AuditAnswers["digital"]["brandConsistency"] } }))}
-                        options={[{ value: "none", label: "Inconsistente entre canales" }, { value: "partial", label: "Parcialmente coherente" }, { value: "full", label: "Marca consistente en todo" }]} />
+                        options={[{ value: "none", label: "Cambia de un canal a otro" }, { value: "partial", label: "Coherente a medias" }, { value: "full", label: "Igual en todas partes" }]} />
                     </SectionGrid>
                     <div className="space-y-2.5">
-                      <ToggleCard label="Web optimizada para móvil" description="El 60%+ del tráfico es móvil. Una web no mobile-first pierde la mayoría de visitantes."
+                      <ToggleCard label="La web se usa bien en el móvil" description="Se lee sin ampliar y los botones se pulsan con el dedo."
                         checked={draft.digital.mobileOptimized} onChange={() => setDraft(p => ({ ...p, digital: { ...p.digital, mobileOptimized: !p.digital.mobileOptimized } }))} />
-                      <ToggleCard label="La propuesta de valor está clara y diferenciada" description="El visitante entiende en 5 segundos qué haces, para quién y por qué elegiría."
+                      <ToggleCard label="Se entiende qué ofreces" description="Quien entra por primera vez sabe qué haces, para quién y por qué elegirte."
                         checked={draft.digital.valuePropClarity} onChange={() => setDraft(p => ({ ...p, digital: { ...p.digital, valuePropClarity: !p.digital.valuePropClarity } }))} />
-                      <ToggleCard label="El CTA principal es visible y único" description="Hay una sola acción clara que el visitante debe hacer (agendar, llamar, comprar...)."
+                      <ToggleCard label="Hay un paso principal claro" description="La web pide una sola cosa: llamar, reservar, comprar o escribir."
                         checked={draft.digital.ctaClarity} onChange={() => setDraft(p => ({ ...p, digital: { ...p.digital, ctaClarity: !p.digital.ctaClarity } }))} />
-                      <ToggleCard label="Perfil de Google Business / Maps activo y completo" description="Fundamental para negocios locales: fotos, horario, reseñas y descripción actualizadas."
+                      <ToggleCard label="La ficha de Google está completa" description="Tiene fotos, horario y descripción al día, y contestas las reseñas."
                         checked={draft.digital.googlePresence} onChange={() => setDraft(p => ({ ...p, digital: { ...p.digital, googlePresence: !p.digital.googlePresence } }))} />
                     </div>
                   </div>
@@ -648,43 +597,42 @@ export default function AuditWizard() {
                 {/* ── STEP 2: Marketing ────────────────────────────────── */}
                 {step === 2 && (
                   <div className="space-y-5">
-                    <StepHeader step="2" title="Marketing y Captación" description="Cómo atraes nuevos clientes y qué volumen genera tu sistema actual." />
                     <SectionGrid>
-                      <SelectField id="mainChannel" label="Canal principal de captación"
-                        hint="¿Por qué vía llegan la mayoría de tus clientes nuevos?"
+                      <SelectField id="mainChannel" label="Canal principal"
+                        hint="Por dónde llega la mayoría de tus clientes nuevos."
                         value={draft.marketing.mainChannel}
                         onChange={v => setDraft(p => ({ ...p, marketing: { ...p.marketing, mainChannel: v as AuditAnswers["marketing"]["mainChannel"] } }))}
-                        options={[{ value: "boca-oreja", label: "Boca a oreja / referidos" }, { value: "rrss", label: "Redes sociales (orgánico)" }, { value: "seo", label: "SEO / Google orgánico" }, { value: "ads", label: "Publicidad de pago (Google/Meta Ads)" }, { value: "email", label: "Email marketing" }, { value: "marketplaces", label: "Marketplaces / portales" }, { value: "partners", label: "Alianzas y partners" }, { value: "otro", label: "Otro canal" }]} />
-                      <SelectField id="monthlyLeads" label="Leads o consultas por mes"
-                        hint="Número aproximado de nuevas oportunidades que entran al mes."
+                        options={[{ value: "boca-oreja", label: "Recomendaciones" }, { value: "rrss", label: "Redes sociales" }, { value: "seo", label: "Búsquedas en Google" }, { value: "ads", label: "Anuncios de pago" }, { value: "email", label: "Correo a mis contactos" }, { value: "marketplaces", label: "Portales y tiendas de otros" }, { value: "partners", label: "Acuerdos con empresas" }, { value: "otro", label: "Otro canal" }]} />
+                      <SelectField id="monthlyLeads" label="Consultas nuevas al mes"
+                        hint="Personas o empresas que preguntan por primera vez."
                         value={draft.marketing.monthlyLeads}
                         onChange={v => setDraft(p => ({ ...p, marketing: { ...p.marketing, monthlyLeads: v as AuditAnswers["marketing"]["monthlyLeads"] } }))}
-                        options={[{ value: "0-5", label: "0-5 leads/mes" }, { value: "6-20", label: "6-20 leads/mes" }, { value: "21-50", label: "21-50 leads/mes" }, { value: "50+", label: "Más de 50 leads/mes" }]} />
-                      <SelectField id="contentStrategy" label="Estrategia de contenido"
-                        hint="Blog, redes, vídeo, podcast... ¿Hay un plan o es esporádico?"
+                        options={[{ value: "0-5", label: "De 0 a 5" }, { value: "6-20", label: "De 6 a 20" }, { value: "21-50", label: "De 21 a 50" }, { value: "50+", label: "Más de 50" }]} />
+                      <SelectField id="contentStrategy" label="Contenido propio"
+                        hint="Blog, redes, vídeos o boletines."
                         value={draft.marketing.contentStrategy}
                         onChange={v => setDraft(p => ({ ...p, marketing: { ...p.marketing, contentStrategy: v as AuditAnswers["marketing"]["contentStrategy"] } }))}
-                        options={[{ value: "none", label: "Sin contenido" }, { value: "sporadic", label: "Publicaciones esporádicas" }, { value: "planned", label: "Calendario editorial definido" }, { value: "systematic", label: "Contenido sistematizado con métricas" }]} />
-                      <SelectField id="paidAds" label="Publicidad de pago (Ads)"
-                        hint="Google Ads, Meta Ads, LinkedIn... ¿Inviertes y optimizas?"
+                        options={[{ value: "none", label: "No publico" }, { value: "sporadic", label: "Publico de vez en cuando" }, { value: "planned", label: "Sigo un calendario" }, { value: "systematic", label: "Con calendario y medido" }]} />
+                      <SelectField id="paidAds" label="Anuncios de pago"
+                        hint="En buscadores, redes sociales o portales."
                         value={draft.marketing.paidAds}
                         onChange={v => setDraft(p => ({ ...p, marketing: { ...p.marketing, paidAds: v as AuditAnswers["marketing"]["paidAds"] } }))}
-                        options={[{ value: "none", label: "Sin publicidad de pago" }, { value: "testing", label: "Probando (sin optimizar)" }, { value: "optimized", label: "Activo y optimizado" }]} />
-                      <SelectField id="emailMarketing" label="Email marketing"
-                        hint="Lista propia, nurturing automático, newsletters..."
+                        options={[{ value: "none", label: "No hago anuncios" }, { value: "testing", label: "Estoy probando" }, { value: "optimized", label: "Los mido y los ajusto" }]} />
+                      <SelectField id="emailMarketing" label="Correo a clientes y contactos"
+                        hint="Boletines, avisos o mensajes de bienvenida."
                         value={draft.marketing.emailMarketing}
                         onChange={v => setDraft(p => ({ ...p, marketing: { ...p.marketing, emailMarketing: v as AuditAnswers["marketing"]["emailMarketing"] } }))}
-                        options={[{ value: "none", label: "Sin email marketing" }, { value: "newsletter", label: "Newsletter básica" }, { value: "automated", label: "Secuencias automatizadas" }]} />
-                      <SelectField id="tracking" label="Analítica y seguimiento"
-                        hint="¿Mides qué canales funcionan y cuáles no?"
+                        options={[{ value: "none", label: "No envío" }, { value: "newsletter", label: "Un boletín" }, { value: "automated", label: "Correos automáticos" }]} />
+                      <SelectField id="tracking" label="Medición"
+                        hint="Si sabes qué canal te trae clientes y cuál no."
                         value={draft.marketing.tracking}
                         onChange={v => setDraft(p => ({ ...p, marketing: { ...p.marketing, tracking: v as AuditAnswers["marketing"]["tracking"] } }))}
-                        options={[{ value: "none", label: "Sin analítica" }, { value: "basic", label: "GA4 básico (pageviews)" }, { value: "events", label: "Eventos y conversiones definidas" }]} />
-                      <SelectField id="segmentClarity" label="Definición del cliente ideal (ICP)"
-                        hint="¿Sabes exactamente a quién te diriges, cuál es su dolor y por qué te elige?"
+                        options={[{ value: "none", label: "No mido nada" }, { value: "basic", label: "Solo cuento visitas" }, { value: "events", label: "Mido contactos y ventas" }]} />
+                      <SelectField id="segmentClarity" label="Cliente ideal"
+                        hint="Si tienes claro a quién te diriges y por qué te elige."
                         value={draft.marketing.segmentClarity}
                         onChange={v => setDraft(p => ({ ...p, marketing: { ...p.marketing, segmentClarity: v as AuditAnswers["marketing"]["segmentClarity"] } }))}
-                        options={[{ value: "none", label: "Sin ICP definido" }, { value: "basic", label: "Segmento definido por intuición" }, { value: "defined", label: "ICP documentado con datos" }]} />
+                        options={[{ value: "none", label: "Sin definir" }, { value: "basic", label: "Definido por intuición" }, { value: "defined", label: "Escrito y con datos" }]} />
                     </SectionGrid>
                   </div>
                 )}
@@ -692,42 +640,42 @@ export default function AuditWizard() {
                 {/* ── STEP 3: Ventas ───────────────────────────────────── */}
                 {step === 3 && (
                   <div className="space-y-5">
-                    <StepHeader step="3" title="Ventas y Pipeline" description="Cómo gestionas oportunidades desde el primer contacto hasta el cierre." />
                     <SectionGrid>
-                      <SelectField id="leadTool" label="Herramienta de seguimiento de leads"
-                        hint="¿Dónde vives el estado de cada oportunidad comercial?"
+                      <SelectField id="leadTool" label="Dónde apuntas las oportunidades"
+                        hint="El sitio donde miras en qué punto está cada venta."
                         value={draft.sales.leadTool}
                         onChange={v => setDraft(p => ({ ...p, sales: { ...p.sales, leadTool: v as AuditAnswers["sales"]["leadTool"] } }))}
-                        options={[{ value: "manual", label: "Manual (WhatsApp, email suelto)" }, { value: "spreadsheet", label: "Hoja de cálculo" }, { value: "crm", label: "CRM básico (HubSpot, Pipedrive...)" }, { value: "integrated", label: "CRM/ERP integrado con el proceso" }]} />
-                      <SelectField id="responseTime" label="Tiempo medio de respuesta a leads"
-                        hint="El 50% de clientes elige al proveedor que responde primero."
+                        options={[{ value: "manual", label: "En mensajes y correos" }, { value: "spreadsheet", label: "En una hoja de cálculo" }, { value: "crm", label: "En un CRM" }, { value: "integrated", label: "En un CRM conectado" }]} />
+                      <SelectField id="responseTime" label="Cuánto tardas en contestar"
+                        hint="De media, a una consulta nueva."
                         value={draft.sales.responseTime}
                         onChange={v => setDraft(p => ({ ...p, sales: { ...p.sales, responseTime: v as AuditAnswers["sales"]["responseTime"] } }))}
-                        options={[{ value: "menos-1h", label: "Menos de 1 hora" }, { value: "mismo-dia", label: "Mismo día" }, { value: "24-48h", label: "24-48 horas" }, { value: "mas-48h", label: "Más de 48 horas" }]} />
-                      <SelectField id="followUp" label="Proceso de seguimiento"
-                        hint="¿Hay un protocolo definido para hacer follow-up?"
+                        options={[{ value: "menos-1h", label: "Menos de 1 hora" }, { value: "mismo-dia", label: "El mismo día" }, { value: "24-48h", label: "De 1 a 2 días" }, { value: "mas-48h", label: "Más de 2 días" }]} />
+                      <SelectField id="followUp" label="Seguimiento de las oportunidades"
+                        hint="Qué pasa cuando el cliente no contesta."
                         value={draft.sales.followUp}
                         onChange={v => setDraft(p => ({ ...p, sales: { ...p.sales, followUp: v as AuditAnswers["sales"]["followUp"] } }))}
-                        options={[{ value: "sin-proceso", label: "Sin proceso definido" }, { value: "basico", label: "Recordatorios básicos" }, { value: "regular", label: "Seguimiento semanal estructurado" }, { value: "automatizado", label: "Follow-up automatizado" }]} />
-                      <SelectField id="conversionTracking" label="Medición de conversión por etapa"
-                        hint="¿Sabes en qué etapa del proceso se caen más oportunidades?"
+                        options={[{ value: "sin-proceso", label: "Depende del día" }, { value: "basico", label: "Me pongo recordatorios" }, { value: "regular", label: "Se revisa cada semana" }, { value: "automatizado", label: "Se avisa solo" }]} />
+                      <SelectField id="conversionTracking" label="Medición de las ventas"
+                        hint="Si sabes en qué paso se pierden más oportunidades."
                         value={draft.sales.conversionTracking}
                         onChange={v => setDraft(p => ({ ...p, sales: { ...p.sales, conversionTracking: v as AuditAnswers["sales"]["conversionTracking"] } }))}
-                        options={[{ value: "none", label: "No se mide" }, { value: "basic", label: "Medición básica de cierres" }, { value: "optimized", label: "Conversión medida y optimizada por etapa" }]} />
-                      <SelectField id="forecastLevel" label="Forecast de ventas"
-                        hint="¿Proyectas cuánto vas a facturar el próximo mes y trimestre?"
+                        options={[{ value: "none", label: "No se mide" }, { value: "basic", label: "Solo las ventas cerradas" }, { value: "optimized", label: "Paso a paso" }]} />
+                      <SelectField id="forecastLevel" label="Previsión de ventas"
+                        hint="Si calculas cuánto vas a facturar los próximos meses."
                         value={draft.sales.forecastLevel}
                         onChange={v => setDraft(p => ({ ...p, sales: { ...p.sales, forecastLevel: v as AuditAnswers["sales"]["forecastLevel"] } }))}
-                        options={[{ value: "none", label: "Sin forecast" }, { value: "basic", label: "Estimación mensual básica" }, { value: "defined", label: "Forecast con escenarios y objetivos" }]} />
-                      <SelectField id="salesTeam" label="Equipo de ventas"
+                        options={[{ value: "none", label: "No la hago" }, { value: "basic", label: "Una estimación al mes" }, { value: "defined", label: "Con objetivos y escenarios" }]} />
+                      <SelectField id="salesTeam" label="Quién vende"
+                        hint="Personas que se dedican a vender."
                         value={draft.sales.salesTeamSize}
                         onChange={v => setDraft(p => ({ ...p, sales: { ...p.sales, salesTeamSize: v as AuditAnswers["sales"]["salesTeamSize"] } }))}
-                        options={[{ value: "solo", label: "Solo (fundador vende)" }, { value: "1-3", label: "1-3 personas de ventas" }, { value: "4+", label: "4 o más comerciales" }]} />
+                        options={[{ value: "solo", label: "Solo yo" }, { value: "1-3", label: "De 1 a 3 personas" }, { value: "4+", label: "4 personas o más" }]} />
                     </SectionGrid>
                     <div className="space-y-2.5">
-                      <ToggleCard label="Conoces tu tasa de conversión real" description="Sabes qué % de leads se convierten en clientes de pago."
+                      <ToggleCard label="Sabes qué parte de las consultas acaba en venta" description="Por ejemplo, dos de cada diez."
                         checked={draft.sales.conversionRateKnown} onChange={() => setDraft(p => ({ ...p, sales: { ...p.sales, conversionRateKnown: !p.sales.conversionRateKnown } }))} />
-                      <ToggleCard label="Conoces el ticket medio por cliente" description="Tienes claro cuánto factura de media cada cliente nuevo."
+                      <ToggleCard label="Sabes cuánto gasta de media un cliente nuevo" description="El importe medio de la primera compra o del primer proyecto."
                         checked={draft.sales.averageTicketKnown} onChange={() => setDraft(p => ({ ...p, sales: { ...p.sales, averageTicketKnown: !p.sales.averageTicketKnown } }))} />
                     </div>
                   </div>
@@ -736,71 +684,69 @@ export default function AuditWizard() {
                 {/* ── STEP 4: Operaciones ──────────────────────────────── */}
                 {step === 4 && (
                   <div className="space-y-5">
-                    <StepHeader step="4" title="Operaciones y Procesos" description="Eficiencia interna, automatización y calidad en la entrega." />
                     <SectionGrid>
-                      <SelectField id="repetition" label="Nivel de tareas repetitivas"
-                        hint="¿Qué proporción del trabajo diario es siempre lo mismo?"
+                      <SelectField id="repetition" label="Tareas repetitivas"
+                        hint="Qué parte del trabajo diario es siempre igual."
                         value={draft.operations.repetitionLevel}
                         onChange={v => setDraft(p => ({ ...p, operations: { ...p.operations, repetitionLevel: v as AuditAnswers["operations"]["repetitionLevel"] } }))}
-                        options={[{ value: "bajo", label: "Bajo — cada proyecto es diferente" }, { value: "medio", label: "Medio — hay tareas recurrentes" }, { value: "alto", label: "Alto — gran parte es repetitivo" }]} />
-                      <SelectField id="automation" label="Nivel de automatización"
-                        hint="¿Qué herramientas automatizan tareas en tu negocio?"
+                        options={[{ value: "bajo", label: "Poca, casi todo cambia" }, { value: "medio", label: "Una parte" }, { value: "alto", label: "La mayor parte" }]} />
+                      <SelectField id="automation" label="Automatización"
+                        hint="Qué tareas se hacen solas hoy."
                         value={draft.operations.automationLevel}
                         onChange={v => setDraft(p => ({ ...p, operations: { ...p.operations, automationLevel: v as AuditAnswers["operations"]["automationLevel"] } }))}
-                        options={[{ value: "ninguna", label: "Sin automatización" }, { value: "no-code", label: "No-code básico (Zapier, Make...)" }, { value: "integraciones", label: "Integraciones entre sistemas" }, { value: "custom", label: "Automatización a medida / custom" }]} />
-                      <SelectField id="errorRate" label="Frecuencia de errores operativos"
-                        hint="Entregas incorrectas, datos perdidos, reprocesos..."
+                        options={[{ value: "ninguna", label: "Ninguna" }, { value: "no-code", label: "Algunas, con Zapier o Make" }, { value: "integraciones", label: "Programas conectados" }, { value: "custom", label: "Automatización a medida" }]} />
+                      <SelectField id="errorRate" label="Errores en el trabajo"
+                        hint="Entregas equivocadas, datos perdidos o tareas repetidas."
                         value={draft.operations.errorRate}
                         onChange={v => setDraft(p => ({ ...p, operations: { ...p.operations, errorRate: v as AuditAnswers["operations"]["errorRate"] } }))}
-                        options={[{ value: "raro", label: "Raramente (sistema fiable)" }, { value: "ocasional", label: "Ocasionalmente" }, { value: "frecuente", label: "Con frecuencia — afecta la entrega" }]} />
-                      <SelectField id="deliveryConsistency" label="Consistencia en tiempos de entrega"
-                        hint="¿Cumples siempre los plazos prometidos al cliente?"
+                        options={[{ value: "raro", label: "Casi nunca" }, { value: "ocasional", label: "De vez en cuando" }, { value: "frecuente", label: "A menudo" }]} />
+                      <SelectField id="deliveryConsistency" label="Plazos de entrega"
+                        hint="Si cumples lo que prometes al cliente."
                         value={draft.operations.deliveryConsistency}
                         onChange={v => setDraft(p => ({ ...p, operations: { ...p.operations, deliveryConsistency: v as AuditAnswers["operations"]["deliveryConsistency"] } }))}
-                        options={[{ value: "variable", label: "Variable — hay retrasos frecuentes" }, { value: "mostly", label: "Mayormente cumplidos" }, { value: "always", label: "Siempre en plazo" }]} />
+                        options={[{ value: "variable", label: "Hay retrasos frecuentes" }, { value: "mostly", label: "Casi siempre se cumplen" }, { value: "always", label: "Siempre se cumplen" }]} />
                     </SectionGrid>
                     <div className="space-y-2.5">
-                      <ToggleCard label="Procesos críticos documentados" description="Existe un manual o playbook operativo que cualquier persona del equipo puede seguir."
+                      <ToggleCard label="Los procesos importantes están escritos" description="Una persona nueva puede seguirlos sin preguntar."
                         checked={draft.operations.processDocumentation} onChange={() => setDraft(p => ({ ...p, operations: { ...p.operations, processDocumentation: !p.operations.processDocumentation } }))} />
-                      <ToggleCard label="Control de calidad antes de entregar" description="Hay un checklist o revisión sistemática antes de que el trabajo llegue al cliente."
+                      <ToggleCard label="El trabajo se revisa antes de entregarlo" description="Hay una lista de comprobación o una segunda persona que lo mira."
                         checked={draft.operations.qualityControl} onChange={() => setDraft(p => ({ ...p, operations: { ...p.operations, qualityControl: !p.operations.qualityControl } }))} />
                     </div>
-                    <TextAreaInput id="bottleneck" label="¿Cuál es tu mayor cuello de botella? (opcional)" value={draft.operations.bottleneck ?? ""}
+                    <TextAreaInput id="bottleneck" label="Qué es lo que más te frena (opcional)" value={draft.operations.bottleneck ?? ""}
                       onChange={v => setDraft(p => ({ ...p, operations: { ...p.operations, bottleneck: v } }))}
-                      placeholder="Ej: tardamos demasiado en consolidar datos de ventas y generar informes para el cliente..." hint="Una frase. Max 200 caracteres." maxLength={200} />
+                      placeholder="Por ejemplo: tardamos dos días en preparar el informe de ventas." hint="Una frase, hasta 200 caracteres." maxLength={200} />
                   </div>
                 )}
 
                 {/* ── STEP 5: Clientes ─────────────────────────────────── */}
                 {step === 5 && (
                   <div className="space-y-5">
-                    <StepHeader step="5" title="Clientes y Retención" description="Qué tan bien cuidas a los clientes que ya tienes — el activo más valioso." />
                     <SectionGrid>
-                      <SelectField id="retentionTracking" label="Seguimiento de retención de clientes"
-                        hint="¿Sabes cuántos clientes repiten y cuántos no vuelven?"
+                      <SelectField id="retentionTracking" label="Clientes que repiten"
+                        hint="Si sabes cuántos vuelven y cuántos no."
                         value={draft.customers.retentionTracking}
                         onChange={v => setDraft(p => ({ ...p, customers: { ...p.customers, retentionTracking: v as AuditAnswers["customers"]["retentionTracking"] } }))}
-                        options={[{ value: "none", label: "Sin seguimiento de retención" }, { value: "basic", label: "Seguimiento puntual" }, { value: "defined", label: "Medición por cohortes o segmentos" }]} />
-                      <SelectField id="feedbackLoop" label="Medición de satisfacción del cliente"
-                        hint="NPS, CSAT o encuestas de salida tras cada proyecto/compra."
+                        options={[{ value: "none", label: "No lo sé" }, { value: "basic", label: "Lo miro a veces" }, { value: "defined", label: "Lo mido por tipo de cliente" }]} />
+                      <SelectField id="feedbackLoop" label="Opinión de los clientes"
+                        hint="Si preguntas cómo ha ido al terminar."
                         value={draft.customers.feedbackLoop}
                         onChange={v => setDraft(p => ({ ...p, customers: { ...p.customers, feedbackLoop: v as AuditAnswers["customers"]["feedbackLoop"] } }))}
-                        options={[{ value: "none", label: "No medimos satisfacción" }, { value: "sporadic", label: "Feedback puntual / informal" }, { value: "regular", label: "NPS / CSAT recurrente" }]} />
-                      <SelectField id="supportTime" label="Tiempo de respuesta de soporte"
-                        hint="¿Cuánto tarda el cliente en recibir respuesta cuando tiene un problema?"
+                        options={[{ value: "none", label: "No pregunto" }, { value: "sporadic", label: "A veces, de palabra" }, { value: "regular", label: "Siempre, con una encuesta" }]} />
+                      <SelectField id="supportTime" label="Respuesta a un problema"
+                        hint="Cuánto espera un cliente cuando algo falla."
                         value={draft.customers.supportResponseTime}
                         onChange={v => setDraft(p => ({ ...p, customers: { ...p.customers, supportResponseTime: v as AuditAnswers["customers"]["supportResponseTime"] } }))}
-                        options={[{ value: "hours", label: "Horas (mismo día)" }, { value: "days", label: "1-2 días laborables" }, { value: "weeks", label: "Semanas o sin SLA definido" }]} />
-                      <SelectField id="referral" label="Programa de referidos"
-                        hint="¿Incentivas activamente que los clientes satisfechos te recomienden?"
+                        options={[{ value: "hours", label: "El mismo día" }, { value: "days", label: "1 o 2 días laborables" }, { value: "weeks", label: "Semanas, o sin plazo" }]} />
+                      <SelectField id="referral" label="Recomendaciones"
+                        hint="Si pides a los clientes contentos que te recomienden."
                         value={draft.customers.referralProgram}
                         onChange={v => setDraft(p => ({ ...p, customers: { ...p.customers, referralProgram: v as AuditAnswers["customers"]["referralProgram"] } }))}
-                        options={[{ value: "none", label: "Sin programa de referidos" }, { value: "informal", label: "Referidos informales / espontáneos" }, { value: "structured", label: "Programa estructurado con incentivo" }]} />
+                        options={[{ value: "none", label: "No las pido" }, { value: "informal", label: "Surgen solas" }, { value: "structured", label: "Las pido y las premio" }]} />
                     </SectionGrid>
                     <div className="space-y-2.5">
-                      <ToggleCard label="Protocolo de atención a quejas definido" description="Hay un proceso claro y un SLA de resolución cuando un cliente tiene un problema."
+                      <ToggleCard label="Hay una forma fija de atender las quejas" description="Se sabe quién contesta y en qué plazo."
                         checked={draft.customers.complaintResolution} onChange={() => setDraft(p => ({ ...p, customers: { ...p.customers, complaintResolution: !p.customers.complaintResolution } }))} />
-                      <ToggleCard label="Conoces el LTV (Lifetime Value) por cliente" description="Sabes cuánto vale en promedio un cliente durante toda su relación con tu negocio."
+                      <ToggleCard label="Sabes cuánto te compra un cliente en total" description="La suma de sus compras mientras trabaja contigo."
                         checked={draft.customers.ltvKnown} onChange={() => setDraft(p => ({ ...p, customers: { ...p.customers, ltvKnown: !p.customers.ltvKnown } }))} />
                     </div>
                   </div>
@@ -809,35 +755,34 @@ export default function AuditWizard() {
                 {/* ── STEP 6: Datos e IA ───────────────────────────────── */}
                 {step === 6 && (
                   <div className="space-y-5">
-                    <StepHeader step="6" title="Datos e Inteligencia" description="KPIs, reporting y adopción de IA — la brecha competitiva más rápida de ampliar." />
                     <SectionGrid>
-                      <SelectField id="kpiUsage" label="Uso de KPIs de negocio"
-                        hint="¿Tienes métricas clave definidas que revisas de forma regular?"
+                      <SelectField id="kpiUsage" label="Indicadores del negocio"
+                        hint="Los números que miras para saber si vas bien."
                         value={draft.data.kpiUsage}
                         onChange={v => setDraft(p => ({ ...p, data: { ...p.data, kpiUsage: v as AuditAnswers["data"]["kpiUsage"] } }))}
-                        options={[{ value: "none", label: "Sin KPIs definidos" }, { value: "basic", label: "Algunos KPIs sin sistema" }, { value: "defined", label: "KPIs definidos, visibles y revisados" }]} />
-                      <SelectField id="reportingFreq" label="Frecuencia de reporting interno"
-                        hint="¿Con qué frecuencia revisas el estado del negocio con datos?"
+                        options={[{ value: "none", label: "No tengo" }, { value: "basic", label: "Algunos, sin orden" }, { value: "defined", label: "Definidos y revisados" }]} />
+                      <SelectField id="reportingFreq" label="Revisión de los números"
+                        hint="Cada cuánto miras cómo va el negocio."
                         value={draft.data.reportingFrequency}
                         onChange={v => setDraft(p => ({ ...p, data: { ...p.data, reportingFrequency: v as AuditAnswers["data"]["reportingFrequency"] } }))}
-                        options={[{ value: "nunca", label: "Sin reporting periódico" }, { value: "mensual", label: "Revisión mensual" }, { value: "semanal", label: "Revisión semanal" }, { value: "diario", label: "Dashboard diario" }]} />
-                      <SelectField id="crmErp" label="Gestión centralizada de datos (CRM/ERP)"
-                        hint="¿Tienes una herramienta donde vive toda la información de clientes?"
+                        options={[{ value: "nunca", label: "Sin una fecha fija" }, { value: "mensual", label: "Cada mes" }, { value: "semanal", label: "Cada semana" }, { value: "diario", label: "Cada día" }]} />
+                      <SelectField id="crmErp" label="Datos de clientes y pedidos"
+                        hint="Dónde está guardada la información."
                         value={draft.data.crmErp}
                         onChange={v => setDraft(p => ({ ...p, data: { ...p.data, crmErp: v as AuditAnswers["data"]["crmErp"] } }))}
-                        options={[{ value: "none", label: "Sin CRM ni ERP" }, { value: "crm", label: "CRM básico" }, { value: "erp", label: "ERP integrado con operaciones" }]} />
-                      <SelectField id="aiTools" label="Adopción de herramientas de IA"
-                        hint="ChatGPT, Copilot, Midjourney, Claude... ¿Con qué profundidad?"
+                        options={[{ value: "none", label: "Repartida, sin CRM ni ERP" }, { value: "crm", label: "En un CRM" }, { value: "erp", label: "En un ERP conectado" }]} />
+                      <SelectField id="aiTools" label="Inteligencia artificial"
+                        hint="Asistentes como ChatGPT, Copilot o Claude."
                         value={draft.data.aiToolsUsage}
                         onChange={v => setDraft(p => ({ ...p, data: { ...p.data, aiToolsUsage: v as AuditAnswers["data"]["aiToolsUsage"] } }))}
-                        options={[{ value: "none", label: "Sin uso de IA" }, { value: "casual", label: "Uso esporádico / personal" }, { value: "integrated", label: "IA integrada en flujos de trabajo" }, { value: "custom", label: "IA personalizada y automatizada" }]} />
-                      <SelectField id="decisionMaking" label="Base de las decisiones clave"
-                        hint="¿Cuándo decides invertir, contratar o pivotar — qué guía la decisión?"
+                        options={[{ value: "none", label: "No la uso" }, { value: "casual", label: "De vez en cuando" }, { value: "integrated", label: "En tareas de cada semana" }, { value: "custom", label: "Integrada a medida" }]} />
+                      <SelectField id="decisionMaking" label="Cómo decides"
+                        hint="Al invertir, contratar o cambiar de rumbo."
                         value={draft.data.decisionMaking}
                         onChange={v => setDraft(p => ({ ...p, data: { ...p.data, decisionMaking: v as AuditAnswers["data"]["decisionMaking"] } }))}
-                        options={[{ value: "gut", label: "Intuición y experiencia" }, { value: "data-informed", label: "Datos como referencia" }, { value: "data-driven", label: "Datos como base principal" }]} />
+                        options={[{ value: "gut", label: "Por experiencia" }, { value: "data-informed", label: "Miro los datos y decido" }, { value: "data-driven", label: "Sobre todo, con datos" }]} />
                     </SectionGrid>
-                    <ToggleCard label="Tienes un dashboard operativo en uso" description="Un panel donde ves el estado del negocio en tiempo real sin buscar en hojas de cálculo."
+                    <ToggleCard label="Tienes un panel con los números al día" description="Se ve cómo va el negocio sin buscar en hojas de cálculo."
                       checked={draft.data.dashboardExists} onChange={() => setDraft(p => ({ ...p, data: { ...p.data, dashboardExists: !p.data.dashboardExists } }))} />
                   </div>
                 )}
@@ -845,40 +790,39 @@ export default function AuditWizard() {
                 {/* ── STEP 7: Finanzas ─────────────────────────────────── */}
                 {step === 7 && (
                   <div className="space-y-5">
-                    <StepHeader step="7" title="Finanzas y Rentabilidad" description="Control de márgenes, cashflow y estructura de precios." />
                     <SectionGrid>
-                      <SelectField id="marginVis" label="Visibilidad del margen por producto/servicio"
-                        hint="¿Sabes qué línea de negocio gana y cuál pierde dinero?"
+                      <SelectField id="marginVis" label="Margen de cada producto o servicio"
+                        hint="Si sabes qué deja dinero y qué no."
                         value={draft.finance.marginVisibility}
                         onChange={v => setDraft(p => ({ ...p, finance: { ...p.finance, marginVisibility: v as AuditAnswers["finance"]["marginVisibility"] } }))}
-                        options={[{ value: "unknown", label: "No conozco el margen real" }, { value: "rough", label: "Estimación general" }, { value: "by-line", label: "Margen calculado por línea / cliente" }]} />
-                      <SelectField id="cashflow" label="Control de tesorería (cashflow)"
-                        hint="¿Anticipas cuánto dinero tendrás en caja el próximo mes?"
+                        options={[{ value: "unknown", label: "No lo sé" }, { value: "rough", label: "Tengo una idea general" }, { value: "by-line", label: "Calculado uno a uno" }]} />
+                      <SelectField id="cashflow" label="Control de caja"
+                        hint="Si sabes cuánto dinero habrá en la cuenta el mes que viene."
                         value={draft.finance.cashflowControl}
                         onChange={v => setDraft(p => ({ ...p, finance: { ...p.finance, cashflowControl: v as AuditAnswers["finance"]["cashflowControl"] } }))}
-                        options={[{ value: "none", label: "Sin control de tesorería" }, { value: "monthly", label: "Control mensual" }, { value: "weekly", label: "Control semanal con previsiones" }]} />
+                        options={[{ value: "none", label: "No lo llevo" }, { value: "monthly", label: "Lo miro cada mes" }, { value: "weekly", label: "Cada semana, con previsión" }]} />
                       <SelectField id="pricingReview" label="Revisión de precios"
-                        hint="¿Revisas y ajustas precios con criterios basados en costes y valor?"
+                        hint="Cada cuánto los comparas con lo que te cuesta el trabajo."
                         value={draft.finance.pricingReview}
                         onChange={v => setDraft(p => ({ ...p, finance: { ...p.finance, pricingReview: v as AuditAnswers["finance"]["pricingReview"] } }))}
-                        options={[{ value: "no-review", label: "Sin revisión de precios" }, { value: "annual", label: "Revisión anual" }, { value: "quarterly", label: "Revisión trimestral" }]} />
-                      <SelectField id="costStruct" label="Visibilidad de estructura de costes"
-                        hint="¿Distingues qué costes son fijos y cuáles variables por proyecto?"
+                        options={[{ value: "no-review", label: "No los reviso" }, { value: "annual", label: "Cada año" }, { value: "quarterly", label: "Cada trimestre" }]} />
+                      <SelectField id="costStruct" label="Detalle de los costes"
+                        hint="Si separas los fijos de los que dependen de cada trabajo."
                         value={draft.finance.costStructureVisibility}
                         onChange={v => setDraft(p => ({ ...p, finance: { ...p.finance, costStructureVisibility: v as AuditAnswers["finance"]["costStructureVisibility"] } }))}
-                        options={[{ value: "unknown", label: "Costes sin desglosar" }, { value: "basic", label: "Estimación de costes principales" }, { value: "detailed", label: "Costes detallados por línea / proyecto" }]} />
-                      <SelectField id="paymentTerms" label="Condiciones de cobro habituales"
-                        hint="El cashflow depende de cuándo cobras — cuanto antes mejor."
+                        options={[{ value: "unknown", label: "Sin separar" }, { value: "basic", label: "Solo los principales" }, { value: "detailed", label: "Por producto o proyecto" }]} />
+                      <SelectField id="paymentTerms" label="Cuándo cobras"
+                        hint="El plazo habitual desde la factura."
                         value={draft.finance.paymentTerms}
                         onChange={v => setDraft(p => ({ ...p, finance: { ...p.finance, paymentTerms: v as AuditAnswers["finance"]["paymentTerms"] } }))}
-                        options={[{ value: "immediate", label: "Pago inmediato o por adelantado" }, { value: "30d", label: "30 días desde factura" }, { value: "60d+", label: "60 días o más" }]} />
-                      <SelectField id="finForecast" label="Previsión financiera"
-                        hint="¿Proyectas ingresos, gastos y resultados a futuro?"
+                        options={[{ value: "immediate", label: "Al momento o antes" }, { value: "30d", label: "A 30 días" }, { value: "60d+", label: "A 60 días o más" }]} />
+                      <SelectField id="finForecast" label="Previsión de ingresos y gastos"
+                        hint="Hasta dónde miras hacia delante."
                         value={draft.finance.financialForecasting}
                         onChange={v => setDraft(p => ({ ...p, finance: { ...p.finance, financialForecasting: v as AuditAnswers["finance"]["financialForecasting"] } }))}
-                        options={[{ value: "none", label: "Sin previsión financiera" }, { value: "basic", label: "Previsión básica a 3 meses" }, { value: "12m+", label: "Forecast a 12+ meses" }]} />
+                        options={[{ value: "none", label: "No la hago" }, { value: "basic", label: "A 3 meses" }, { value: "12m+", label: "A un año o más" }]} />
                     </SectionGrid>
-                    <ToggleCard label="Conoces el beneficio real por cliente" description="Sabes cuánto ganas de media después de costes directos por cada cliente o proyecto."
+                    <ToggleCard label="Sabes cuánto ganas con cada cliente" description="Lo que queda después de pagar lo que cuesta atenderlo."
                       checked={draft.finance.profitPerClientKnown} onChange={() => setDraft(p => ({ ...p, finance: { ...p.finance, profitPerClientKnown: !p.finance.profitPerClientKnown } }))} />
                   </div>
                 )}
@@ -886,71 +830,79 @@ export default function AuditWizard() {
                 {/* ── STEP 8: Seguridad ────────────────────────────────── */}
                 {step === 8 && (
                   <div className="space-y-5">
-                    <StepHeader step="8" title="Seguridad y Cumplimiento" description="Protección de datos, continuidad del negocio y cumplimiento legal." />
-                    <div className="mb-2 border-l-2 border-brand bg-surface px-4 py-3 text-[13px] leading-relaxed text-soft">
-                      El 60% de las pymes que sufren un ciberataque serio cierran en 6 meses. El RGPD puede suponer sanciones de hasta el 4% de la facturación global. Estos controles básicos son no negociables.
+                    <div className="border-l-2 border-brand bg-surface px-4 py-3 text-[13px] leading-relaxed text-soft">
+                      Haz copias de seguridad y comprueba que se pueden recuperar. Tratar datos personales obliga a protegerlos. Estos controles son el mínimo.
                     </div>
-                    <div className="grid gap-2.5 sm:grid-cols-2">
-                      <ToggleCard label="Backups automáticos y verificados" description="Copias de seguridad programadas en la nube, comprobadas regularmente."
+                    <SectionGrid>
+                      <ToggleCard label="Copias de seguridad automáticas" description="Se hacen solas y has comprobado que se pueden recuperar."
                         checked={draft.risk.backups} onChange={() => setDraft(p => ({ ...p, risk: { ...p.risk, backups: !p.risk.backups } }))} />
-                      <ToggleCard label="Acceso por roles y 2FA activado" description="Control de permisos por usuario + doble factor de autenticación."
+                      <ToggleCard label="Accesos con permisos y doble verificación" description="Cada persona entra solo donde le toca y confirma su acceso con un segundo paso."
                         checked={draft.risk.accessControl} onChange={() => setDraft(p => ({ ...p, risk: { ...p.risk, accessControl: !p.risk.accessControl } }))} />
-                      <ToggleCard label="Cumplimiento RGPD básico" description="Política de privacidad, banner de cookies y consentimientos en formularios."
+                      <ToggleCard label="Lo básico de protección de datos" description="Política de privacidad, aviso de cookies y permiso en los formularios."
                         checked={draft.risk.rgpdBasics} onChange={() => setDraft(p => ({ ...p, risk: { ...p.risk, rgpdBasics: !p.risk.rgpdBasics } }))} />
-                      <ToggleCard label="Actualizaciones de seguridad al día" description="Sistemas, plugins y software actualizados regularmente."
+                      <ToggleCard label="Programas actualizados" description="Los equipos y los programas reciben las actualizaciones de seguridad."
                         checked={draft.risk.securityUpdates} onChange={() => setDraft(p => ({ ...p, risk: { ...p.risk, securityUpdates: !p.risk.securityUpdates } }))} />
-                      <ToggleCard label="Plan de respuesta a incidentes" description="Hay un protocolo definido para actuar si hay una brecha o pérdida de datos."
+                      <ToggleCard label="Un plan para un fallo grave" description="Se sabe qué hacer y a quién avisar si se pierden o se filtran datos."
                         checked={draft.risk.incidentResponse} onChange={() => setDraft(p => ({ ...p, risk: { ...p.risk, incidentResponse: !p.risk.incidentResponse } }))} />
-                      <ToggleCard label="Datos sensibles cifrados" description="Contraseñas, datos de clientes y documentos críticos están cifrados."
+                      <ToggleCard label="Datos delicados cifrados" description="Contraseñas, datos de clientes y documentos importantes."
                         checked={draft.risk.dataEncryption} onChange={() => setDraft(p => ({ ...p, risk: { ...p.risk, dataEncryption: !p.risk.dataEncryption } }))} />
-                    </div>
+                    </SectionGrid>
                   </div>
                 )}
 
                 {/* ── STEP 9: Informe ──────────────────────────────────── */}
-                {step === 9 && (
+                {step === CONTACT_STEP && (
                   <div className="space-y-6">
-                    <div>
-                      <h2 className="text-h3 mb-2">Análisis completado</h2>
-                      <p className="text-[15px] leading-relaxed text-soft">Puedes ver el resultado en pantalla ahora mismo. Si quieres recibirlo por email en PDF, rellena los datos opcionales.</p>
-                    </div>
-                    <ToggleCard label="Quiero recibir el informe completo por email (PDF)"
-                      description="Sin registro. Solo si quieres conservarlo o compartirlo."
-                      checked={draft.contact.wantsEmail} onChange={() => setContact("wantsEmail", !draft.contact.wantsEmail)} />
-                    {draft.contact.wantsEmail && (
+                    <ToggleCard
+                      label={pdfByEmail ? "Quiero recibir el informe por correo, en PDF" : "Quiero que me contactéis para comentarlo"}
+                      description={pdfByEmail
+                        ? "También puedes descargarlo en la pantalla siguiente."
+                        : "La primera conversación son 30 minutos, sin coste. Te respondemos en 24 horas laborables."}
+                      checked={wantsEmail} onChange={() => setContact("wantsEmail", !wantsEmail)} />
+                    {wantsEmail && (
                       <div className="space-y-4">
                         <div className="grid gap-3.5 sm:grid-cols-2">
-                          <TextInput id="contactName" label="Nombre" value={draft.contact.contactName ?? ""} onChange={v => setContact("contactName", v)} error={contactErrors.contactName} placeholder="Ana García" />
-                          <TextInput id="email" label="Email *" value={draft.contact.email ?? ""} onChange={v => setContact("email", v)} error={contactErrors.email} placeholder="ana@empresa.com" inputMode="email" />
-                          <TextInput id="company" label="Empresa" value={draft.contact.companyName ?? ""} onChange={v => setContact("companyName", v)} error={contactErrors.companyName} placeholder="Mi Empresa SL" />
-                          <TextInput id="website" label="Web" value={draft.contact.website ?? ""} onChange={v => setContact("website", v)} error={contactErrors.website} placeholder="miempresa.es" />
-                          <TextInput id="phone" label="Teléfono" value={draft.contact.phone ?? ""} onChange={v => setContact("phone", v)} error={contactErrors.phone} placeholder="+34 600 000 000" inputMode="tel" />
+                          <TextInput id="contactName" label="Nombre (opcional)" value={draft.contact.contactName ?? ""} onChange={v => setContact("contactName", v)} error={contactErrors.contactName} placeholder="Ana García" autoComplete="name" />
+                          <TextInput id="email" label="Correo" value={draft.contact.email ?? ""} onChange={v => setContact("email", v)} error={contactErrors.email} placeholder="ana@empresa.com" autoComplete="email" inputMode="email" required />
+                          <TextInput id="company" label="Empresa (opcional)" value={draft.contact.companyName ?? ""} onChange={v => setContact("companyName", v)} error={contactErrors.companyName} placeholder="Mi Empresa SL" autoComplete="organization" />
+                          <TextInput id="website" label="Web (opcional)" value={draft.contact.website ?? ""} onChange={v => setContact("website", v)} error={contactErrors.website} placeholder="miempresa.es" autoComplete="url" inputMode="url" />
+                          <TextInput id="phone" label="Teléfono (opcional)" value={draft.contact.phone ?? ""} onChange={v => setContact("phone", v)} error={contactErrors.phone} placeholder="+34 600 000 000" autoComplete="tel" inputMode="tel" />
                         </div>
                         <label className="flex items-start gap-3 cursor-pointer">
-                          <input type="checkbox" checked={draft.contact.consent} onChange={e => setContact("consent", e.target.checked)} className="mt-1 h-4 w-4 flex-none"
+                          <input type="checkbox" checked={draft.contact.consent} onChange={e => setContact("consent", e.target.checked)} required className="mt-1 h-4 w-4 flex-none"
                             aria-invalid={contactErrors.consent ? true : undefined} aria-describedby={contactErrors.consent ? "consent-error" : undefined} />
                           <span className="text-[13px] leading-relaxed text-soft">
-                            He leído y acepto la <a href="/legal/privacidad" className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-brand">Política de privacidad</a>. Qubelia usará estos datos solo para enviarme el informe y contactar si lo solicito.
+                            He leído y acepto la <a href="/legal/privacidad" target="_blank" rel="noopener" className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-brand">política de privacidad</a>.{" "}
+                            {pdfByEmail ? "Qubelia usará estos datos para enviarme el informe y escribirme sobre él." : "Qubelia usará estos datos para responderme."}
                           </span>
                         </label>
                         {contactErrors.consent && <p id="consent-error" className={`${FIELD_ERROR} -mt-2 pl-7`}>{contactErrors.consent}</p>}
+                        <p className="text-[13px] leading-relaxed text-soft">
+                          Responsable: Daniil Kuradchik Pekarskaya (Qubelia). Finalidad: responderte. Derechos: acceso, rectificación, supresión y los demás que explica la política de privacidad, en hola@qubelia.es.
+                        </p>
                       </div>
                     )}
-                    <div className="border border-line bg-surface p-4 text-[13px] leading-relaxed text-soft">
-                      Sin PII en analytics. Email opcional y nunca obligatorio. El informe está disponible en pantalla sin registro.
-                    </div>
+                    <p className="border border-line bg-surface p-4 text-[13px] leading-relaxed text-soft">
+                      Al ver el resultado guardamos tus respuestas, la puntuación y qué navegador usas. Si no dejas tus datos, van sin tu nombre ni tu correo.
+                    </p>
                   </div>
                 )}
 
                 {/* ── STEP 10: Resultado ───────────────────────────────── */}
-                {step === 10 && !result && (
-                  <div className="flex items-center justify-center py-16">
-                    <p className="text-sm text-mute">Generando tu análisis...</p>
-                  </div>
-                )}
-
-                {step === 10 && result && (
+                {step === RESULT_STEP && result && (
                   <div className="space-y-6">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                      {/* aria-disabled y no disabled: un botón apagado pierde el foco del teclado. */}
+                      <Button variant="primary" onClick={handlePdfDownload} aria-disabled={pdfStatus === "loading"} className="w-full flex-none sm:w-auto">
+                        {pdfStatus === "loading" ? "Preparando el PDF…" : "Descargar en PDF"}
+                      </Button>
+                      <div role="status" className="text-sm leading-relaxed text-soft">
+                        {submitMessage && <p>{submitMessage}</p>}
+                        {pdfStatus === "done" && <p>PDF descargado.</p>}
+                        {pdfStatus === "error" && <p>No se ha podido crear el PDF. Inténtalo de nuevo.</p>}
+                      </div>
+                    </div>
+
                     {/* Hero score */}
                     <motion.div
                       className="border border-line bg-page p-6"
@@ -958,24 +910,17 @@ export default function AuditWizard() {
                     >
                       <div className="flex flex-wrap items-start justify-between gap-6">
                         <div>
-                          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Puntuación global</p>
-                          <div className="flex items-baseline gap-2">
+                          <h3 className="section-tag mb-3">Puntuación global</h3>
+                          <p className="flex items-baseline gap-2">
                             <span className="text-6xl font-semibold tabular-nums tracking-tight text-ink">
-                              <AnimatedCounter target={result.scores.total} />
+                              <Counter to={result.scores.total} />
                             </span>
                             <span className="text-2xl font-semibold text-faint">/100</span>
-                          </div>
-                          <p className="mt-2 text-sm text-mute">{verticalLabel} · {goalLabel}</p>
+                          </p>
+                          <p className="mt-3 text-sm text-soft">Nivel: <span className="font-semibold text-ink">{LEVEL_LABELS[scoreBucket(result.scores.total)]}</span></p>
                         </div>
-                        {maturity && (
-                          <div className={`border px-4 py-3 ${maturity.color}`}>
-                            <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Nivel de madurez</p>
-                            <p className="text-lg font-semibold tracking-tight">{maturity.label}</p>
-                            <p className="mt-0.5 text-xs text-mute">{maturity.description}</p>
-                          </div>
-                        )}
                         <div className="w-full sm:w-52">
-                          <RadarChart scores={result.scores} benchmarks={benchmarks} />
+                          <RadarChart result={result} />
                         </div>
                       </div>
                       <div className="mt-6 h-1.5 w-full overflow-hidden bg-line">
@@ -988,7 +933,7 @@ export default function AuditWizard() {
 
                     {/* Summary */}
                     <div className="border border-line bg-page p-6">
-                      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Resumen ejecutivo</p>
+                      <h3 className="section-tag mb-4">Resumen</h3>
                       <ul className="divide-y divide-line border-t border-line">
                         {result.report.summary.map((item, i) => (
                           <motion.li key={i} className="py-3 text-sm leading-relaxed text-soft" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: i * 0.06 }}>
@@ -1000,67 +945,68 @@ export default function AuditWizard() {
 
                     {/* Score breakdown */}
                     <div className="border border-line bg-page p-6">
-                      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Puntuación por área vs media del sector</p>
-                        <span className="text-xs text-faint">Línea = media sectorial</span>
-                      </div>
-                      <div className="space-y-5">
-                        {scoreCards.map(item => (
-                          <ScoreBar key={item.label} label={item.label} value={item.value} benchmark={item.bench} />
+                      <h3 className="section-tag mb-3">Puntuación por área</h3>
+                      <p className="mb-5 text-[13px] leading-relaxed text-soft">La línea marca la referencia orientativa. La pone Qubelia para cada sector.</p>
+                      <ul className="space-y-5">
+                        {AUDIT_AREAS.map(area => (
+                          <ScoreBar key={area} label={AREA_LABELS[area]} value={result.scores[area]} reference={result.report.benchmarks[area]} />
                         ))}
-                      </div>
+                      </ul>
                     </div>
 
                     {/* Strengths */}
-                    {result.report.strengths.length > 0 && (
+                    <div className="border border-line bg-page p-6">
+                      <h3 className="section-tag mb-4">Puntos fuertes</h3>
+                      <ul className="divide-y divide-line border-t border-line">
+                        {result.report.strengths.map((item, i) => (
+                          <li key={i} className="py-3 text-sm leading-relaxed text-soft">
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {/* Weak points */}
+                    {result.report.weakPoints.length > 0 && (
                       <div className="border border-line bg-page p-6">
-                        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Puntos fuertes detectados</p>
+                        <h3 className="section-tag mb-4">Puntos flojos</h3>
                         <ul className="divide-y divide-line border-t border-line">
-                          {result.report.strengths.map((item, i) => (
-                            <li key={i} className="py-3 text-sm leading-relaxed text-soft">
-                              {item}
-                            </li>
+                          {result.report.weakPoints.map((item, i) => (
+                            <motion.li key={i} className="flex items-start gap-4 py-3.5" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: i * 0.05 }}>
+                              <span className="mt-0.5 flex-none text-sm font-medium tabular-nums text-faint">{String(i + 1).padStart(2, "0")}</span>
+                              <div className="flex min-w-0 flex-1 flex-col items-start gap-2 sm:flex-row sm:justify-between sm:gap-4">
+                                <p className="text-sm leading-snug text-soft">{item.text}</p>
+                                <SeverityBadge severity={item.severity} />
+                              </div>
+                            </motion.li>
                           ))}
                         </ul>
                       </div>
                     )}
 
-                    {/* Weak points */}
-                    <div className="border border-line bg-page p-6">
-                      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Brechas identificadas por prioridad</p>
-                      <ul className="divide-y divide-line border-t border-line">
-                        {result.report.weakPoints.map((item, i) => (
-                          <motion.li key={i} className="flex items-start gap-4 py-3.5" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: i * 0.05 }}>
-                            <span className="mt-0.5 flex-none text-sm font-medium tabular-nums text-faint">{String(i + 1).padStart(2, "0")}</span>
-                            <p className="min-w-0 flex-1 text-sm leading-snug text-soft">{item.text}</p>
-                            <SeverityBadge severity={item.severity} />
-                          </motion.li>
-                        ))}
-                      </ul>
-                    </div>
-
                     {/* Opportunities */}
-                    <div>
-                      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Top 3 oportunidades de crecimiento</p>
-                      <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-3">
-                        {result.report.opportunities.map((opp, i) => (
-                          <OpportunityCard key={i} opp={opp} index={i} />
-                        ))}
+                    {result.report.opportunities.length > 0 && (
+                      <div>
+                        <h3 className="section-tag mb-4">Oportunidades de mejora</h3>
+                        <ul className="grid gap-4 xl:grid-cols-3">
+                          {result.report.opportunities.map((opp, i) => (
+                            <OpportunityCard key={i} opp={opp} index={i} />
+                          ))}
+                        </ul>
                       </div>
-                    </div>
+                    )}
 
                     {/* Quick wins */}
                     <div className="border border-line bg-page p-6">
-                      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Quick wins — acciones para esta semana</p>
+                      <h3 className="section-tag mb-4">Primeros pasos</h3>
                       <ul className="divide-y divide-line border-t border-line">
                         {result.report.quickWins.map((item, i) => (
                           <li key={i} className="flex items-start gap-4 py-3.5">
                             <span className="mt-0.5 flex-none text-sm font-medium tabular-nums text-faint">{String(i + 1).padStart(2, "0")}</span>
                             <div className="min-w-0 flex-1">
                               <p className="text-sm leading-snug text-soft">{item.text}</p>
-                              <p className="mt-1 text-xs text-mute">{item.timeframe}</p>
+                              <p className="mt-1 text-xs text-mute">{item.timeframe} · {item.effort === "low" ? "poco esfuerzo" : "esfuerzo medio"}</p>
                             </div>
-                            <EffortBadge effort={item.effort} />
                           </li>
                         ))}
                       </ul>
@@ -1068,7 +1014,7 @@ export default function AuditWizard() {
 
                     {/* Roadmap */}
                     <div className="border border-line bg-page p-6">
-                      <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Hoja de ruta 90 días</p>
+                      <h3 className="section-tag mb-5">Plan de 90 días</h3>
                       <div className="divide-y divide-line border-t border-line">
                         {result.report.roadmap.map((phase, pi) => (
                           <div key={pi} className="flex gap-5 py-5">
@@ -1076,7 +1022,7 @@ export default function AuditWizard() {
                               {String(pi + 1).padStart(2, "0")}
                             </span>
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold tracking-tight text-ink">{phase.title}</p>
+                              <h4 className="text-sm font-semibold tracking-tight text-ink">{phase.title}</h4>
                               <p className="mt-1 mb-3 text-[13px] text-mute">{phase.goal}</p>
                               <ul className="space-y-1.5">
                                 {phase.tasks.map((task, ti) => (
@@ -1094,11 +1040,11 @@ export default function AuditWizard() {
 
                     {/* Impact matrix */}
                     <div className="border border-line bg-page p-6">
-                      <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Matriz impacto vs esfuerzo</p>
+                      <h3 className="section-tag mb-5">Impacto y esfuerzo</h3>
                       <div className="grid gap-px bg-line sm:grid-cols-2">
                         {result.report.impactMatrix.map(group => (
                           <div key={group.label} className="bg-page p-4">
-                            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">{group.label}</p>
+                            <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">{group.label}</h4>
                             <ul className="space-y-1.5">
                               {group.items.map(item => (
                                 <li key={item} className="flex gap-2 text-[13px] leading-snug text-soft">
@@ -1112,47 +1058,15 @@ export default function AuditWizard() {
                       </div>
                     </div>
 
-                    {/* Personalized CTA */}
+                    {/* CTA */}
                     <motion.div
                       className="band-dark p-6 sm:p-8"
                       initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
                     >
-                      <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">Siguiente paso recomendado</p>
-                      <p className="mb-3 text-lg font-semibold leading-snug tracking-tight text-white">
-                        {result.scores.total < 45
-                          ? "Tu negocio tiene un potencial enorme sin explotar. En 90 días podemos transformar las brechas críticas en ventajas competitivas."
-                          : result.scores.total < 65
-                          ? "Estás más cerca de donde quieres estar de lo que crees. El plan está claro — necesitas el equipo que lo ejecute."
-                          : "Base sólida. El siguiente nivel requiere sistemas, datos e IA bien integrados para escalar sin fricción."}
-                      </p>
-                      <p className="mb-6 text-sm leading-relaxed text-white/70">Agenda una llamada de 45 min con nuestro equipo — sin compromiso. Revisamos tu caso y te dejamos un plan accionable.</p>
-                      <div className="flex flex-col gap-3 sm:flex-row">
-                        {/* Dentro del panel azul bg-page y text-ink se re-mapean (azul sobre azul): botón blanco fijo. */}
-                        <a
-                          href="/#contacto"
-                          className="inline-flex items-center justify-center rounded-[2px] bg-white px-6 py-3 text-sm font-medium tracking-tight text-brand-700 transition-colors hover:bg-white/90"
-                        >
-                          Agendar diagnóstico gratuito
-                        </a>
-                        <button
-                          type="button"
-                          onClick={handlePdfDownload}
-                          disabled={pdfStatus === "loading"}
-                          className="inline-flex items-center justify-center rounded-[2px] border border-white/30 px-6 py-3 text-sm font-medium tracking-tight text-white transition-colors hover:border-white disabled:pointer-events-none disabled:opacity-50"
-                        >
-                          {pdfStatus === "loading" ? "Generando PDF…" : pdfStatus === "done" ? "PDF descargado" : "Descargar informe PDF"}
-                        </button>
-                      </div>
+                      <h3 className="text-h3">Comentamos tu resultado</h3>
+                      <p className="mt-3 mb-6 text-sm leading-relaxed text-soft">Cuéntanos qué proceso te frena. La primera conversación son 30 minutos, sin coste. Te respondemos en 24 horas laborables.</p>
+                      <a href="/#contacto" className="xp-btn xp-btn--invert">Pedir diagnóstico</a>
                     </motion.div>
-
-                    {submitStatus === "saved" && (
-                      <p className="text-xs text-mute">
-                        Análisis recibido.
-                        {pdfSent && " PDF enviado a tu email."}
-                        {!pdfSent && draft.contact.wantsEmail && " El PDF no se ha enviado por email: descárgalo con el botón de arriba."}
-                      </p>
-                    )}
-                    {submitStatus === "error" && <p className="text-xs text-mute">No se pudo guardar el análisis. El PDF sigue disponible en pantalla.</p>}
                   </div>
                 )}
 
@@ -1160,65 +1074,51 @@ export default function AuditWizard() {
             </AnimatePresence>
 
             {/* Error */}
-            {error && (
-              <div className="border-l-2 border-brand bg-surface px-4 py-3 text-sm text-ink">{error}</div>
+            {errorMessage && (
+              <div role="alert" className="border-l-2 border-brand bg-surface px-4 py-3 text-sm text-ink">{errorMessage}</div>
             )}
 
             {/* Navigation */}
             <div className="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <Button variant="ghost" onClick={goBack} disabled={step === 0} className="w-full sm:w-auto">Anterior</Button>
-              {step < steps.length - 1 ? (
-                <Button variant="primary" onClick={goNext} className="w-full sm:w-auto">{nextLabel}</Button>
+              <Button variant="ghost" onClick={() => goTo(step - 1)} disabled={step === 0} className="w-full sm:w-auto">Anterior</Button>
+              {step < RESULT_STEP ? (
+                <Button variant="primary" onClick={goNext} className="w-full sm:w-auto">{step === CONTACT_STEP ? "Ver resultado" : "Siguiente"}</Button>
               ) : (
-                <Button variant="ghost" onClick={() => { setStep(0); setResult(null); setDraft(initialDraft); setSubmitStatus("idle"); }} className="w-full sm:w-auto">Repetir análisis</Button>
+                <Button variant="ghost" onClick={restart} className="w-full sm:w-auto">Repetir análisis</Button>
               )}
             </div>
           </div>
         </div>
-      </main>
+      </div>
 
       {/* ── RIGHT: Summary + CTA ─────────────────────────────────────── */}
-      <aside className="order-3 lg:order-none space-y-6 lg:sticky lg:top-24">
+      <aside aria-label="Tu análisis" className="order-3 lg:order-none space-y-6 lg:sticky lg:top-24">
         <div className="border border-line bg-page p-5">
           <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Tu análisis</p>
           <dl className="divide-y divide-line border-t border-line">
             {[
               { label: "Sector", value: verticalLabel },
               { label: "Objetivo", value: goalLabel },
-              { label: "Paso", value: `${steps[step]?.id ?? "?"} / ${steps.length}` },
-              { label: "Score", value: result ? `${result.scores.total}/100` : "—" },
+              { label: "Puntuación", value: step === RESULT_STEP && result ? `${result.scores.total}/100` : "Al terminar" },
             ].map(row => (
-              <div key={row.label} className="flex items-center justify-between gap-2 py-2.5 text-xs">
+              <div key={row.label} className="flex items-baseline justify-between gap-3 py-2.5 text-xs">
                 <dt className="text-mute">{row.label}</dt>
-                <dd className="max-w-[120px] truncate text-right font-medium text-ink">{row.value}</dd>
+                <dd className="text-right font-medium text-ink">{row.value}</dd>
               </div>
             ))}
           </dl>
-          <div className="mt-5">
-            <div className="h-1 w-full overflow-hidden bg-line">
-              <motion.div className="h-full bg-brand-600" animate={{ width: `${progress}%` }} transition={{ duration: 0.4 }} />
-            </div>
-            <p className="mt-2 text-xs text-mute">{progress}% completado</p>
-          </div>
         </div>
 
-        <div className="border border-line bg-page p-5">
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Privacidad</p>
-          <p className="mb-4 text-[13px] leading-relaxed text-soft">Sin registro. Email opcional. Tus datos no se usan en analytics sin consentimiento.</p>
-          <p className="border-l-2 border-brand bg-surface px-3 py-2.5 text-xs text-soft">
-            Sin PII en eventos analíticos
-          </p>
-        </div>
-
-        {step < 10 && (
+        {step < RESULT_STEP && (
           <div className="border border-line bg-page p-5">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">¿Prefieres hablar?</p>
-            <p className="mb-5 text-[13px] leading-relaxed text-soft">45 min con nuestro equipo. Dejamos un plan accionable — sin compromiso.</p>
-            <Button as="a" href="/#contacto" variant="primary" size="sm" className="w-full">Agendar ahora</Button>
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Si prefieres hablar</p>
+            <p className="mb-5 text-[13px] leading-relaxed text-soft">Una primera conversación de 30 minutos, sin coste. Te respondemos en 24 horas laborables.</p>
+            <Button as="a" href="/#contacto" variant="primary" size="sm" className="w-full">Pedir diagnóstico</Button>
           </div>
         )}
       </aside>
 
     </div>
+    </MotionRoot>
   );
 }

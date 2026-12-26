@@ -8,7 +8,7 @@ export type Area = {
   intro: string;
   /** Sectores con peso real en la economía local donde el software a medida suele encajar. */
   sectors: string[];
-  /** Situaciones típicas que nos encontramos en empresas de la zona. */
+  /** Situaciones en las que suele encajar un software a medida, según los sectores de la zona. */
   scenarios: string[];
 };
 
@@ -19,7 +19,7 @@ export const AREAS: Area[] = [
     province: "Sevilla",
     mode: "presencial y remoto",
     intro:
-      "Qubelia tiene su base en Sevilla, así que aquí el diagnóstico puede empezar con una reunión presencial en vuestras oficinas. Trabajamos con empresas del área metropolitana que sostienen su operativa sobre Excel, correo y herramientas sueltas, y necesitan un sistema que aguante el crecimiento.",
+      "Qubelia tiene su base en Sevilla: la primera reunión puede ser en tu empresa. Precios, plazos y datos de la provincia.",
     sectors: ["Aeroespacial y auxiliar", "Agroindustria", "Ingeniería y construcción", "Logística y distribución", "Servicios profesionales"],
     scenarios: [
       "Empresas industriales del entorno de Aerópolis y Dos Hermanas con procesos de calidad y trazabilidad que un ERP genérico no cubre.",
@@ -33,7 +33,7 @@ export const AREAS: Area[] = [
     province: "Madrid",
     mode: "remoto con visitas puntuales",
     intro:
-      "Madrid concentra sedes corporativas, consultoría y servicios B2B con procesos comerciales largos. Trabajamos en remoto con reuniones presenciales cuando el proyecto lo pide: el AVE deja Sevilla a dos horas y media de vuestra oficina.",
+      "Madrid concentra sedes corporativas, consultoría y servicios B2B con procesos comerciales largos. Trabajamos en remoto, con reuniones presenciales cuando el proyecto lo pide: Sevilla está a dos horas y media en AVE.",
     sectors: ["Consultoría y servicios B2B", "Fintech y seguros", "Inmobiliario", "Salud privada", "Distribución"],
     scenarios: [
       "Equipos comerciales con venta consultiva que han desbordado HubSpot o Pipedrive y trabajan fuera del CRM.",
@@ -61,7 +61,7 @@ export const AREAS: Area[] = [
     province: "Valencia",
     mode: "remoto con visitas puntuales",
     intro:
-      "El tejido valenciano mezcla industria cerámica y del mueble, agroalimentario y una logística portuaria potente. Ayudamos a empresas que ya facturan bien pero cuya operativa interna sigue dependiendo de personas clave y hojas de cálculo.",
+      "El tejido valenciano mezcla industria cerámica y del mueble, agroalimentario y una logística portuaria potente. El software a medida encaja en empresas que ya facturan bien, pero cuya operativa depende de personas clave y hojas de cálculo.",
     sectors: ["Agroalimentario", "Cerámica y mueble", "Logística portuaria", "Distribución", "Construcción"],
     scenarios: [
       "Cooperativas y exportadoras agro con campañas estacionales que multiplican el trabajo administrativo.",
@@ -75,7 +75,7 @@ export const AREAS: Area[] = [
     province: "Málaga",
     mode: "presencial y remoto",
     intro:
-      "Málaga es hoy uno de los polos tecnológicos del país, pero fuera del TechPark sigue habiendo empresas de toda la vida con procesos por digitalizar. Estamos a una hora de AVE, así que combinamos presencial y remoto sin fricción.",
+      "Málaga es hoy uno de los polos tecnológicos del país, pero fuera del TechPark sigue habiendo empresas de toda la vida con procesos por digitalizar. Trabajamos en remoto y nos desplazamos cuando el proyecto lo pide.",
     sectors: ["Tecnología y scaleups", "Turismo y hostelería", "Inmobiliario y construcción", "Comercio y distribución", "Servicios profesionales"],
     scenarios: [
       "Empresas turísticas y de gestión de alojamientos con reservas, partes e incidencias repartidos en varias herramientas.",
@@ -89,7 +89,7 @@ export const AREAS: Area[] = [
     province: "Bizkaia",
     mode: "remoto con visitas puntuales",
     intro:
-      "La industria vasca tiene una cultura de proceso muy fuerte: calidad, homologaciones, mantenimiento. Ahí el software a medida no es capricho, es la única forma de que el sistema refleje cómo se trabaja de verdad en planta y oficina técnica.",
+      "La industria vasca tiene una cultura de proceso muy fuerte: calidad, homologaciones, mantenimiento. Ahí el software a medida sirve para que el sistema refleje cómo se trabaja de verdad en planta y en la oficina técnica.",
     sectors: ["Industria avanzada", "Máquina-herramienta", "Energía", "Ingeniería", "Siderurgia y metal"],
     scenarios: [
       "Talleres y fabricantes con partes de trabajo, mantenimientos y no conformidades todavía en papel o Excel.",
@@ -103,7 +103,7 @@ export const AREAS: Area[] = [
     province: "Zaragoza",
     mode: "remoto con visitas puntuales",
     intro:
-      "Zaragoza vive de la logística, la automoción y el agroalimentario: sectores de márgenes ajustados donde cada hora de trabajo manual duplicado se nota. Automatizar ahí tiene retorno directo y medible.",
+      "Zaragoza vive de la logística, la automoción y el agroalimentario: sectores de márgenes ajustados donde cada hora de trabajo manual duplicado se nota.",
     sectors: ["Logística y transporte", "Automoción y auxiliar", "Agroalimentario", "Distribución", "Industria"],
     scenarios: [
       "Operadores y transportistas que gestionan expediciones, incidencias y facturación con procesos manuales.",
@@ -117,7 +117,7 @@ export const AREAS: Area[] = [
     province: "Murcia",
     mode: "remoto con visitas puntuales",
     intro:
-      "La huerta de Europa funciona con campañas, volumen y márgenes finos. Trabajamos con empresas murcianas del agro, la exportación y el transporte que necesitan quitar fricción administrativa sin parar la operativa ni un solo día.",
+      "La huerta de Europa funciona con campañas, volumen y márgenes finos. En el agro, la exportación y el transporte se trata de quitar trabajo administrativo sin parar la operativa ni un solo día.",
     sectors: ["Agroalimentario y exportación", "Transporte frigorífico", "Industria conservera", "Distribución", "Servicios agrícolas"],
     scenarios: [
       "Exportadoras hortofrutícolas con confirmaciones de pedido, packing lists y documentación por email.",
@@ -131,7 +131,7 @@ export const AREAS: Area[] = [
     province: "Alicante",
     mode: "remoto con visitas puntuales",
     intro:
-      "Entre calzado, comercio exterior y turismo, la provincia de Alicante está llena de pymes exportadoras con operativa intensa y sistemas heredados. Ayudamos a ordenar esa operativa sin obligar a nadie a cambiar su forma de vender.",
+      "Entre calzado, comercio exterior y turismo, la provincia de Alicante está llena de pymes exportadoras con operativa intensa y sistemas heredados. Esa operativa se puede ordenar sin obligar a nadie a cambiar su forma de vender.",
     sectors: ["Calzado y textil", "Comercio exterior", "Turismo", "Distribución", "Juguete y plástico"],
     scenarios: [
       "Fabricantes y marcas con temporadas, tallas y colecciones que los ERP genéricos modelan mal.",
@@ -145,7 +145,7 @@ export const AREAS: Area[] = [
     province: "Córdoba",
     mode: "presencial y remoto",
     intro:
-      "Córdoba está a 45 minutos de nuestra base en Sevilla, así que el trato puede ser tan presencial como haga falta. Trabajamos con empresas cordobesas de la joyería, el metal y la agroindustria que quieren profesionalizar su gestión sin un ERP faraónico.",
+      "Córdoba está a 45 minutos en AVE de nuestra base en Sevilla, así que el trato puede ser tan presencial como haga falta. La joyería, el metal y la agroindustria tienen procesos propios que un ERP genérico no siempre cubre.",
     sectors: ["Joyería y orfebrería", "Agroindustria y aceite", "Metal-mecánica", "Frío industrial", "Distribución"],
     scenarios: [
       "Talleres y fabricantes con escandallos, órdenes de producción y control de metal precioso en hojas de cálculo.",

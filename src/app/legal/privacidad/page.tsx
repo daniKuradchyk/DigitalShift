@@ -58,7 +58,22 @@ export default function Privacidad() {
             <div>
               <h3 className="font-semibold text-ink">Formulario de contacto y solicitudes</h3>
               <p className="mt-2">
-                Tratamos nombre, email, teléfono, empresa y la información incluida en el mensaje para responder consultas y gestionar posibles relaciones precontractuales. La base jurídica es el consentimiento y, en su caso, la aplicación de medidas precontractuales.
+                Tratamos tu nombre, tu correo, lo que nos cuentas en el mensaje y, si los indicas, tu teléfono, tu empresa, tu presupuesto y tu plazo para responder consultas y gestionar posibles relaciones precontractuales. La base jurídica es el consentimiento y, en su caso, la aplicación de medidas precontractuales.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-ink">Análisis gratuito</h3>
+              <p className="mt-2">
+                Al ver el resultado guardamos tus respuestas, la puntuación, el informe y qué navegador usas. Tu nombre, tu correo, tu empresa, tu web y tu teléfono solo los guardamos si nos los dejas, y los usamos para responderte. La base jurídica es el consentimiento y, en su caso, la aplicación de medidas precontractuales.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-ink">Avisos de error en la calculadora de IRPF</h3>
+              <p className="mt-2">
+                Guardamos lo que nos cuentas, la página y qué navegador usas. Tu nombre y tu correo, solo si nos los dejas, y los usamos para contestarte. La base jurídica es el consentimiento.
+              </p>
+              <p className="mt-2">
+                Para frenar los envíos en cadena, este formulario y el análisis gratuito usan también tu dirección IP, por nuestro interés legítimo en evitar abusos. No la guardamos con lo que envías.
               </p>
             </div>
             <div id="candidaturas" className="scroll-mt-28">
@@ -88,7 +103,7 @@ export default function Privacidad() {
             <div>
               <h3 className="font-semibold text-ink">Analítica y mejora del sitio</h3>
               <p className="mt-2">
-                Si se habilitan cookies o herramientas de analítica no esenciales, se usarán para medir el uso del sitio y mejorar su rendimiento solo con consentimiento previo del usuario.
+                Si aceptas las cookies de analítica, medimos el uso del sitio con Google Analytics. Google recibe esos datos. El detalle está en la política de cookies.
               </p>
             </div>
           </div>
@@ -97,7 +112,7 @@ export default function Privacidad() {
         <section className={cardClass}>
           <h2 className="text-xl font-semibold tracking-tight text-ink">3. Plazos de conservación</h2>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-soft">
-            <li>Consultas y solicitudes: mientras se tramitan y durante el plazo necesario para atender posibles responsabilidades.</li>
+            <li>Consultas, solicitudes, análisis gratuitos y avisos de error: mientras se tramitan y durante el plazo necesario para atender posibles responsabilidades.</li>
             <li>Candidaturas: las que descartamos, las borramos. Las que pueden encajar más adelante, las guardamos doce meses como máximo desde que las recibimos. El servicio que envía el correo conserva su propia copia hasta 30 días. Solo queda bloqueado lo que exija la ley.</li>
             <li>Datos de clientes y facturación: durante la relación contractual y los plazos legales exigibles.</li>
             <li>Analítica o marketing: hasta la retirada del consentimiento o la expiración del plazo configurado para la herramienta correspondiente.</li>
@@ -110,7 +125,7 @@ export default function Privacidad() {
             Los datos solo se comunican a administraciones públicas, entidades financieras o proveedores necesarios para la prestación del servicio cuando exista base legal o contractual para ello. En esos casos, Qubelia formaliza los encargos de tratamiento exigidos por la normativa aplicable.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-soft">
-            Las candidaturas no se guardan en una base de datos: nos llegan por correo electrónico. Intervienen, como encargados del tratamiento, Netlify (alojamiento de la web), Resend (envío del correo) y Hostinger (buzón de correo). No las cedemos a nadie más, salvo obligación legal.
+            Lo que envías por los formularios pasa por nuestros encargados del tratamiento: Netlify (alojamiento de la web), Supabase (base de datos, en Irlanda), Resend (envío del correo) y Hostinger (buzón de correo). Los avisos de contacto y de análisis gratuito llegan también a un buzón de Gmail, de Google. Las candidaturas no se guardan en la base de datos: nos llegan por correo electrónico y no las cedemos a nadie más, salvo obligación legal.
           </p>
         </section>
 
@@ -120,7 +135,7 @@ export default function Privacidad() {
             Si se utilizan proveedores ubicados fuera del Espacio Económico Europeo, se adoptarán las garantías adecuadas previstas por el RGPD, como cláusulas contractuales tipo o mecanismos equivalentes.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-soft">
-            En el caso de las candidaturas, Netlify y Resend tratan datos en Estados Unidos. Las dos empresas están adheridas al Marco de Privacidad de Datos UE-EE. UU., que la Comisión Europea considera adecuado, y sus contratos prevén además cláusulas contractuales tipo. Puedes pedirnos una copia de esas garantías en {CONTACT.email}.
+            Netlify y Resend tratan en Estados Unidos lo que nos envías por los formularios, y Google puede tratar allí los avisos que llegan a Gmail. Las tres empresas están adheridas al Marco de Privacidad de Datos UE-EE. UU., que la Comisión Europea considera adecuado, y sus contratos prevén además cláusulas contractuales tipo. Puedes pedirnos una copia de esas garantías en {CONTACT.email}.
           </p>
         </section>
 

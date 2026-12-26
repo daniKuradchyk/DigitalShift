@@ -8,7 +8,7 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
   title: "Política de cookies de Qubelia",
-  description: "Información sobre cookies técnicas, analíticas y de marketing, consentimiento, configuración y gestión de preferencias en el sitio web de Qubelia.",
+  description: "Qué guarda la web de Qubelia en tu navegador, qué cookies de analítica usa si las aceptas y cómo cambiar tu decisión.",
   path: "/legal/cookies",
 });
 
@@ -36,8 +36,7 @@ export default function Cookies() {
         <>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Gestión</p>
           <div className="mt-4 space-y-2 text-sm leading-relaxed text-soft">
-            <p>Cookies técnicas necesarias para el funcionamiento básico del sitio.</p>
-            <p>Las cookies no esenciales solo se activan con consentimiento.</p>
+            <p>Las cookies de analítica solo se activan con tu permiso.</p>
             <p>Contacto: {CONTACT.email}</p>
           </div>
         </>
@@ -54,21 +53,21 @@ export default function Cookies() {
         <section className={cardClass}>
           <h2 className="text-xl font-semibold tracking-tight text-ink">2. Tipos de cookies utilizadas</h2>
           <p className="mt-3 text-sm leading-relaxed text-soft">
-            El sitio utiliza cookies técnicas o estrictamente necesarias para asegurar el funcionamiento básico, la seguridad y la gestión del consentimiento. Cuando se habilita la capa de analítica mediante Google Tag Manager, las cookies no esenciales solo se activan tras obtener autorización previa.
+            Sin tu permiso, la web no usa ninguna cookie. Las de analítica son de Google Analytics y solo se activan si las aceptas.
           </p>
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-ink">3. Cookies técnicas</h2>
+          <h2 className="text-xl font-semibold tracking-tight text-ink">3. Lo que se guarda en tu navegador</h2>
           <p className="mt-3 text-sm leading-relaxed text-soft">
-            Estas cookies permiten que la web funcione correctamente y que se recuerden opciones esenciales como la aceptación o configuración de cookies. Al ser necesarias, no requieren consentimiento previo.
+            Tu decisión sobre las cookies y el tema, de día o de noche, se guardan en el almacenamiento de tu navegador. Solo recuerdan lo que has elegido, así que no requieren consentimiento previo.
           </p>
         </section>
 
         <section className={cardClass}>
-          <h2 className="text-xl font-semibold tracking-tight text-ink">4. Cookies no necesarias</h2>
+          <h2 className="text-xl font-semibold tracking-tight text-ink">4. Cookies de analítica</h2>
           <p className="mt-3 text-sm leading-relaxed text-soft">
-            La capa de analítica y medición se gestiona mediante Google Tag Manager. Estas cookies o tecnologías equivalentes solo se cargan cuando existe consentimiento expreso, y puedes retirarlo en cualquier momento desde el banner o desde el enlace de preferencias.
+            Si las aceptas, cargamos Google Analytics con Google Tag Manager para saber cuántas visitas hay y qué páginas se leen. Google recibe esos datos. Usa dos cookies, _ga y _ga_CQ4PGTB0KS, que distinguen un navegador de otro y duran dos años como máximo. Para retirar el permiso y borrarlas, pulsa «Configurar cookies» al pie de cualquier página y elige «Rechazar».
           </p>
         </section>
 
@@ -82,7 +81,7 @@ export default function Cookies() {
         <section className={cardClass}>
           <h2 className="text-xl font-semibold tracking-tight text-ink">6. Configuración en el navegador</h2>
           <p className="mt-3 text-sm leading-relaxed text-soft">
-            También puedes bloquear o eliminar cookies desde la configuración de tu navegador. Ten en cuenta que desactivar cookies técnicas puede afectar al funcionamiento correcto del sitio web.
+            También puedes bloquear o eliminar cookies desde la configuración de tu navegador. Si borras los datos de la web, volverá a preguntarte.
           </p>
         </section>
 

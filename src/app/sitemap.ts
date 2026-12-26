@@ -1,81 +1,37 @@
 import type { MetadataRoute } from "next";
 import { AREAS } from "@/lib/locations";
 import { postsMeta } from "@/lib/posts";
+import { canonical } from "@/lib/seo";
+
+/** Último cambio de contenido de cada página. Se toca solo cuando cambia lo que se lee: si no, Google deja de fiarse. */
+const PAGES: Record<string, string> = {
+  "/": "2026-12-26",
+  "/servicios": "2026-12-26",
+  "/servicios/software-a-medida": "2026-12-26",
+  "/servicios/automatizacion-integraciones": "2026-12-26",
+  "/servicios/crm-intranet-a-medida": "2026-12-26",
+  "/servicios/web-a-medida": "2026-12-26",
+  "/casos": "2026-12-26",
+  "/sobre-qubelia": "2026-12-26",
+  "/area": "2026-12-26",
+  "/labs": "2026-12-26",
+  "/labs/analisis-gratis": "2026-12-26",
+  "/labs/roi-automatizacion": "2026-12-26",
+  "/labs/calculadora-coste-software": "2026-12-26",
+  "/herramientas/calculadora-irpf": "2026-12-26",
+  "/trabaja-con-nosotros": "2026-12-26",
+  "/legal/aviso-legal": "2026-12-26",
+  "/legal/privacidad": "2026-12-26",
+  "/legal/cookies": "2026-12-26",
+};
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://qubelia.es").replace(/\/$/, "");
+  const posts = postsMeta.map((post) => ({ path: `/blog/${post.slug}`, date: post.updated ?? post.date }));
 
-  // Fecha estable para las páginas estáticas. ACTUALIZAR en cada despliegue que
-  // cambie contenido: si se queda atrás, Google retrasa el recrawl.
-  const siteLastUpdated = "2026-12-26";
-
-  const latestPostDate =
-    postsMeta.reduce((latest, p) => (p.date > latest ? p.date : latest), "2020-01-01") ||
-    siteLastUpdated;
-
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: `${base}/`, lastModified: latestPostDate, changeFrequency: "weekly", priority: 1.0 },
-    { url: `${base}/servicios`, lastModified: siteLastUpdated, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${base}/servicios/software-a-medida`, lastModified: siteLastUpdated, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${base}/servicios/web-a-medida`, lastModified: siteLastUpdated, changeFrequency: "monthly", priority: 0.9 },
-    {
-      url: `${base}/servicios/automatizacion-integraciones`,
-      lastModified: siteLastUpdated,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${base}/servicios/crm-intranet-a-medida`,
-      lastModified: siteLastUpdated,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    { url: `${base}/labs`, lastModified: siteLastUpdated, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${base}/labs/analisis-gratis`, lastModified: siteLastUpdated, changeFrequency: "monthly", priority: 0.8 },
-    {
-      url: `${base}/labs/roi-automatizacion`,
-      lastModified: siteLastUpdated,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${base}/labs/calculadora-coste-software`,
-      lastModified: siteLastUpdated,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${base}/herramientas/calculadora-irpf`,
-      lastModified: siteLastUpdated,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    { url: `${base}/casos`, lastModified: siteLastUpdated, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${base}/trabaja-con-nosotros`, lastModified: siteLastUpdated, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${base}/area`, lastModified: siteLastUpdated, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${base}/blog`, lastModified: latestPostDate, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${base}/legal/aviso-legal`, lastModified: siteLastUpdated, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${base}/legal/privacidad`, lastModified: siteLastUpdated, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${base}/legal/cookies`, lastModified: siteLastUpdated, changeFrequency: "yearly", priority: 0.3 },
-  ];
-
-  const blogPages: MetadataRoute.Sitemap = postsMeta.map(
-    (post): MetadataRoute.Sitemap[number] => ({
-      url: `${base}/blog/${post.slug}`,
-      lastModified: post.date,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    })
-  );
-
-  const areaPages: MetadataRoute.Sitemap = AREAS.map(
-    (area): MetadataRoute.Sitemap[number] => ({
-      url: `${base}/area/${area.slug}`,
-      lastModified: siteLastUpdated,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    })
-  );
-
-  return [...staticPages, ...blogPages, ...areaPages];
+  return [
+    ...Object.entries(PAGES).map(([path, date]) => ({ path, date })),
+    ...AREAS.map(({ slug }) => ({ path: `/area/${slug}`, date: "2026-12-26" })),
+    { path: "/blog", date: posts.reduce((latest, { date }) => (date > latest ? date : latest), "") },
+    ...posts,
+  ].map(({ path, date }) => ({ url: canonical(path), lastModified: date }));
 }

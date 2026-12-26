@@ -272,18 +272,17 @@ function renderCustomerLeadEmail(
       : "";
 
   const bodyHtml = `
-    <p style="margin:0 0 16px;">${escapeHtml(customerIntro(payload.source, payload.name))}</p>
-    <p style="margin:0 0 16px;">Nuestro equipo va a revisar la información y nos pondremos en contacto contigo lo antes posible.</p>
+    <p style="margin:0 0 16px;">Te respondemos en 24 horas laborables.</p>
     ${attachmentLine}
     <div style="margin:24px 0;padding:18px 20px;border:1px solid #E4E6EA;background:#F5F6F8;border-radius:2px;">
       <div style="font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#2C4BC4;">Qué puedes esperar ahora</div>
       <ul style="margin:12px 0 0 18px;padding:0;color:#3D4046;">
-        <li style="margin:0 0 8px;">Revisión inicial de tu solicitud por parte del equipo de Qubelia.</li>
-        <li style="margin:0 0 8px;">Contacto para aclarar alcance, prioridad y siguiente paso.</li>
-        <li style="margin:0;">Si encaja, propuesta de trabajo o siguiente conversación comercial.</li>
+        <li style="margin:0 0 8px;">Leemos lo que nos cuentas.</li>
+        <li style="margin:0 0 8px;">Te escribimos o te llamamos para aclarar lo que falte.</li>
+        <li style="margin:0;">Si encaja, hablamos 30 minutos, sin coste. Si no, te lo decimos.</li>
       </ul>
     </div>
-    <p style="margin:0 0 8px;">Si necesitas ampliar contexto, puedes responder directamente a este correo.</p>
+    <p style="margin:0 0 8px;">Si quieres añadir algo, responde a este correo.</p>
     <p style="margin:0;"><strong>Email:</strong> ${escapeHtml(supportEmail)}<br /><strong>Teléfono:</strong> ${escapeHtml(supportPhone)}</p>
   `;
 
@@ -291,8 +290,7 @@ function renderCustomerLeadEmail(
     subject: customerSubject(payload.source),
     text: [
       customerIntro(payload.source, payload.name),
-      "Hemos recibido tu solicitud correctamente.",
-      "Nuestro equipo revisará la información y te contactaremos lo antes posible.",
+      "Te respondemos en 24 horas laborables.",
       options?.attachment && payload.source === "free_audit"
         ? "Adjuntamos tu informe en PDF."
         : "",
@@ -309,7 +307,7 @@ function renderCustomerLeadEmail(
       ctaLabel: "Visitar Qubelia",
       ctaHref: siteUrl,
       footerHtml:
-        "Este es un correo transaccional relacionado con una solicitud iniciada por ti en Qubelia.",
+        "Recibes este correo porque nos has dejado tus datos en qubelia.es.",
     }),
   };
 }
@@ -326,14 +324,11 @@ export async function sendInternalLeadNotification(payload: LeadNotificationPayl
 
   const content = renderInternalLeadEmail(payload);
 
-  await sendViaResend(resend, {
-    from: getSenderAddress(),
-    to: recipients,
-    subject: content.subject,
-    text: content.text,
-    html: content.html,
-    replyTo: normalizeEmail(payload.email) || undefined,
-  });
+  const email = { ...content, from: getSenderAddress(), to: recipients };
+  // Si la dirección tiene una errata, Resend rechaza el aviso entero: se repite sin ella, que ya va escrita en el texto.
+  await sendViaResend(resend, { ...email, replyTo: normalizeEmail(payload.email) || undefined }).catch(() =>
+    sendViaResend(resend, email)
+  );
 
   return true;
 }

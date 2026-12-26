@@ -6,7 +6,7 @@ import Button from "@/components/common/Button";
 import JsonLd from "@/components/marketing/JsonLd";
 import Header from "@/components/sections/Header";
 import Footer from "@/components/sections/Footer";
-import { getPostsWithReadingTime } from "@/lib/posts";
+import { formatDate, getPostsWithReadingTime } from "@/lib/posts";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { buildMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/urls";
@@ -16,18 +16,13 @@ export const revalidate = 86400;
 export const metadata: Metadata = buildMetadata({
   title: "Blog: software a medida y automatización | Qubelia",
   description:
-    "Automatización, integraciones ERP/CRM y software a medida para empresas B2B. Guías prácticas, casos reales y estrategias sin humo.",
+    "Guías de software a medida, integraciones y automatización, con precios, plazos y fuentes.",
   path: "/blog",
 });
-
-function fmtDate(s: string) {
-  return new Date(s).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
-}
 
 export default function BlogIndex() {
   const posts = getPostsWithReadingTime();
   const [featured, ...rest] = posts;
-  const allTags = Array.from(new Set(posts.flatMap((p) => p.tags)));
 
   const blogBreadcrumb = breadcrumbJsonLd([
     { name: "Inicio", url: absoluteUrl("/") },
@@ -44,33 +39,18 @@ export default function BlogIndex() {
           <Container className="pt-14 pb-16 sm:pt-16 sm:pb-20">
             <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Blog" }]} />
 
-            <div className="grid grid-cols-12 gap-8 lg:gap-12">
-              <div className="col-span-12 lg:col-span-7">
-                <p className="section-tag">
-                  {posts.length} artículos · {fmtDate(posts[0]?.date ?? "")}
-                </p>
-                <h1 className="mt-7 text-h1">
-                  Blog de software y automatización B2B
-                </h1>
+            <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-7">
+                <p className="section-tag">{posts.length} artículos</p>
+                <h1 className="mt-7 text-h1">Blog de software a medida</h1>
               </div>
 
-              <div className="col-span-12 lg:col-span-5 lg:pt-3">
+              <div className="lg:col-span-5 lg:pt-3">
                 <p className="text-lg leading-relaxed text-soft">
-                  Guías sobre desarrollo a medida, digitalización, CRM, integraciones ERP y automatización de procesos para empresas en España.
+                  Guías de software a medida, integraciones y automatización. Ayudan a decidir qué construir, qué conectar y qué dejar como está, con precios, plazos y enlaces a las fuentes.
                 </p>
               </div>
             </div>
-
-            <ul className="mt-10 flex flex-wrap gap-x-2.5 gap-y-2">
-              {allTags.map((tag) => (
-                <li
-                  key={tag}
-                  className="border border-line bg-page px-2.5 py-1 text-xs text-soft"
-                >
-                  {tag}
-                </li>
-              ))}
-            </ul>
           </Container>
         </section>
 
@@ -85,7 +65,7 @@ export default function BlogIndex() {
               <Link href={`/blog/${featured.slug}`} className="group mt-8 block">
                 <article className="grid grid-cols-12 gap-6 sm:gap-8 lg:gap-12">
                   <div className="col-span-12 lg:col-span-3">
-                    <p className="text-sm text-mute">{fmtDate(featured.date)}</p>
+                    <p className="text-sm text-mute">{formatDate(featured.date)}</p>
                     <p className="mt-1 text-sm text-mute">{featured.readingTime} de lectura</p>
                     <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1">
                       {featured.tags.map((tag) => (
@@ -145,7 +125,7 @@ export default function BlogIndex() {
                         </div>
 
                         <div className="col-span-12 sm:col-span-10 lg:col-span-3">
-                          <p className="text-sm text-mute">{fmtDate(p.date)}</p>
+                          <p className="text-sm text-mute">{formatDate(p.date)}</p>
                           <p className="mt-1 text-sm text-mute">{p.readingTime} de lectura</p>
                           <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1">
                             {p.tags.slice(0, 2).map((tag) => (
@@ -179,16 +159,16 @@ export default function BlogIndex() {
         {/* ── CTA final ──────────────────────────────────────────── */}
         <section className="border-t border-line bg-surface">
           <Container className="py-16 sm:py-20">
-            <div className="grid grid-cols-12 gap-8 lg:items-end">
-              <div className="col-span-12 lg:col-span-7">
+            <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-7">
                 <p className="section-tag">Próximo paso</p>
-                <h2 className="mt-6 text-h3">Lo aplicamos a tu caso en 45 min</h2>
+                <h2 className="mt-6 text-h3">Cuéntanos tu caso en 30 minutos</h2>
                 <p className="mt-4 max-w-2xl text-base leading-relaxed text-soft">
-                  Revisamos, priorizamos y dejamos un checklist medible. Sin compromiso inicial.
+                  La primera conversación no tiene coste y respondemos en 24 horas laborables. Si te basta con un programa ya hecho, te lo diremos.
                 </p>
               </div>
-              <div className="col-span-12 flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-                <Button as="a" href="/#contacto" variant="primary">Agendar diagnóstico</Button>
+              <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+                <Button as="a" href="/#contacto" variant="primary">Pedir diagnóstico</Button>
                 <Button as="a" href="/servicios" variant="ghost">Ver servicios</Button>
               </div>
             </div>

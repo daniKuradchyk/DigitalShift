@@ -1,13 +1,11 @@
 import Link from "next/link";
-import { CONTACT } from "@/config/contact";
-import { CLIENTS, CTA, HERO, MANIFESTO, METHOD, TERMS, TOOLS, WORK } from "@/content/home";
-import ContactForm from "./ContactForm";
+import { BASE, CLIENTS, CTA, HERO, MANIFESTO, METHOD, TERMS, TOOLS, WORK } from "@/content/home";
+import ContactPanel from "./ContactPanel";
 import HomeFaqs from "./HomeFaqs";
 import ServicesPin from "./ServicesPin";
 import VoxelStage from "./VoxelStage";
 import {
   Counter,
-  CtaPanel,
   Cursor,
   Drift,
   Fade,
@@ -19,7 +17,6 @@ import {
   Rise,
   ScrubText,
   StageGrab,
-  TrackedLink,
 } from "./motion";
 
 /* La home. Todo gira alrededor de la pieza (VoxelStage): cada sección marca
@@ -71,6 +68,12 @@ export default function HomeExperience() {
           <section className="xp-mani" data-stage="cloud">
             <h2 className="xp-tag">Qué hacemos</h2>
             <ScrubText text={MANIFESTO} className="xp-mani__text xp-d" />
+            <p className="xp-mani__base">
+              {BASE.text}{" "}
+              <Link href={BASE.link.href} className="xp-link">
+                {BASE.link.label}
+              </Link>
+            </p>
           </section>
 
           {/* ── Servicios ───────────────────────────────────────────── */}
@@ -83,10 +86,10 @@ export default function HomeExperience() {
             <div className="xp-pad">
               <div className="xp-work__head">
                 <h2 id="xp-work-title" className="xp-tag">
-                  Trabajos
+                  Proyectos
                 </h2>
                 <Link href="/casos" className="xp-link">
-                  Ver los casos <span aria-hidden>→</span>
+                  Ver los proyectos <span aria-hidden>→</span>
                 </Link>
               </div>
               <ul className="xp-work__rows">
@@ -169,36 +172,7 @@ export default function HomeExperience() {
           </section>
 
           {/* ── Contacto ────────────────────────────────────────────── */}
-          <CtaPanel>
-            <div className="xp-cta__pin" data-stage="cta">
-              <div className="xp-cta__inner">
-                <Rise as="h2" className="xp-cta__title xp-d" text={CTA.title} />
-                <Fade as="p" className="xp-cta__lead" delay={0.2}>
-                  {CTA.lead}
-                </Fade>
-                <Fade className="xp-cta__actions" delay={0.32}>
-                  <Magnetic href="#formulario" className="xp-btn xp-btn--invert" slot>
-                    <span>{HERO.cta}</span>
-                    <span className="xp-btn__arrow" aria-hidden>
-                      ↗
-                    </span>
-                  </Magnetic>
-                  <TrackedLink
-                    channel="email"
-                    placement="contact_section"
-                    href={`mailto:${CONTACT.email}`}
-                    className="xp-link"
-                  >
-                    {CONTACT.email}
-                  </TrackedLink>
-                  <TrackedLink channel="phone" placement="contact_section" href={CONTACT.phoneHref} className="xp-link">
-                    {CONTACT.phone}
-                  </TrackedLink>
-                </Fade>
-              </div>
-            </div>
-            <ContactForm />
-          </CtaPanel>
+          <ContactPanel title={CTA.title} lead={CTA.lead} />
         </main>
       </div>
     </MotionRoot>

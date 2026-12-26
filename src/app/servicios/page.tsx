@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Container from "@/components/common/Container";
 import Footer from "@/components/sections/Footer";
 import Header from "@/components/sections/Header";
 import Breadcrumbs from "@/components/marketing/Breadcrumbs";
+import FaqList from "@/components/marketing/FaqList";
 import SectionIntro from "@/components/marketing/SectionIntro";
 import FinalCta from "@/components/marketing/FinalCta";
 import JsonLd from "@/components/marketing/JsonLd";
@@ -12,8 +14,9 @@ import {
   ServicesComparison,
   ServicesTriage,
 } from "@/components/marketing/services/ServicesHubBlocks";
-import { serviceHubFit, serviceHubMethod } from "@/content/services";
-import { breadcrumbJsonLd } from "@/lib/jsonld";
+import { HERO } from "@/content/home";
+import { serviceHubFaqs, serviceHubFit, serviceHubMethod } from "@/content/services";
+import { breadcrumbJsonLd, faqJsonLd } from "@/lib/jsonld";
 import { buildMetadata, canonical } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/urls";
 
@@ -22,32 +25,9 @@ export const revalidate = 86400;
 export const metadata: Metadata = buildMetadata({
   title: "Servicios: software a medida, web y automatización | Qubelia",
   description:
-    "Software a medida, desarrollo web, automatización de procesos y CRM a medida para empresas B2B en España. Criterio técnico y propiedad del código.",
+    "Software a medida, webs, CRM e integraciones para empresas de Sevilla y de toda España. Precio, plazo y cuándo no te conviene cada servicio.",
   path: "/servicios",
 });
-
-const problems = [
-  {
-    title: "Operativa que depende de parches",
-    description:
-      "Excel, correo, mensajes sueltos y herramientas que nadie ha pensado como sistema. Cada mes hace falta un nuevo apaño y el siguiente cambio rompe otra cosa.",
-  },
-  {
-    title: "Presencia digital que no representa el nivel real",
-    description:
-      "La web no explica bien qué hace la compañía, no aparece en Google para las búsquedas que importan y la operativa comercial no se apoya en ella.",
-  },
-  {
-    title: "Herramientas desconectadas y trabajo manual repetitivo",
-    description:
-      "El mismo dato entra varias veces, los informes llegan tarde y los errores se descubren a las dos semanas — cuando ya nadie recuerda quién hizo qué.",
-  },
-  {
-    title: "Sistemas estándar que ya no reflejan la realidad",
-    description:
-      "Cuando el CRM o la intranet obligan a trabajar fuera del sistema con notas paralelas, dejan de ordenar la operativa — y empieza el cementerio digital.",
-  },
-];
 
 export default function ServicesPage() {
   const breadcrumbs = [
@@ -63,29 +43,38 @@ export default function ServicesPage() {
   return (
     <>
       <JsonLd id="ld-services-breadcrumbs" data={breadcrumbData} />
+      <JsonLd id="ld-services-faq" data={faqJsonLd(serviceHubFaqs)} />
       <Header />
       <main id="contenido">
         {/* ═══ HERO ═══ */}
-        <section className="bg-page pb-16 pt-28 sm:pb-20 sm:pt-32">
+        <section className="bg-page pb-16 pt-14 sm:pb-20 sm:pt-16">
           <Container>
             <Breadcrumbs items={breadcrumbs} />
             <div className="mt-6 max-w-4xl animate-fade-up">
               <SectionIntro
                 as="h1"
-                eyebrow="Catálogo de servicios"
-                title="Software a medida, web y automatización para empresas que ya superaron la fase de los parches"
-                description="Qubelia trabaja cuatro líneas concretas: software a medida, web a medida, automatización e integraciones, y CRM o intranet a medida. Cada una responde a una decisión distinta — no son la misma propuesta con cuatro nombres."
+                eyebrow="Servicios"
+                title="Software a medida, webs, CRM e integraciones, con su precio y su plazo"
+                description="Desde Sevilla trabajamos cuatro líneas concretas: software a medida, web a medida, automatización e integraciones, y CRM o intranet a medida. Cada una responde a una decisión distinta."
               />
+              <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+                <a href="/#contacto" className="xp-btn">
+                  {HERO.cta}
+                </a>
+                <Link href="/area/sevilla" className="xp-link">
+                  Software a medida en Sevilla
+                </Link>
+              </div>
             </div>
 
-            {/* Quick stats */}
+            {/* Cómo se trabaja, en cuatro datos */}
             <div className="mt-12 border-t border-line animate-fade-up delay-200">
               <dl className="grid grid-cols-2 gap-x-6 md:grid-cols-4 md:gap-x-0 md:divide-x md:divide-line">
                 {[
-                  { label: "Líneas activas", value: "4" },
-                  { label: "Servicios estándar", value: "0" },
-                  { label: "Vendor lock-in", value: "Cero" },
-                  { label: "Decir 'no'", value: "Parte del trabajo" },
+                  { label: "Primera reunión", value: "30 minutos, sin coste" },
+                  { label: "Alcance, plazo y precio", value: "Cerrados antes de empezar" },
+                  { label: "Demostraciones", value: "Cada quince días" },
+                  { label: "Código y datos", value: "Tuyos desde el primer día" },
                 ].map((s) => (
                   <div
                     key={s.label}
@@ -106,9 +95,9 @@ export default function ServicesPage() {
         <section className="border-t border-line bg-page py-20 sm:py-24">
           <Container>
             <SectionIntro
-              eyebrow="Catálogo · vista comparada"
-              title="Cuatro servicios, cuatro decisiones distintas"
-              description="No es 'elige uno y nos ponemos'. Cada línea tiene su signature, su umbral de entrada y su perfil de empresa. Esta es la vista comparada para decidir antes de pedir presupuesto."
+              eyebrow="Comparativa"
+              title="Qué servicio te hace falta"
+              description="Para cada uno, cuándo conviene, cuándo no, cuánto cuesta y cuánto tarda la primera entrega."
             />
 
             <div className="mt-14">
@@ -121,9 +110,9 @@ export default function ServicesPage() {
         <section className="border-t border-line bg-surface py-20 sm:py-24">
           <Container>
             <SectionIntro
-              eyebrow="Diagnóstico rápido"
-              title="Empieza por el síntoma, no por la solución"
-              description="La mayoría de empresas llegan sabiendo lo que les duele, no sabiendo qué servicio necesitan. Esta tabla traduce síntomas operativos en la línea de servicio que suele encajar."
+              eyebrow="Por dónde empezar"
+              title="Empieza por lo que te pasa hoy"
+              description="Busca lo que te suena y mira qué servicio suele encajar."
             />
 
             <div className="mt-10">
@@ -132,48 +121,13 @@ export default function ServicesPage() {
           </Container>
         </section>
 
-        {/* ═══ PROBLEMAS NARRATIVOS ═══ */}
+        {/* ═══ ENCAJE ═══ */}
         <section className="border-t border-line bg-page py-20 sm:py-24">
           <Container>
             <SectionIntro
-              eyebrow="Por qué llegan aquí"
-              title="La misma empresa puede llegar por síntomas distintos"
-              description="No siempre es obvio qué línea atacar primero. A veces el problema visible es síntoma de otro mayor. Por eso el diagnóstico precede a la propuesta."
-            />
-
-            <div className="mt-12 divide-y divide-line border-t border-line">
-              {problems.map((problem, i) => (
-                <article
-                  key={problem.title}
-                  className="grid grid-cols-12 gap-4 py-10 sm:gap-6 animate-fade-up"
-                  style={{ animationDelay: `${i * 80}ms` }}
-                >
-                  <div className="col-span-2 sm:col-span-1">
-                    <span className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums text-faint">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <div className="col-span-10 sm:col-span-11 lg:col-span-8 lg:col-start-2">
-                    <h3 className="mb-3 text-xl sm:text-2xl font-semibold tracking-tight leading-snug text-ink">
-                      {problem.title}
-                    </h3>
-                    <p className="max-w-2xl text-base leading-relaxed text-soft">
-                      {problem.description}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </Container>
-        </section>
-
-        {/* ═══ ENCAJE ═══ */}
-        <section className="border-t border-line bg-surface py-20 sm:py-24">
-          <Container>
-            <SectionIntro
               eyebrow="Encaje"
-              title="Cuándo tiene sentido hablar con Qubelia y cuándo no"
-              description="Decir que no a tiempo también forma parte del trabajo. El objetivo no es forzar un proyecto, sino abrir la capa adecuada cuando de verdad merece la pena."
+              title="Cuándo encajamos y cuándo no"
+              description="Si no encajamos, te lo diremos en la primera conversación."
             />
 
             <div className="mt-10">
@@ -183,12 +137,12 @@ export default function ServicesPage() {
         </section>
 
         {/* ═══ PROCESO ═══ */}
-        <section className="border-t border-line bg-page py-20 sm:py-24">
+        <section className="border-t border-line bg-surface py-20 sm:py-24">
           <Container>
             <SectionIntro
-              eyebrow="Cómo suele empezar"
-              title="Antes de construir, ordenamos la decisión"
-              description="El arranque no debería ser una propuesta grandilocuente. Debería dejar claro qué problema se ataca, con qué alcance inicial y con qué primer paso ejecutable."
+              eyebrow="Cómo empieza"
+              title="Primero una conversación. Después, el alcance."
+              description="Nada se construye hasta que el alcance, el plazo y el precio están cerrados."
             />
 
             <div className="mt-10">
@@ -197,14 +151,25 @@ export default function ServicesPage() {
           </Container>
         </section>
 
+        {/* ═══ PREGUNTAS ═══ */}
+        <section className="border-t border-line bg-page py-20 sm:py-24">
+          <Container>
+            <SectionIntro eyebrow="Preguntas frecuentes" title="Lo que se pregunta antes de elegir servicio" />
+
+            <div className="mt-10 max-w-3xl">
+              <FaqList items={serviceHubFaqs} />
+            </div>
+          </Container>
+        </section>
+
         {/* ═══ CTA FINAL ═══ */}
         <section className="border-t border-line bg-page py-20 sm:py-24">
           <Container>
             <FinalCta
-              title="Si el problema ya está claro, la siguiente conversación debería ser concreta"
-              text="Revisamos encaje, prioridad y primera fase del proyecto. Sin promesas abstractas y sin abrir una línea de servicio que no toca."
-              secondaryHref="/servicios/software-a-medida"
-              secondaryLabel="Ver un servicio en detalle"
+              title="Cuéntanos qué proceso quieres arreglar"
+              text="Lo vemos en 30 minutos, sin coste. Te decimos qué servicio encaja, por dónde empezar y cuándo no te hace falta ninguno."
+              secondaryHref="/labs/calculadora-coste-software"
+              secondaryLabel="Calcular el coste"
             />
           </Container>
         </section>

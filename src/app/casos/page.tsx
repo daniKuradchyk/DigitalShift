@@ -5,6 +5,7 @@ import JsonLd from "@/components/marketing/JsonLd";
 import Button from "@/components/common/Button";
 import Header from "@/components/sections/Header";
 import Footer from "@/components/sections/Footer";
+import { HERO } from "@/content/home";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { buildMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/urls";
@@ -13,16 +14,16 @@ import cases from "@/content/cases.json";
 export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
-  title: "Casos de éxito en software a medida | Qubelia",
+  title: "Proyectos de software a medida e integraciones | Qubelia",
   description:
-    "Casos reales de empresas que han mejorado su operativa con software a medida, integraciones y automatización de procesos. Resultados medibles y verificables.",
+    "Proyectos de software a medida, integraciones y automatización: qué problema había y qué se construyó en cada uno.",
   path: "/casos",
 });
 
 export default function CasosPage() {
   const breadcrumbData = breadcrumbJsonLd([
     { name: "Inicio", url: absoluteUrl("/") },
-    { name: "Casos de éxito", url: absoluteUrl("/casos") },
+    { name: "Proyectos", url: absoluteUrl("/casos") },
   ]);
 
   return (
@@ -33,24 +34,23 @@ export default function CasosPage() {
         {/* ── Cabecera ───────────────────────────────────────────── */}
         <section className="bg-page">
           <Container className="pt-14 pb-16 sm:pt-16 sm:pb-20">
-            <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Casos de éxito" }]} />
+            <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Proyectos" }]} />
 
-            <div className="grid grid-cols-12 gap-8 lg:gap-12">
-              <div className="col-span-12 lg:col-span-7">
-                <p className="section-tag">Resultados reales</p>
-                <h1 className="mt-7 text-h1">Casos de éxito</h1>
+            <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-7">
+                <p className="section-tag">Proyectos</p>
+                <h1 className="mt-7 text-h1">Proyectos</h1>
               </div>
-              <div className="col-span-12 lg:col-span-5 lg:pt-3">
+              <div className="lg:col-span-5 lg:pt-3">
                 <p className="text-lg leading-relaxed text-soft">
-                  Proyectos reales con resultados medibles. Cada caso refleja un problema concreto, la
-                  solución aplicada y el impacto en el negocio.
+                  Qué problema había y qué se construyó en cada uno.
                 </p>
               </div>
             </div>
           </Container>
         </section>
 
-        {/* ── Tarjetas de caso ───────────────────────────────────── */}
+        {/* ── Tarjetas de proyecto ───────────────────────────────── */}
         <section className="border-t border-line bg-surface">
           <Container className="py-16 sm:py-20">
             <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
@@ -73,7 +73,7 @@ export default function CasosPage() {
 
                     <div className="mt-8 border-t border-line pt-6">
                       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
-                        Resultados clave
+                        En resumen
                       </p>
 
                       {headline ? (
@@ -102,16 +102,16 @@ export default function CasosPage() {
         {/* ── CTA final ──────────────────────────────────────────── */}
         <section className="border-t border-line bg-page">
           <Container className="py-16 sm:py-20">
-            <div className="grid grid-cols-12 gap-8 lg:items-end">
-              <div className="col-span-12 lg:col-span-7">
-                <h2 className="text-h3">¿Quieres resultados similares?</h2>
+            <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-7">
+                <h2 className="text-h3">¿Tienes un proceso parecido?</h2>
                 <p className="mt-4 max-w-2xl text-base leading-relaxed text-soft">
-                  Analizamos tu caso en 45 minutos. Sin compromiso, con propuesta clara.
+                  Lo vemos en 30 minutos, sin coste. Si no te hace falta un programa a medida, te lo diremos.
                 </p>
               </div>
-              <div className="col-span-12 flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+              <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
                 <Button as="a" href="/#contacto" variant="primary">
-                  Agendar diagnóstico
+                  {HERO.cta}
                 </Button>
                 <Button as="a" href="/servicios" variant="ghost">
                   Ver servicios

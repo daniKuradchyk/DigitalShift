@@ -1,74 +1,76 @@
-export type FaqItem = { id: string; q: string; a: string; category: string; icon: string };
+import { FULL_PROJECT_FROM, euros, priceBetween, weeksRange } from "./prices";
+
+export type FaqItem = {
+  id: string;
+  q: string;
+  a: string;
+  category: string;
+  /** Dónde se cuenta entero. */
+  link?: { label: string; href: string };
+};
 
 export const faqItems: FaqItem[] = [
   {
-    id: "ia-postura",
-    icon: "🧭",
-    category: "IA",
-    q: "¿Sois una agencia de IA? ¿La metéis en todo?",
-    a: "No. Somos una empresa de ingeniería de software. La IA la usamos cuando ahorra horas reales (clasificación documental, extracción de datos, asistencia interna), no como argumento de venta. Si tu problema se resuelve mejor con una regla de negocio, una integración o una pantalla bien hecha, eso te proponemos. Nuestro objetivo es que dependas menos de proveedores externos, no más.",
-  },
-  {
-    id: "ia-cuando",
-    icon: "🤖",
-    category: "IA",
-    q: "¿Cuándo merece la pena meter IA en un proyecto y cuándo no?",
-    a: "Merece la pena cuando hay volumen alto de tareas con criterio repetitivo (clasificar emails, extraer datos de facturas, redactar borradores), cuando los humanos se cansan y fallan más que un modelo. No merece la pena cuando una integración o una automatización clásica es más barata, más predecible y más fácil de mantener. Lo decidimos contigo en el diagnóstico, sin venderte humo.",
-  },
-  {
     id: "coste",
-    icon: "💰",
     category: "Inversión",
-    q: "¿Cuánto cuesta un proyecto de software a medida?",
-    a: "Depende del alcance, complejidad y sistemas a integrar. Un módulo funcional inicial suele estar entre 8.000 € y 20.000 €; proyectos completos con integraciones ERP/CRM y automatizaciones van de 20.000 € en adelante. En el diagnóstico inicial cerramos alcance real, prioridades y precio antes de comprometer nada.",
-  },
-  {
-    id: "cuando-medida",
-    icon: "🎯",
-    category: "Encaje",
-    q: "¿Cuándo merece la pena software a medida y cuándo no?",
-    a: "Merece la pena cuando ninguna herramienta estándar se ajusta a vuestros procesos sin forzar cambios operativos, cuando tenéis flujos únicos que son ventaja competitiva, o cuando el coste de adaptación de un SaaS supera el de construir. No merece la pena si existe un SaaS que cubre el 90% de lo que necesitáis sin fricciones. Os lo decimos en el diagnóstico.",
+    q: "¿Cuánto cuesta un software a medida?",
+    a: `Un primer módulo cuesta ${priceBetween("software-a-medida")}. Un proyecto completo, conectado con tu ERP o tu CRM, parte de ${euros(FULL_PROJECT_FROM)}. El importe exacto depende de lo que haya que construir y conectar, y se cierra antes de empezar.`,
+    link: { label: "Qué sube y qué baja el precio", href: "/blog/cuanto-cuesta-software-a-medida" },
   },
   {
     id: "plazos",
-    icon: "⏱️",
     category: "Plazos",
-    q: "¿Cuánto tarda un proyecto típico?",
-    a: "La primera entrega funcional llega en 4–8 semanas dependiendo del alcance. Trabajamos con sprints quincenales con demos reales para que veáis avance desde el principio. Proyectos completos con integraciones y automatizaciones suelen durar 3–6 meses. No estimamos sin diagnóstico previo: las estimaciones sin contexto son la fuente principal de decepciones.",
+    q: "¿Cuánto tarda un proyecto?",
+    a: `La primera entrega llega en ${weeksRange("software-a-medida")}. Un proyecto completo, con sus integraciones, dura de tres a seis meses. Cada quince días ves una demostración de lo que ya funciona. El plazo del tuyo se cierra antes de empezar.`,
+  },
+  {
+    id: "cuando-medida",
+    category: "Encaje",
+    q: "¿Cuándo compensa hacerlo a medida y cuándo no?",
+    a: "Compensa cuando ningún programa ya hecho encaja con tu forma de trabajar, o cuando adaptarlo cuesta más que construirlo. No compensa si un programa ya hecho cubre el 90 % de lo que necesitas. Te lo decimos en la primera conversación.",
   },
   {
     id: "integraciones",
-    icon: "🔗",
     category: "Integraciones",
-    q: "¿Integráis con ERP, CRM y sistemas ya instalados?",
-    a: "Sí. Es una de nuestras especialidades. SAP, Salesforce, HubSpot, Holded, A3, Odoo, sistemas legacy con API REST o SOAP, bases de datos propias. Si tiene API o base de datos, lo conectamos. Si no tiene API estándar, construimos el conector. Os pedimos acceso técnico en la fase de diagnóstico para evaluar el alcance real.",
+    q: "¿Se puede conectar con el ERP o el CRM que ya uso?",
+    a: "Sí. Conectamos SAP, Holded, A3, Odoo, HubSpot, Salesforce y programas propios, por su API o por su base de datos. Si un programa no trae conexión preparada, la construimos. Antes de darte un precio te pedimos acceso técnico y te decimos hasta dónde llega.",
+    link: { label: "Qué deja leer y escribir cada programa", href: "/servicios/automatizacion-integraciones#programas" },
   },
   {
     id: "proceso",
-    icon: "⚙️",
     category: "Proceso",
-    q: "¿Cómo trabajáis? ¿Sprints, reuniones, comunicación?",
-    a: "Diagnóstico en la primera semana → diseño y alcance en la segunda → sprints quincenales con demos reales hasta el go-live. Canal de comunicación directo (Slack o Teams), reunión quincenal de revisión, repositorio accesible desde el día uno. Sin intermediarios, sin capas de gestión.",
-  },
-  {
-    id: "post-lanzamiento",
-    icon: "🛟",
-    category: "Soporte",
-    q: "¿Qué pasa tras el lanzamiento? ¿Hacéis mantenimiento?",
-    a: "Sí. Ofrecemos contratos de mantenimiento con SLAs definidos: respuesta a incidencias críticas en 4 h, evolutivos planificados cada mes. También podemos formar a vuestro equipo técnico interno para que lleven la plataforma de forma autónoma. El código es 100% vuestro: nunca dependéis de nosotros para operar.",
+    q: "¿Cómo se trabaja con vosotros?",
+    a: "En un software a medida, la primera semana estudiamos el proceso y la segunda cerramos el diseño y el alcance. Después hay una demostración y una revisión cada quince días. Hablas directamente con quien construye, por Slack o Teams, y entras en el repositorio desde el primer día.",
   },
   {
     id: "propiedad",
-    icon: "🗝️",
     category: "Propiedad",
-    q: "¿Quién es propietario del código y la infraestructura?",
-    a: "Vosotros, siempre. Entregamos los repositorios completos, accesos a todos los entornos, documentación técnica y formación. Nunca generamos dependencias artificiales: si en algún momento queréis continuar con otro equipo, lo hacéis sin fricciones.",
+    q: "¿De quién es el código?",
+    a: "De tu empresa, desde el primer día. Te entregamos los repositorios, los accesos a todos los entornos y la documentación. Si algún día prefieres seguir con otro equipo, puedes hacerlo sin depender de nosotros.",
+    link: { label: "Si tu proveedor de software cierra", href: "/blog/que-pasa-si-tu-proveedor-de-software-desaparece" },
+  },
+  {
+    id: "post-lanzamiento",
+    category: "Soporte",
+    q: "¿Qué pasa después de ponerlo en marcha?",
+    a: "Si contratas el mantenimiento, la respuesta a incidencias críticas queda fijada por contrato en 4 horas y las mejoras se planifican cada mes. También podemos formar a tu equipo técnico para que lo lleve sin nosotros.",
   },
   {
     id: "calidad",
-    icon: "🛡️",
     category: "Calidad",
-    q: "¿Cómo garantizáis calidad y seguridad en producción?",
-    a: "Revisiones de código obligatorias, checklist OWASP básico en cada release, CI/CD con tests automáticos y despliegues por etapas. Logs, backups y gestión de accesos bajo buenas prácticas desde el principio. Para sectores regulados (salud, finanzas) aplicamos capas adicionales según el contexto.",
+    q: "¿Cómo cuidáis la calidad y la seguridad?",
+    a: "Cada cambio se revisa y pasa pruebas automáticas antes de publicarse, y se despliega por etapas. En cada versión repasamos la lista básica de OWASP, la referencia en seguridad web. Los registros, las copias de seguridad y los permisos se montan desde el principio.",
+  },
+  {
+    id: "ia-postura",
+    category: "IA",
+    q: "¿Sois una agencia de IA?",
+    a: "No. Somos una empresa de software. Usamos IA cuando ahorra horas de verdad: clasificar documentos, sacar datos de facturas o preparar borradores. Si tu problema se resuelve mejor con una regla, una integración o una pantalla bien hecha, te proponemos eso.",
+  },
+  {
+    id: "ia-cuando",
+    category: "IA",
+    q: "¿Cuándo compensa usar IA en un proyecto?",
+    a: "Compensa cuando hay muchas tareas parecidas que piden algo de criterio, como clasificar correos. No compensa cuando una automatización clásica sale más barata, falla menos y es más fácil de mantener. Lo decidimos contigo antes de cerrar el alcance.",
   },
 ];

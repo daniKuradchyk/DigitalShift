@@ -29,7 +29,7 @@ const steps = [
   { id: "A", title: "Situación", summary: "Escenario y residencia fiscal" },
   { id: "B", title: "Ingresos", summary: "Rentas y retenciones" },
   { id: "C", title: "Personal", summary: "Familia y situación" },
-  { id: "D", title: "Helpers", summary: "Gastos opcionales" },
+  { id: "D", title: "Otros gastos", summary: "Suministros y comidas" },
   { id: "E", title: "Resultado", summary: "Estimación y desglose" },
 ] as const;
 
@@ -741,7 +741,7 @@ export default function Calculator() {
       }
     }
     if (includeOffice || includeMeals) {
-      list.push("Helpers aplicados: revisa que los importes sean correctos y justificables.");
+      list.push("Has sumado suministros o manutención: revisa que los importes sean correctos y se puedan justificar.");
     }
     if (result?.warnings?.length) {
       list.push(...result.warnings);
@@ -1101,7 +1101,7 @@ export default function Calculator() {
                           value={autoExpenses}
                           onChange={setAutoExpenses}
                           suffix="EUR"
-                          help="Incluye gastos afectos y justificados. Helpers se suman en el paso D."
+                          help="Incluye gastos afectos y justificados. Los suministros y la manutención se suman en el paso D."
                         />
                         <NumberField id="auto-withhold" label="Retenciones en facturas (IRPF)" value={autoWithhold} onChange={setAutoWithhold} suffix="EUR" />
                         <NumberField id="auto-modelo130" label="Pagos fraccionados Modelo 130" value={autoModelo130} onChange={setAutoModelo130} suffix="EUR" />
@@ -1142,7 +1142,7 @@ export default function Calculator() {
                       </div>
 
                       <div className={noteBlock}>
-                        Gastos totales con helpers aplicados: {formatCurrency(autoExpensesTotal)}.
+                        Gastos totales, con suministros y manutención: {formatCurrency(autoExpensesTotal)}.
                       </div>
                     </div>
                   ) : (
@@ -1463,20 +1463,20 @@ export default function Calculator() {
             <div className="space-y-6">
               <StepHeader
                 stepId="D"
-                title="Gastos helper (opcional)"
-                description="Helpers rápidos para gastos deducibles."
+                title="Suministros y manutención (opcional)"
+                description="Calcula la parte que puedes deducir."
                 icon={Icons.tools}
               />
 
               {!showAutonomo ? (
                 <div className="border border-line bg-surface px-4 py-3 text-sm leading-relaxed text-soft">
-                  Los helpers aplican solo a autónomo. Puedes avanzar sin completar esta sección.
+                  Estos gastos solo cuentan para autónomos. Puedes avanzar sin completar esta sección.
                 </div>
               ) : null}
 
               {isModulos ? (
                 <div className="border border-line bg-surface px-4 py-3 text-sm leading-relaxed text-soft">
-                  Los helpers no aplican al régimen de módulos. Puedes continuar al siguiente paso.
+                  En módulos no se restan estos gastos. Puedes continuar al siguiente paso.
                 </div>
               ) : null}
 
@@ -1572,7 +1572,7 @@ export default function Calculator() {
                   </div>
 
                   <div className={noteBlock}>
-                    Total helpers aplicados: {formatCurrency(helpersTotal)}. Gastos totales de autónomo: {formatCurrency(autoExpensesTotal)}.
+                    Total de suministros y manutención: {formatCurrency(helpersTotal)}. Gastos totales de autónomo: {formatCurrency(autoExpensesTotal)}.
                   </div>
                 </>
               ) : null}
@@ -1743,7 +1743,7 @@ export default function Calculator() {
             <SummaryRow label="Situación" value={situationLabel} />
             <SummaryRow label="Año fiscal" value={String(year)} />
             <SummaryRow label="Residencia" value={region === "comun" ? "Común (AEAT)" : "Foral"} />
-            <SummaryRow label="Paso" value={`${steps[step].id} / ${steps.length - 1}`} />
+            <SummaryRow label="Paso" value={`${steps[step].id} de ${steps.length}`} />
             {result && (
               <>
                 <SummaryRow label="Base general" value={formatCurrency(result.baseGeneralAfterJoint)} />

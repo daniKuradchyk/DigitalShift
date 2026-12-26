@@ -32,7 +32,7 @@ const CITY_POS: Record<string, { x: number; y: number; anchor?: "start" | "end" 
   malaga: { x: 142, y: 283 },
   bilbao: { x: 207, y: 48 },
   zaragoza: { x: 256, y: 102, anchor: "end" },
-  murcia: { x: 237, y: 244, anchor: "end" },
+  murcia: { x: 237, y: 244 },
   alicante: { x: 263, y: 222, anchor: "end" },
   cordoba: { x: 132, y: 230 },
 };
@@ -46,7 +46,7 @@ const OUTLINE =
 export default function SpainMap({ activeSlug, className }: Props) {
   return (
     <svg
-      viewBox="0 0 400 340"
+      viewBox="24 26 334 310"
       role="img"
       aria-label={`Mapa esquemático de España con las zonas donde trabaja Qubelia${
         activeSlug ? `, destacando ${AREAS.find((a) => a.slug === activeSlug)?.name ?? ""}` : ""
@@ -103,7 +103,7 @@ export default function SpainMap({ activeSlug, className }: Props) {
               x={pos.anchor === "end" ? pos.x - 8 : pos.x + 8}
               y={pos.y + 3.5}
               textAnchor={pos.anchor === "end" ? "end" : "start"}
-              fontSize="9.5"
+              fontSize="12.5"
               fill={isActive ? ACCENT : isBase ? INK : INK_MUTED}
               fontWeight={isActive || isBase ? 600 : 400}
             >
@@ -116,7 +116,7 @@ export default function SpainMap({ activeSlug, className }: Props) {
       {/* Leyenda base */}
       <g>
         <circle cx={30} cy={322} r="3.5" fill={INK} />
-        <text x={40} y={326} fontSize="9" fill={INK_SOFT}>
+        <text x={40} y={326} fontSize="11.5" fill={INK_SOFT}>
           Base: Sevilla · resto: presencial o remoto
         </text>
       </g>

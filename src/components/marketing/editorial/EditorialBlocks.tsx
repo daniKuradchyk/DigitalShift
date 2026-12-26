@@ -7,6 +7,7 @@ import {
   type ServiceSlug,
   type ServiceStep,
 } from "@/content/services";
+import { HERO } from "@/content/home";
 import { caseStudies } from "@/content/proof";
 
 /**
@@ -64,23 +65,13 @@ export function ProblemNarrative({
 /* ────────────────────────────────────────────────────────────────
    DECISION DUO
    ──────────────────────────────────────────────────────────────── */
-export function DecisionDuo({
-  yesTitle = "Cuándo sí",
-  noTitle = "Cuándo no",
-  yes,
-  no,
-}: {
-  yesTitle?: string;
-  noTitle?: string;
-  yes: string[];
-  no: string[];
-}) {
+export function DecisionDuo({ yes, no }: { yes: string[]; no: string[] }) {
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
       <div className="border border-line bg-page p-7 sm:p-8 animate-fade-up">
         <div className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
           <span aria-hidden className="inline-block h-px w-3 bg-brand" />
-          {yesTitle}
+          Cuándo sí
         </div>
         <ul className="divide-y divide-line border-t border-line">
           {yes.map((item) => (
@@ -97,7 +88,7 @@ export function DecisionDuo({
       <div className="border border-line bg-surface p-7 sm:p-8 animate-fade-up delay-100">
         <div className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
           <span aria-hidden className="inline-block h-px w-3 bg-line-strong" />
-          {noTitle}
+          Cuándo no
         </div>
         <ul className="divide-y divide-line border-t border-line">
           {no.map((item) => (
@@ -182,23 +173,16 @@ export function ProcessRail({ items }: { items: ServiceStep[] }) {
 /* ────────────────────────────────────────────────────────────────
    DELIVERABLE SHEET
    ──────────────────────────────────────────────────────────────── */
-export function DeliverableSheet({
-  items,
-  footer,
-}: {
-  items: string[];
-  footer?: string;
-}) {
+export function DeliverableSheet({ items, footer }: { items: string[]; footer: string }) {
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
       <div className="lg:col-span-4">
         <div className="animate-fade-up">
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">
-            Lo que llevas a casa
+            Lo que te llevas
           </p>
           <p className="max-w-sm text-base leading-relaxed text-soft">
-            Sin asteriscos, sin sorpresas. Lo que aparece aquí es lo que
-            entregamos en el alcance acordado.
+            Todo lo de esta lista entra en el precio que se cierra antes de empezar. El mantenimiento se contrata aparte.
           </p>
         </div>
       </div>
@@ -220,14 +204,12 @@ export function DeliverableSheet({
             </li>
           ))}
         </ul>
-        {footer && (
-          <p
-            className="mt-5 text-sm leading-relaxed text-mute animate-fade-up"
-            style={{ animationDelay: `${items.length * 60}ms` }}
-          >
-            {footer}
-          </p>
-        )}
+        <p
+          className="mt-5 text-sm leading-relaxed text-mute animate-fade-up"
+          style={{ animationDelay: `${items.length * 60}ms` }}
+        >
+          {footer}
+        </p>
       </div>
     </div>
   );
@@ -253,24 +235,88 @@ export function IntegrationStrip({ items }: { items: string[] }) {
 }
 
 /* ────────────────────────────────────────────────────────────────
-   BENEFIT PROSE
+   NUMBER PANEL
    ──────────────────────────────────────────────────────────────── */
-export function BenefitProse({ items }: { items: string[] }) {
+export function NumberPanel({
+  items,
+}: {
+  items: Array<{ value: string; unit: string; title: string; text: string }>;
+}) {
   return (
-    <div className="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2">
+    <div className="grid grid-cols-1 divide-y divide-line border border-line bg-surface lg:grid-cols-3 lg:divide-x lg:divide-y-0">
       {items.map((item, i) => (
         <div
-          key={item}
-          className="flex gap-4 border-t border-line pt-5 animate-fade-up"
+          key={item.title}
+          className="animate-fade-up p-6 sm:p-8 lg:p-6 xl:p-8"
           style={{ animationDelay: `${i * 80}ms` }}
         >
-          <span className="shrink-0 text-sm font-semibold tabular-nums text-faint">
-            {String(i + 1).padStart(2, "0")}
-          </span>
-          <p className="text-base leading-relaxed text-soft">{item}</p>
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <span className="whitespace-nowrap text-3xl font-semibold tracking-tight tabular-nums text-ink sm:text-4xl lg:text-3xl xl:text-4xl">
+              {item.value}
+            </span>
+            <span className="text-lg font-medium text-brand">{item.unit}</span>
+          </p>
+          <h3 className="mt-4 text-base font-semibold tracking-tight text-ink">
+            {item.title}
+          </h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-mute">{item.text}</p>
         </div>
       ))}
     </div>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────
+   COMPARE TABLE — en móvil cada fila se apila, con su rótulo delante
+   ──────────────────────────────────────────────────────────────── */
+export function CompareTable({
+  head,
+  rows,
+}: {
+  head: readonly [string, string, string];
+  rows: Array<{ name: string; note?: React.ReactNode; cells: readonly [string, string] }>;
+}) {
+  const label = "text-[11px] font-semibold uppercase tracking-[0.14em]";
+
+  return (
+    <table className="block w-full border border-line text-left md:table">
+      <thead className="hidden bg-surface md:table-header-group">
+        <tr>
+          {head.map((h, i) => (
+            <th key={h} scope="col" className={`w-1/3 px-5 py-3 ${label} ${i === 2 ? "text-brand" : "text-mute"}`}>
+              {h}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody className="block divide-y divide-line md:table-row-group">
+        {rows.map((row, i) => (
+          <tr
+            key={row.name}
+            className="block animate-fade-up px-5 py-5 md:table-row"
+            style={{ animationDelay: `${i * 60}ms` }}
+          >
+            <th scope="row" className="block text-base font-medium text-ink md:table-cell md:px-5 md:py-5 md:align-top md:text-sm">
+              {row.name}
+              {row.note}
+            </th>
+            {row.cells.map((cell, c) => (
+              <td
+                key={head[c + 1]}
+                className={`mt-3 block text-sm leading-relaxed md:table-cell md:px-5 md:py-5 md:align-top ${
+                  c === 0 ? "text-mute" : "text-soft md:bg-surface"
+                }`}
+              >
+                <span className={`mb-1 block md:hidden ${label} ${c === 0 ? "text-mute" : "text-brand"}`}>
+                  {head[c + 1]}
+                </span>
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -366,41 +412,45 @@ export function EditorialFinalCta({
   kicker,
   title,
   body,
-  primaryHref = "/#contacto",
-  primaryLabel = "Diagnóstico gratuito",
+  local,
   secondaryHref,
   secondaryLabel,
 }: {
-  kicker?: string;
+  kicker: string;
   title: string;
   body: string;
-  primaryHref?: string;
-  primaryLabel?: string;
-  secondaryHref?: string;
-  secondaryLabel?: string;
+  /** Lo que cambia para una empresa de Sevilla. Detrás va el enlace a su página. */
+  local: string;
+  secondaryHref: string;
+  secondaryLabel: string;
 }) {
   return (
     <div className="grid grid-cols-12 gap-6 border-t border-line py-16 sm:py-20 lg:gap-10 animate-fade-up">
       <div className="col-span-12 lg:col-span-7">
-        <p className="section-tag">{kicker || "Siguiente paso"}</p>
+        <p className="section-tag">{kicker}</p>
 
         <h2 className="text-h2 mt-5">{title}</h2>
 
         <p className="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-soft">
           {body}
         </p>
+
+        <div className="mt-8 max-w-2xl border-l border-line-strong pl-4 text-sm leading-relaxed text-mute">
+          <p>{local}</p>
+          <Link href="/area/sevilla" className="xp-link mt-2">
+            Software a medida en Sevilla
+          </Link>
+        </div>
       </div>
 
       <div className="col-span-12 lg:col-span-5 lg:flex lg:items-end lg:justify-end">
-        <div className="flex flex-wrap gap-3">
-          <Button as="a" href={primaryHref} variant="primary">
-            {primaryLabel}
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+          <Button as="a" href="/#contacto" variant="primary">
+            {HERO.cta}
           </Button>
-          {secondaryHref && secondaryLabel && (
-            <Button as="a" href={secondaryHref} variant="ghost">
-              {secondaryLabel}
-            </Button>
-          )}
+          <Link href={secondaryHref} className="xp-link">
+            {secondaryLabel}
+          </Link>
         </div>
       </div>
     </div>
