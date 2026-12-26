@@ -84,7 +84,7 @@ export async function POST(request: Request) {
         mensaje: objective,
         estado: "nuevo",
         score: "medio",
-        fuente: "web",
+        fuente: academy ? "academia" : "web",
       },
     ]);
 

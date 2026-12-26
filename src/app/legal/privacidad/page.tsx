@@ -132,7 +132,7 @@ export default function Privacidad() {
             Los datos solo se comunican a administraciones públicas, entidades financieras o proveedores necesarios para la prestación del servicio cuando exista base legal o contractual para ello. En esos casos, Qubelia formaliza los encargos de tratamiento exigidos por la normativa aplicable.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-soft">
-            Lo que envías por los formularios pasa por nuestros encargados del tratamiento: Netlify (alojamiento de la web), Supabase (base de datos, en Irlanda), Resend (envío del correo) y Hostinger (buzón de correo). Los avisos de contacto y de análisis gratuito llegan también a un buzón de Gmail, de Google. Las candidaturas no se guardan en la base de datos: nos llegan por correo electrónico y no las cedemos a nadie más, salvo obligación legal.
+            Lo que envías por los formularios pasa por nuestros encargados del tratamiento: Netlify (alojamiento de la web), Supabase (base de datos, en Irlanda), Resend (envío del correo) y Hostinger (buzón de correo). Los avisos de contacto, de análisis gratuito y de la academia llegan también a un buzón de Gmail, de Google. Las candidaturas no se guardan en la base de datos: nos llegan por correo electrónico y no las cedemos a nadie más, salvo obligación legal.
           </p>
         </section>
 
