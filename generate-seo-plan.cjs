@@ -381,7 +381,7 @@ const doc = new Document({
         checkItem("Nombre: Qubelia"),
         checkItem("Categoria principal: Empresa de desarrollo de software"),
         checkItem("Categorias secundarias: Consultoria informatica, Desarrollo web"),
-        checkItem("Direccion: Calle Torrelodones 84B, 41016 Sevilla, Espana"),
+        checkItem("Ubicacion: Sevilla, Espana (sin direccion postal)"),
         checkItem("Telefono: el mismo que en la web"),
         checkItem("Web: https://qubelia.es"),
         checkItem("Horario: Lunes a Viernes 9:00-18:00"),

@@ -107,9 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     logoUrl: `${BASE_URL}/brand/logo-qubelia-512.png`,
     telephone: CONTACT.phone,
     address: {
-      streetAddress: "Calle Torrelodones 84B",
       addressLocality: CONTACT.city,
-      postalCode: CONTACT.postalCode,
       addressRegion: "Andalucía",
       addressCountry: CONTACT.country,
     },

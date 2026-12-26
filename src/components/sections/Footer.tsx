@@ -68,11 +68,7 @@ export default function Footer() {
 
         <div className="xp-foot__contact">
           <p className="xp-foot__title">Contacto</p>
-          <p>
-            Calle Torrelodones 84B
-            <br />
-            41016 Sevilla, España
-          </p>
+          <p>{CONTACT.address}</p>
           <TrackedLink channel="email" placement="footer" href={`mailto:${CONTACT.email}`}>
             {CONTACT.email}
           </TrackedLink>

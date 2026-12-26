@@ -11,8 +11,6 @@ export const CONTACT = {
   phoneHref: "tel:+34674569372",
   phoneHours: "Lun–Vie · 9:00–18:00",
   address: "Sevilla, España",
-  addressFull: "Calle Torrelodones 84B, 41016 Sevilla, España",
-  postalCode: "41016",
   city: "Sevilla",
   country: "ES",
   linkedin: "https://www.linkedin.com/company/qubelia",
