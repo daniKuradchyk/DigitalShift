@@ -222,7 +222,7 @@ export function calculateTax(input: TaxInput): TaxResult {
   const combinedFactor = useCombined ? rules.combinedFactor : 1;
   const warnings: string[] = [];
   if (useCombined) {
-    warnings.push("Escala combinada aproximada (estatal x2).");
+    warnings.push("La parte autonómica es aproximada: se calcula igual que la estatal, elijas la comunidad que elijas.");
   }
 
   const work = input.work ?? null;

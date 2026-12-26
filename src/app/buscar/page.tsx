@@ -34,7 +34,7 @@ export async function generateMetadata({ searchParams }: { searchParams: any }):
 
   return {
     title: titleTemplate(`Buscar: ${q}`),
-    description: `Resultados de búsqueda para "${q}" en servicios, blog y herramientas de Qubelia.`,
+    description: `Resultados de búsqueda para «${q}» en servicios, blog y herramientas de Qubelia.`,
     alternates: { canonical: canonical("/buscar") },
     robots: { index: false, follow: false },
   };
@@ -52,9 +52,10 @@ export default async function SearchPage({ searchParams }: { searchParams: any }
         { label: "Buscar" },
       ]}
       eyebrow="Búsqueda"
-      title={q ? `Resultados para "${q}"` : "Buscar en Qubelia"}
+      title={q ? `Resultados para «${q}»` : "Buscar en Qubelia"}
       description="En los servicios, el blog, las herramientas gratuitas y las zonas donde trabajamos."
-      aside={
+      // Con una búsqueda hecha, lo primero son los resultados: en móvil las sugerencias los empujaban fuera de la pantalla.
+      aside={q ? null : (
         <>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Sugerencias</p>
           <ul className="mt-4 divide-y divide-line border-t border-line">
@@ -70,7 +71,7 @@ export default async function SearchPage({ searchParams }: { searchParams: any }
             ))}
           </ul>
         </>
-      }
+      )}
     >
       <div className="max-w-4xl">
         {/* ── Formulario ─────────────────────────────────────────── */}

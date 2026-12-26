@@ -26,7 +26,7 @@ type OtherPayer = {
 };
 
 const steps = [
-  { id: "A", title: "Situación", summary: "Escenario y residencia fiscal" },
+  { id: "A", title: "Situación", summary: "Escenario y residencia" },
   { id: "B", title: "Ingresos", summary: "Rentas y retenciones" },
   { id: "C", title: "Personal", summary: "Familia y situación" },
   { id: "D", title: "Otros gastos", summary: "Suministros y comidas" },
@@ -34,7 +34,7 @@ const steps = [
 ] as const;
 
 const ccaaOptions = [
-  { value: "", label: "Sin seleccionar (escala combinada)" },
+  { value: "", label: "Sin seleccionar" },
   { value: "andalucia", label: "Andalucía" },
   { value: "aragon", label: "Aragón" },
   { value: "asturias", label: "Asturias" },
@@ -724,11 +724,6 @@ export default function Calculator() {
     if (region !== "comun") {
       list.push("Régimen foral no soportado. Este estimador solo cubre régimen común (AEAT).");
     }
-    if (!ccaa) {
-      list.push("CCAA no seleccionada: se usa escala combinada aproximada.");
-    } else if (!ccaaScale) {
-      list.push("CCAA seleccionada sin tabla real: se usa escala combinada aproximada.");
-    }
     if (isModulos) {
       list.push("Módulo seleccionado: el rendimiento se estima por parámetros, no por ingresos y gastos reales.");
       const totalIncome = toPositiveNumber(modulosIncomeTotal);
@@ -747,7 +742,7 @@ export default function Calculator() {
       list.push(...result.warnings);
     }
     return list;
-  }, [region, ccaa, ccaaScale, includeOffice, includeMeals, isModulos, modulosIncomeTotal, modulosInvoiceTotal, result]);
+  }, [region, includeOffice, includeMeals, isModulos, modulosIncomeTotal, modulosInvoiceTotal, result]);
 
   function addOtherPayer() {
     setOtherPayers((prev) => [...prev, { id: createId(), gross: "", withhold: "", ss: "" }]);
@@ -950,7 +945,14 @@ export default function Calculator() {
                 />
               </div>
 
-              <SelectField id="ccaa" label="CCAA (opcional)" value={ccaa} onChange={setCcaa} options={ccaaOptions} />
+              <SelectField
+                id="ccaa"
+                label="Comunidad autónoma (opcional)"
+                value={ccaa}
+                onChange={setCcaa}
+                options={ccaaOptions}
+                help="Todavía no cambia el resultado: la parte autonómica se calcula igual que la estatal."
+              />
 
               {region !== "comun" ? (
                 <div className="border-l-2 border-brand bg-surface px-4 py-3 text-sm leading-relaxed text-soft">

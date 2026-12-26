@@ -243,7 +243,9 @@ function Breakdown({ result }: { result: CalcResult }) {
   );
 }
 
-function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: boolean; onCopy: () => void }) {
+type CopyState = "idle" | "done" | "error";
+
+function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: CopyState; onCopy: () => void }) {
   return (
     <div className="space-y-6">
       {/* Scenarios */}
@@ -320,7 +322,9 @@ function ResultPanel({ result, copied, onCopy }: { result: CalcResult; copied: b
             onClick={onCopy}
             className="inline-flex items-center gap-2 rounded-[2px] border border-white/30 px-4 py-2.5 text-sm font-medium tracking-tight text-white transition-colors hover:border-white"
           >
-            {copied ? (
+            {copied === "error" ? (
+              "No se ha podido copiar"
+            ) : copied === "done" ? (
               <>
                 <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M2 8l4 4 8-8" />
@@ -603,7 +607,7 @@ function AdvancedMode({ form, set }: ModeProps) {
 export default function CostCalculator() {
   const [mode, setMode] = useState<Mode>("quick");
   const [form, setForm] = useState<AdvancedInput>(DEFAULT_FORM);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<CopyState>("idle");
 
   const result = useMemo(() => (mode === "quick" ? calcQuick(form) : calcAdvanced(form)), [mode, form]);
 
@@ -628,11 +632,17 @@ export default function CostCalculator() {
       "",
       `La misma estimación, para cambiarla: ${window.location.origin}${window.location.pathname}?c=${encodeURIComponent(encodeState(mode, form))}`,
     ].join("\n");
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-      trackEvent("calculadora_coste_cta", { from: "copy_summary" });
-    });
+    const show = (state: CopyState) => {
+      setCopied(state);
+      setTimeout(() => setCopied("idle"), 2500);
+    };
+    navigator.clipboard.writeText(text).then(
+      () => {
+        show("done");
+        trackEvent("calculadora_coste_cta", { from: "copy_summary" });
+      },
+      () => show("error") // el navegador puede negar el permiso
+    );
   };
 
   // Track page view once and open the shared estimate, if the link brings one

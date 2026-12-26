@@ -72,31 +72,55 @@ function sectionIds(sections: PostSection[]) {
   });
 }
 
-/** Si no cabe, se desplaza la tabla y no la página. El título se queda a la vista. */
+/**
+ * Si no cabe, se desplaza la tabla y no la página. El título se queda a la vista.
+ * En móvil, con tres columnas o más, cada fila se apila y cada dato lleva su rótulo delante. Los `role` están para que
+ * siga siendo una tabla para quien la oye: al cambiar `display`, el navegador deja de tratarla como tal.
+ */
 function SectionTable({ caption, head, rows }: PostTable) {
+  const stack = (classes: string) => (head.length > 2 ? classes : "");
+
   return (
     <div role="region" aria-label={caption} tabIndex={0} className="mt-8 overflow-x-auto">
-      <table className="w-full border-collapse text-left text-[15px] leading-snug tabular-nums lining-nums">
-        <caption className="pb-3 text-left text-sm text-mute">
+      <table
+        role="table"
+        className={`w-full border-collapse text-left text-[15px] leading-snug tabular-nums lining-nums ${stack("max-sm:block")}`}
+      >
+        <caption className={`pb-3 text-left text-sm text-mute ${stack("max-sm:block")}`}>
           <span className="sticky left-0 block w-fit max-w-[calc(100vw-2rem)]">{caption}</span>
         </caption>
-        <thead>
-          <tr className="border-t border-line-strong align-bottom text-xs text-mute">
+        <thead role="rowgroup" className={stack("max-sm:sr-only")}>
+          <tr role="row" className="border-t border-line-strong align-bottom text-xs text-mute">
             {head.map((cell) => (
-              <th key={cell} scope="col" className="min-w-20 py-3 pr-5 font-medium last:pr-0 sm:min-w-40">
+              <th key={cell} role="columnheader" scope="col" className="min-w-20 py-3 pr-5 font-medium last:pr-0 sm:min-w-32 md:min-w-40">
                 {cell}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup" className={stack("max-sm:block")}>
           {rows.map(([name, ...cells]) => (
-            <tr key={name} className="border-t border-line align-baseline first:border-line-strong">
-              <th scope="row" className="py-3.5 pr-5 font-medium text-ink">
+            <tr
+              key={name}
+              role="row"
+              className={`border-t border-line align-baseline first:border-line-strong ${stack("max-sm:block max-sm:py-4")}`}
+            >
+              <th
+                role="rowheader"
+                scope="row"
+                className={`py-3.5 pr-5 font-medium text-ink ${stack("max-sm:block max-sm:p-0")}`}
+              >
                 {name}
               </th>
               {cells.map((cell, index) => (
-                <td key={index} className="py-3.5 pr-5 text-soft last:pr-0">
+                <td
+                  key={index}
+                  role="cell"
+                  data-label={head[index + 1]}
+                  className={`py-3.5 pr-5 text-soft last:pr-0 ${stack(
+                    "max-sm:mt-2 max-sm:grid max-sm:grid-cols-[2fr_3fr] max-sm:gap-x-4 max-sm:p-0 max-sm:before:text-xs max-sm:before:leading-[1.7] max-sm:before:text-mute max-sm:before:content-[attr(data-label)]"
+                  )}`}
+                >
                   {cell}
                 </td>
               ))}

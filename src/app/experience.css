@@ -1039,7 +1039,7 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
   .xp-btn { white-space: normal; } /* con la letra del sistema muy grande, parte en dos líneas y no se sale */
   .xp-hero__lead { font-size: 1.0625rem; }
   .xp-grab { top: 4.75rem; right: 0; bottom: auto; left: 0; height: 44svh; }
-  .xp-mani { padding-block: 16vh 18vh; }
+  .xp-mani { padding-block: 16vh 40vh; } /* el párrafo sale de la pantalla antes de que se monte la figura */
 
   .xp-svc__sticky { grid-template-rows: auto 1fr auto auto; padding: 5.5rem var(--pad) 2rem; }
   .xp-svc__list { align-self: end; max-width: none; margin-bottom: 1.25rem; }
