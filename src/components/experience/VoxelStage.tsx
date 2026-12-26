@@ -5,10 +5,18 @@ import { createStage, type SceneKey } from "./stage";
 import { CAPTIONS, STAGE_THEMES, THEME_EVENT, currentTheme, type ThemeName } from "./themes";
 
 /* Lienzo fijo detrás del contenido y la cartela que nombra cada figura. */
-export default function VoxelStage() {
+export default function VoxelStage({
+  first = "hero",
+  captions,
+}: {
+  /** Escena de la primera sección: su cartela sale ya en el HTML. */
+  first?: SceneKey;
+  /** Cartelas propias de la página, en lugar de las de la home. */
+  captions?: Partial<Record<SceneKey, string>>;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const angles = useRef<HTMLSpanElement>(null);
-  const [scene, setScene] = useState<SceneKey>("hero");
+  const [scene, setScene] = useState<SceneKey>(first);
 
   useEffect(() => {
     if (!canvas.current) return;
@@ -27,7 +35,7 @@ export default function VoxelStage() {
     };
   }, []);
 
-  const caption = CAPTIONS[scene];
+  const caption = captions?.[scene] ?? CAPTIONS[scene];
 
   return (
     <>

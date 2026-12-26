@@ -198,7 +198,7 @@ html[data-theme="noche"] .xp::after {
 }
 .xp-btn:focus-visible, .xp a.xp-btn:focus-visible { color: #fff; }
 .xp-btn:focus-visible::before { transform: none; }
-.xp-btn:disabled { opacity: 0.55; pointer-events: none; }
+.xp-btn:disabled, .xp-btn[aria-disabled="true"] { opacity: 0.55; pointer-events: none; }
 .xp-btn__arrow { display: inline-block; transition: transform 0.5s var(--ease); }
 
 /* Tamaños y variantes que usa el componente Button en todo el sitio */
@@ -360,6 +360,7 @@ html[data-theme="noche"] .xp-theme__label [data-for="noche"] { display: inline; 
   flex-direction: column;
   justify-content: space-between;
   padding: 7rem var(--pad) 2rem;
+  overflow-y: auto; /* un móvil apaisado es más bajo que el menú */
   background: var(--bg);
   color: var(--ink);
   clip-path: inset(0 0 100% 0);
@@ -417,7 +418,7 @@ html[data-theme="dia"] .xp-hero__l2 { font-style: italic; }
   padding-top: 1rem;
   border-top: 1px solid var(--line);
 }
-.xp-hero__hint { margin-left: 2rem; opacity: 0.75; }
+.xp-hero__hint { margin-left: 2rem; }
 .xp-hero__scroll { width: 3.5rem; height: 1px; background: currentColor; animation: xp-scroll 2.4s var(--ease) infinite; }
 @keyframes xp-scroll {
   0% { transform: scaleX(0); transform-origin: left; }
@@ -708,6 +709,11 @@ html[data-theme="dia"] .xp-names__row--ghost { font-style: italic; }
   box-shadow: none;
   resize: none;
 }
+/* La franja de la etiqueta es borde y no relleno: al desplazarse, el texto no pasa por debajo. */
+.xp .xp-field textarea { min-height: calc(3lh + 2.2rem + 1px); max-height: 45svh; padding-top: 0; border-top: 1.5rem solid transparent; field-sizing: content; }
+/* El navegador pinta de claro lo que rellena él, y la etiqueta es blanca. */
+.xp .xp-cta input:-webkit-autofill { -webkit-text-fill-color: #fff; caret-color: #fff; transition: background-color 0s 9999s; }
+.xp-cta :focus-visible, .xp-foot :focus-visible { --tw-ring-color: #fff; --tw-ring-offset-color: var(--cta-bg); }
 .xp .xp-field select { appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, #fff 50%), linear-gradient(135deg, #fff 50%, transparent 50%); background-position: calc(100% - 9px) 2.05rem, calc(100% - 4px) 2.05rem; background-size: 5px 5px; background-repeat: no-repeat; }
 .xp .xp-field select option { background: #1b2f9e; color: #fff; }
 .xp .xp-field input:focus,
@@ -728,16 +734,144 @@ html[data-theme="dia"] .xp-names__row--ghost { font-style: italic; }
 .xp-field input:not(:placeholder-shown) + label,
 .xp-field textarea:focus + label,
 .xp-field textarea:not(:placeholder-shown) + label,
-.xp-field--select label { opacity: 0.92; transform: translateY(-1.35rem) scale(0.68); }
+.xp-field--select label { opacity: 0.92; white-space: nowrap; transform: translateY(-1.35rem) scale(0.68); }
 .xp-field__error { display: block; margin-top: 0.4rem; font-size: 0.8125rem; color: #ffd0c9; }
 
 .xp-form__foot { display: grid; gap: 1.25rem; justify-items: start; }
 .xp-check { display: flex; align-items: flex-start; gap: 0.75rem; font-size: 0.9375rem; line-height: 1.45; cursor: pointer; }
-.xp-check input { width: 1.05rem; height: 1.05rem; margin-top: 0.15rem; accent-color: #fff; }
+.xp-check input { width: 1.05rem; height: 1.05rem; margin-top: 0.15rem; accent-color: #fff; color-scheme: light; }
 .xp .xp-check a { text-decoration: underline; text-underline-offset: 0.2em; }
 .xp-form__status { min-height: 1.4em; font-size: 0.9375rem; }
 .xp-form__status[data-state="error"] { color: #ffd0c9; }
+.xp-form__status[data-state="loading"] { opacity: 0; } /* ya lo dice el botón; esto es para quien lo oye */
 .xp-form__legal { max-width: 40rem; font-size: 0.75rem; line-height: 1.5; opacity: 0.82; }
+
+/* ════════════════════════════════════════════════════════════════
+   TRABAJA CON NOSOTROS
+   ════════════════════════════════════════════════════════════════ */
+
+/* Portada: dos líneas igual de largas, sin sangría, para que quepan junto al cubo */
+.xp-jobs { --h1: clamp(2.7rem, 6.9vw, 7.4rem); }
+html[data-theme="noche"] .xp-jobs { --h1: clamp(2.15rem, 5.2vw, 5.6rem); }
+.xp-jobs .xp-hero__main { max-width: 60%; }
+.xp-jobs .xp-hero__l2 { padding-left: 0; }
+.xp-jobs .xp-fig { color: var(--soft); }
+.xp-jobs .xp-fig[data-scene="under"] { right: auto; left: var(--pad); } /* bajo su cubo: a la derecha está el texto */
+
+/* Media pantalla para el texto, fijado, y la otra media para el cubo */
+.xp-half { position: relative; z-index: 2; min-height: 210vh; padding: 60vh var(--pad) 0; }
+.xp-half__in {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 50%;
+  min-height: 100svh;
+  padding-block: 6rem 3rem;
+}
+.xp-half--right .xp-half__in { margin-left: 50%; }
+.xp-half__end { max-width: 26rem; margin-top: 1.75rem; color: var(--soft); }
+.xp-rows { margin-top: clamp(2rem, 5vh, 3.25rem); border-bottom: 1px solid var(--line); }
+.xp-rows li { padding-block: 0.95rem; border-top: 1px solid var(--line); font-size: 1.0625rem; color: var(--soft); }
+.xp-rows--big li { font-size: clamp(1.25rem, 1.9vw, 1.9rem); line-height: 1.2; color: var(--ink); }
+.xp-rows__note { margin-top: 1.5rem; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+
+/* Candidatura, sobre el azul */
+.xp-jobs .xp-cta .xp-tag { color: rgba(255, 255, 255, 0.82); overflow-wrap: anywhere; }
+.xp-jobs .xp-cta h2 { font-size: clamp(1.8rem, 3.2vw, 3.6rem); line-height: 1.02; color: #fff; text-wrap: balance; }
+.xp-jobs .xp-cta h2 span { display: block; }
+/* Ancla de escena de una pantalla: la pieza se queda quieta mientras dura */
+.xp-hold { position: absolute; top: 0; left: 0; width: 1px; height: 100svh; pointer-events: none; }
+.xp-hold--end { top: auto; bottom: 0; }
+/* El pie es del mismo azul que el panel: sin este fundido, el cubo acabaría cortado en el aire. */
+.xp-jobs .xp-cta::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  height: 22vh;
+  background: linear-gradient(to bottom, transparent, var(--cta-bg));
+  pointer-events: none;
+}
+
+/* El nombre: el cubo en primer plano y un solo campo, enorme */
+.xp-name { position: relative; z-index: 2; height: 190vh; }
+.xp-name__in { position: sticky; top: 0; display: flex; align-items: center; min-height: 100svh; padding-inline: var(--pad); }
+.xp-name .xp-sheet { position: relative; z-index: 2; width: min(40vw, 37rem); }
+.xp-name h2 { margin-top: 1.5rem; }
+.xp-name label { display: block; margin-top: clamp(2rem, 6vh, 4rem); font-size: 1.0625rem; opacity: 0.88; }
+.xp .xp-name input {
+  display: block;
+  width: 100%;
+  padding: 0.1em 0 0.16em;
+  border: 0;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.72);
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font-size: clamp(2.4rem, 4.4vw, 5rem);
+  line-height: 1.1;
+  box-shadow: none;
+  caret-color: #fff;
+}
+.xp .xp-name input:focus { border-bottom-color: #fff; box-shadow: 0 2px 0 #fff; }
+/* Vacío y sin foco, un cursor dibujado dice que ahí se escribe. */
+.xp .xp-name input:placeholder-shown:not(:focus) {
+  background: linear-gradient(#fff, #fff) 0 46% / 2px 0.95em no-repeat;
+}
+.xp .xp-name input[aria-invalid="true"] { border-bottom-color: #ffd0c9; box-shadow: 0 1px 0 #ffd0c9; }
+.xp-name__count { display: flex; align-items: baseline; gap: 1.25rem; min-height: 1.5em; margin-top: 1rem; font-size: 0.9375rem; }
+.xp-name__count span:first-child { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.xp-name__next { margin-top: 1.75rem; visibility: hidden; }
+.xp-name__next[data-on] { visibility: visible; }
+
+/* Lo demás: media pantalla de campos junto al cubo con las letras puestas */
+.xp-piece {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 1.75rem 2.5rem;
+  width: 52%;
+  min-height: 100svh;
+  padding: 12vh 0 14vh var(--pad);
+}
+.xp-piece > :not(.xp-field), .xp-piece > .xp-field--wide { grid-column: 1 / -1; }
+.xp-piece .xp-field label { opacity: 0.92; }
+.xp-piece__lead { margin-top: -0.75rem; opacity: 0.88; }
+.xp-piece__send { position: relative; margin-top: 0.5rem; }
+.xp-field__note { display: block; margin-top: 0.5rem; font-size: 0.8125rem; opacity: 0.82; }
+
+/* Recibida: en el sitio del formulario */
+.xp-received { position: relative; z-index: 2; display: grid; align-content: center; width: 52%; min-height: 100svh; padding: 6rem 0 6rem var(--pad); }
+.xp-received .xp-sheet { display: grid; gap: 1.5rem; justify-items: start; font-size: 1.0625rem; }
+.xp-jobs .xp-received h2 { font-size: clamp(2.6rem, 5.4vw, 6rem); line-height: 0.98; outline: none; overflow-wrap: anywhere; }
+.xp-received p { max-width: 32rem; overflow-wrap: anywhere; }
+.xp-received .xp-received__cubes { font-size: clamp(1.35rem, 2vw, 2.1rem); line-height: 1.2; }
+
+/* Currículum: el campo nativo, invisible, cubre la fila; así también admite que le suelten el PDF encima */
+.xp-file { position: relative; align-self: end; }
+.xp-file input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.xp-file input::file-selector-button { cursor: pointer; }
+.xp-file label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 0 0.7rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+.xp-file input:focus-visible + label { border-bottom-color: #fff; box-shadow: 0 2px 0 #fff; }
+.xp-file input[aria-invalid="true"] + label { border-bottom-color: #ffd0c9; box-shadow: 0 1px 0 #ffd0c9; }
+.xp-file__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.9; }
+.xp-file__hint { flex: none; font-size: 0.8125rem; opacity: 0.8; }
+.xp-file__clear { position: relative; z-index: 2; padding: 0.4rem 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: 0.8125rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 
 /* ════════════════════════════════════════════════════════════════
    PIE (todo el sitio): azul de marca en los dos temas
@@ -801,6 +935,7 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
   .xp-nav__menu { display: inline-block; }
   .xp-foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .xp-foot__about { grid-column: 1 / -1; }
+  .xp-piece { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 51.25rem) {
@@ -810,6 +945,7 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
   .xp-hero__main { max-width: none; }
   .xp-hero__l2 { padding-left: 0.5em; }
   .xp-hero__row { flex-direction: column; align-items: flex-start; }
+  .xp-btn { white-space: normal; } /* con la letra del sistema muy grande, parte en dos líneas y no se sale */
   .xp-hero__lead { font-size: 1.0625rem; }
   .xp-grab { top: 4.75rem; right: 0; bottom: auto; left: 0; height: 44svh; }
   .xp-mani { padding-block: 16vh 18vh; }
@@ -845,6 +981,48 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
 
   .xp-cta__inner { padding-bottom: 6vh; }
   .xp-form { grid-template-columns: minmax(0, 1fr); }
+
+  .xp-jobs .xp-hero { min-height: max(100svh, 36.5rem); } /* en móviles bajos, sitio para el cubo */
+  /* El titular lleva su fondo y no se desvanece al subir: tapa el cubo en vez de pisarlo. */
+  .xp-jobs .xp-hero__main { max-width: none; opacity: 1 !important; }
+  .xp-jobs .xp-hero__main::before { content: ""; position: absolute; inset: -1rem calc(var(--pad) * -1) -3.5rem; z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg) 1rem, var(--bg) calc(100% - 3.5rem), transparent); }
+  .xp-jobs .xp-h2 { font-size: clamp(2rem, 6vw, 3.4rem); }
+  .xp-jobs .xp-cta h2 { font-size: clamp(1.8rem, 5.4vw, 3.1rem); }
+  .xp-jobs .xp-received h2 { font-size: clamp(2.6rem, 11vw, 4rem); }
+  /* Cubo arriba y texto abajo. El texto lleva detrás el color de la página, fundido por los dos lados: al subir
+     tapa el cubo, no lo pisa ni lo corta. */
+  .xp-half { min-height: 170vh; padding-block: 0 5rem; }
+  .xp-half__in, .xp-half--right .xp-half__in { justify-content: flex-end; max-width: none; margin-left: 0; padding-block: 0; }
+  .xp-half .xp-sheet { position: relative; margin-inline: calc(var(--pad) * -1); padding: 3.5rem var(--pad) 1.75rem; background: linear-gradient(to bottom, transparent, var(--bg) 3.5rem); }
+  .xp-half .xp-sheet::after { content: ""; position: absolute; top: 100%; right: 0; left: 0; height: 5rem; background: linear-gradient(to bottom, var(--bg), transparent); }
+  .xp-half__end { margin-top: 0.9rem; font-size: 0.9375rem; }
+  .xp-rows { margin-top: 1rem; }
+  .xp-rows li { padding-block: 0.55em; font-size: clamp(0.9375rem, 2.3vw, 1.25rem); line-height: 1.35; }
+  .xp-rows--big li { font-size: clamp(1.125rem, 3.2vw, 1.7rem); }
+  .xp-rows__note { margin-top: 0.9rem; font-size: 0.6875rem; }
+
+  /* El campo, pegado al cubo, y el titular debajo: el teclado tapa el titular y no la pieza.
+     --foot es la punta de abajo del cubo: su centro y su tamaño en la escena `name` (stage.ts). */
+  .xp-name { --foot: calc(18.5svh + 0.72 * min(54vw, 20.25rem, 28svh)); }
+  /* Al escribir, la cabecera se aparta: taparía justo donde caen las letras. */
+  html:has(#nombre:focus) .xp-nav { transform: translateY(-101%); }
+  .xp-name__in { align-items: stretch; z-index: 1; padding: calc(var(--foot) - 0.25rem) var(--pad) 0; }
+  .xp-name__in .xp-grab { top: 0; height: calc(var(--foot) - 1.5rem); }
+  .xp-name .xp-sheet { display: flex; flex-direction: column; align-items: flex-start; width: 100%; }
+  /* Fondo del texto. Va al final de la sección para no asomar mientras el panel crece. */
+  .xp-name::after { content: ""; position: absolute; right: 0; bottom: -5rem; left: 0; height: calc(100svh - var(--foot) + 7.5rem); background: linear-gradient(to bottom, transparent, var(--cta-bg) 2.5rem, var(--cta-bg) calc(100% - 5rem), transparent); }
+  .xp-name .xp-tag { order: 2; margin-top: 1.75rem; }
+  .xp-name h2 { order: 3; margin-top: 0.6rem; }
+  .xp-name label { margin-top: 0; font-size: 0.9375rem; }
+  .xp .xp-name input { padding: 0 0 0.08em; font-size: clamp(2.4rem, 7vw, 4rem); }
+  .xp-name__count { margin-top: 0.6rem; font-size: 0.875rem; }
+  .xp-name__next { margin-top: 0.9rem; }
+
+  .xp-piece { width: auto; padding: 16svh var(--pad) 0; }
+  .xp-file { background: linear-gradient(to bottom, transparent, var(--cta-bg) 1rem); } /* pasa sobre el cubo cuando se enciende */
+  .xp-piece__send, .xp-received { min-height: 100svh; padding-top: 47svh; }
+  .xp-piece__send .xp-sheet, .xp-received .xp-sheet { margin-inline: calc(var(--pad) * -1); padding: 3.5rem var(--pad) 3rem; background: linear-gradient(to bottom, transparent, var(--cta-bg) 3.5rem); }
+  .xp-received { align-content: start; width: auto; padding-inline: var(--pad); padding-bottom: 0; }
 }
 
 @media (max-width: 30rem) {
@@ -853,9 +1031,21 @@ html[data-theme="noche"] .xp-foot__mark { letter-spacing: -0.06em; }
   .xp-foot__grid { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Móviles bajos: cede lo accesorio, no el cubo ni la frase */
+@media (max-width: 51.25rem) and (max-height: 42rem) {
+  .xp-rows__note, .xp-jobs .xp-hero__foot { display: none; }
+  .xp-rows li { padding-block: 0.4rem; font-size: 0.875rem; }
+  .xp-rows--big li { font-size: 1rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .xp-rise__w > span, .xp-fade { transform: none; opacity: 1; }
-  .xp-hero__scroll { animation: none; }
+  /* Sin movimiento no hace falta recorrido: cada sección mide lo que su texto. */
+  .xp-half { min-height: 100svh; padding-top: 0; }
+  .xp-name { height: 100svh; }
+  .xp-name::after { height: calc(100svh - var(--foot, 0px) + 5.75rem); background: linear-gradient(to bottom, transparent, var(--cta-bg) 1rem, var(--cta-bg) calc(100% - 5rem), transparent); } /* sin velar la punta del cubo */
+  .xp .xp-name input { scroll-margin-top: calc(var(--foot, 48svh) + 1.25rem); } /* al llegar desde la portada, el cubo entero a la vista */
+  .xp-hero__scroll, .xp .xp-name input { animation: none; }
   /* El servidor manda el panel recortado (CtaPanel) y React no retira ese estilo al hidratar. */
   .xp-cta__bg { clip-path: none !important; }
 }

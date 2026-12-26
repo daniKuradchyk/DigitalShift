@@ -20,3 +20,7 @@ export function middleware(request: NextRequest) {
 
   return NextResponse.next();
 }
+
+// Solo páginas: ni los ficheros de Next ni la API llevan parámetros de campaña, y así el PDF de una
+// candidatura no pasa además por aquí.
+export const config = { matcher: ["/((?!api/|_next/).*)"] };

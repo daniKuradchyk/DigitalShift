@@ -61,6 +61,24 @@ export default function Privacidad() {
                 Tratamos nombre, email, teléfono, empresa y la información incluida en el mensaje para responder consultas y gestionar posibles relaciones precontractuales. La base jurídica es el consentimiento y, en su caso, la aplicación de medidas precontractuales.
               </p>
             </div>
+            <div id="candidaturas" className="scroll-mt-28">
+              <h3 className="font-semibold text-ink">Candidaturas</h3>
+              <p className="mt-2">
+                Si nos envías una candidatura, tratamos tu nombre, tu correo, tu mensaje y, si los añades, un enlace y tu currículum. Los usamos para valorar si encajas en Qubelia y, si es así, escribirte. La base jurídica es la aplicación de medidas precontractuales a petición tuya.
+              </p>
+              <p className="mt-2">
+                Si creemos que puedes encajar más adelante, guardamos la candidatura hasta el plazo máximo del apartado 3. En ese caso, la base jurídica es nuestro interés legítimo en poder escribirte si surge algo para ti.
+              </p>
+              <p className="mt-2">
+                Sin los campos obligatorios no podemos valorarla. La lee una persona: no hay decisiones automatizadas ni perfiles. No incluyas datos que no hacen falta, como el DNI, una foto o información sobre tu salud.
+              </p>
+              <p className="mt-2">
+                Para frenar los envíos en cadena usamos también tu dirección IP, por nuestro interés legítimo en evitar abusos. No la guardamos con la candidatura.
+              </p>
+              <p className="mt-2 text-ink">
+                Puedes oponerte en cualquier momento a que guardemos tu candidatura. Escríbenos a {CONTACT.email} y la borraremos.
+              </p>
+            </div>
             <div>
               <h3 className="font-semibold text-ink">Gestión de clientes y facturación</h3>
               <p className="mt-2">
@@ -80,6 +98,7 @@ export default function Privacidad() {
           <h2 className="text-xl font-semibold tracking-tight text-ink">3. Plazos de conservación</h2>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-soft">
             <li>Consultas y solicitudes: mientras se tramitan y durante el plazo necesario para atender posibles responsabilidades.</li>
+            <li>Candidaturas: las que descartamos, las borramos. Las que pueden encajar más adelante, las guardamos doce meses como máximo desde que las recibimos. El servicio que envía el correo conserva su propia copia hasta 30 días. Solo queda bloqueado lo que exija la ley.</li>
             <li>Datos de clientes y facturación: durante la relación contractual y los plazos legales exigibles.</li>
             <li>Analítica o marketing: hasta la retirada del consentimiento o la expiración del plazo configurado para la herramienta correspondiente.</li>
           </ul>
@@ -90,12 +109,18 @@ export default function Privacidad() {
           <p className="mt-3 text-sm leading-relaxed text-soft">
             Los datos solo se comunican a administraciones públicas, entidades financieras o proveedores necesarios para la prestación del servicio cuando exista base legal o contractual para ello. En esos casos, Qubelia formaliza los encargos de tratamiento exigidos por la normativa aplicable.
           </p>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
+            Las candidaturas no se guardan en una base de datos: nos llegan por correo electrónico. Intervienen, como encargados del tratamiento, Netlify (alojamiento de la web), Resend (envío del correo) y Hostinger (buzón de correo). No las cedemos a nadie más, salvo obligación legal.
+          </p>
         </section>
 
         <section className={cardClass}>
           <h2 className="text-xl font-semibold tracking-tight text-ink">5. Transferencias internacionales</h2>
           <p className="mt-3 text-sm leading-relaxed text-soft">
             Si se utilizan proveedores ubicados fuera del Espacio Económico Europeo, se adoptarán las garantías adecuadas previstas por el RGPD, como cláusulas contractuales tipo o mecanismos equivalentes.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-soft">
+            En el caso de las candidaturas, Netlify y Resend tratan datos en Estados Unidos. Las dos empresas están adheridas al Marco de Privacidad de Datos UE-EE. UU., que la Comisión Europea considera adecuado, y sus contratos prevén además cláusulas contractuales tipo. Puedes pedirnos una copia de esas garantías en {CONTACT.email}.
           </p>
         </section>
 

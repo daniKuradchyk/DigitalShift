@@ -440,16 +440,17 @@ export function MethodLine({ steps }: { steps: ReadonlyArray<{ title: string; te
 }
 
 /* ── Panel de contacto que crece hasta ocupar la pantalla ────────── */
-export function CtaPanel({ children }: { children: React.ReactNode }) {
+/** `side`: cuánto entra encogido por cada lado (%). Con el texto a la izquierda, menos que su margen: si no, lo corta. */
+export function CtaPanel({ id = "contacto", side = 12, children }: { id?: string; side?: number; children: React.ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const still = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.12"] });
   const clipPath = useTransform(scrollYProgress, (v) => {
     const k = 1 - Math.min(1, Math.max(0, v));
-    return `inset(${k * 9}% ${k * 12}% 0% round ${k * 56}px ${k * 56}px 0px 0px)`;
+    return `inset(${k * 9}% ${k * side}% 0% round ${k * 56}px ${k * 56}px 0px 0px)`;
   });
   return (
-    <section ref={ref} id="contacto" className="xp-cta">
+    <section ref={ref} id={id} className="xp-cta">
       <motion.div className="xp-cta__bg" style={still ? undefined : { clipPath }} aria-hidden />
       {children}
     </section>

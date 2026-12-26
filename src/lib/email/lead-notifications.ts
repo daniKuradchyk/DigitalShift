@@ -22,7 +22,7 @@ type CustomerEmailOptions = {
   } | null;
 };
 
-function escapeHtml(value?: string | null) {
+export function escapeHtml(value?: string | null) {
   return (value ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -42,17 +42,19 @@ function splitRecipients(value?: string | null) {
     .filter(Boolean);
 }
 
-function getResendClient() {
+export function getResendClient() {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return null;
   return new Resend(apiKey);
 }
 
-async function sendViaResend(
+export async function sendViaResend(
   resend: Resend,
-  payload: Parameters<typeof resend.emails.send>[0]
+  payload: Parameters<typeof resend.emails.send>[0],
+  /** `signal` no está en los tipos de Resend, pero su cliente pasa las opciones tal cual a `fetch`. */
+  options?: NonNullable<Parameters<typeof resend.emails.send>[1]> & { signal?: AbortSignal }
 ) {
-  const result = await resend.emails.send(payload);
+  const result = await resend.emails.send(payload, options);
 
   if (result.error) {
     throw new Error(result.error.message || "Resend no pudo enviar el correo.");
@@ -69,7 +71,7 @@ async function sendViaResend(
   return result;
 }
 
-function getSenderAddress() {
+export function getSenderAddress() {
   return process.env.CONTACT_FROM ?? "Qubelia <onboarding@resend.dev>";
 }
 
@@ -125,7 +127,7 @@ function customerIntro(source: LeadNotificationSource, name: string) {
   return `Hola ${name}, hemos recibido correctamente tu solicitud.`;
 }
 
-function renderEmailShell(input: {
+export function renderEmailShell(input: {
   eyebrow: string;
   title: string;
   intro: string;
