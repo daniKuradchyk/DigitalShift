@@ -62,6 +62,12 @@ export default function Privacidad() {
               </p>
             </div>
             <div>
+              <h3 className="font-semibold text-ink">Aviso de apertura de la academia</h3>
+              <p className="mt-2">
+                Si nos pides que te avisemos cuando abra un curso, tratamos tu nombre y tu correo solo para eso. La base jurídica es tu consentimiento, que puedes retirar cuando quieras escribiendo a {CONTACT.email}.
+              </p>
+            </div>
+            <div>
               <h3 className="font-semibold text-ink">Análisis gratuito</h3>
               <p className="mt-2">
                 Al ver el resultado guardamos tus respuestas, la puntuación, el informe y qué navegador usas. Tu nombre, tu correo, tu empresa, tu web y tu teléfono solo los guardamos si nos los dejas, y los usamos para responderte. La base jurídica es el consentimiento y, en su caso, la aplicación de medidas precontractuales.
@@ -113,6 +119,7 @@ export default function Privacidad() {
           <h2 className="text-xl font-semibold tracking-tight text-ink">3. Plazos de conservación</h2>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-soft">
             <li>Consultas, solicitudes, análisis gratuitos y avisos de error: mientras se tramitan y durante el plazo necesario para atender posibles responsabilidades.</li>
+            <li>Avisos de la academia: hasta que te avisemos o nos pidas que borremos tus datos. El servicio que envía el correo conserva su propia copia hasta 30 días.</li>
             <li>Candidaturas: las que descartamos, las borramos. Las que pueden encajar más adelante, las guardamos doce meses como máximo desde que las recibimos. El servicio que envía el correo conserva su propia copia hasta 30 días. Solo queda bloqueado lo que exija la ley.</li>
             <li>Datos de clientes y facturación: durante la relación contractual y los plazos legales exigibles.</li>
             <li>Analítica o marketing: hasta la retirada del consentimiento o la expiración del plazo configurado para la herramienta correspondiente.</li>

@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 import { absoluteUrl } from "@/lib/urls";
 
-export type LeadNotificationSource = "contact" | "free_audit";
+export type LeadNotificationSource = "contact" | "free_audit" | "academy";
 
 export type LeadNotificationPayload = {
   source: LeadNotificationSource;
@@ -103,29 +103,27 @@ function getLogoUrl() {
   return absoluteUrl("/brand/logo-qubelia-512-dark.png");
 }
 
-function sourceLabel(source: LeadNotificationSource) {
-  return source === "free_audit" ? "Análisis gratuito" : "Formulario de contacto";
-}
-
-function customerSubject(source: LeadNotificationSource) {
-  return source === "free_audit"
-    ? "Hemos recibido tu análisis gratuito - Qubelia"
-    : "Hemos recibido tu solicitud - Qubelia";
-}
-
-function customerTitle(source: LeadNotificationSource) {
-  return source === "free_audit"
-    ? "Hemos recibido tu análisis"
-    : "Hemos recibido tu solicitud";
-}
-
-function customerIntro(source: LeadNotificationSource, name: string) {
-  if (source === "free_audit") {
-    return `Hola ${name}, hemos recibido correctamente tu análisis gratuito.`;
-  }
-
-  return `Hola ${name}, hemos recibido correctamente tu solicitud.`;
-}
+/** Lo que cambia en los correos según de dónde viene el contacto. */
+const COPY: Record<LeadNotificationSource, { label: string; subject: string; title: string; intro: string }> = {
+  contact: {
+    label: "Formulario de contacto",
+    subject: "Hemos recibido tu solicitud - Qubelia",
+    title: "Hemos recibido tu solicitud",
+    intro: "hemos recibido correctamente tu solicitud.",
+  },
+  free_audit: {
+    label: "Análisis gratuito",
+    subject: "Hemos recibido tu análisis gratuito - Qubelia",
+    title: "Hemos recibido tu análisis",
+    intro: "hemos recibido correctamente tu análisis gratuito.",
+  },
+  academy: {
+    label: "Academia, aviso de apertura",
+    subject: "Te avisaremos cuando abra el curso - Qubelia",
+    title: "Te avisaremos cuando abra el curso",
+    intro: "hemos apuntado tu correo para escribirte cuando abra «Desarrollar con agentes de IA».",
+  },
+};
 
 export function renderEmailShell(input: {
   eyebrow: string;
@@ -192,10 +190,14 @@ export function renderEmailShell(input: {
   `;
 }
 
+const ACADEMY_NOTE =
+  "Solo pide que le escribamos cuando abra el curso. No le escribas por otra cosa y, cuando le avises, borra sus datos.";
+
 function renderInternalLeadEmail(payload: LeadNotificationPayload) {
   const crmUrl = getCrmUrl();
+  const academy = payload.source === "academy";
   const details = [
-    ["Fuente", sourceLabel(payload.source)],
+    ["Fuente", COPY[payload.source].label],
     ["Nombre", payload.name],
     ["Email", payload.email],
     ["Teléfono", payload.phone || "No facilitado"],
@@ -224,13 +226,13 @@ function renderInternalLeadEmail(payload: LeadNotificationPayload) {
     : "";
 
   return {
-    subject: `${payload.storageFailed ? "⚠ " : ""}Nuevo lead - ${payload.name}`,
+    subject: `${payload.storageFailed ? "⚠ " : ""}${academy ? "Academia" : "Nuevo lead"} - ${payload.name}`,
     text: [
       payload.storageFailed
         ? "AVISO: no consta que este lead se guardara en el CRM (la base de datos falló o tardó demasiado). Búscalo por su email y, si no está o le faltan datos, regístralo a mano: este correo puede ser la única copia."
         : "",
-      "Nuevo lead recibido en Qubelia.",
-      `Fuente: ${sourceLabel(payload.source)}`,
+      academy ? ACADEMY_NOTE : "Nuevo lead recibido en Qubelia.",
+      `Fuente: ${COPY[payload.source].label}`,
       `Nombre: ${payload.name}`,
       `Email: ${payload.email}`,
       `Teléfono: ${payload.phone || "No facilitado"}`,
@@ -242,9 +244,11 @@ function renderInternalLeadEmail(payload: LeadNotificationPayload) {
       .filter(Boolean)
       .join("\n"),
     html: renderEmailShell({
-      eyebrow: "Nuevo lead",
-      title: "Ha entrado un nuevo lead",
-      intro: "Se ha registrado una nueva solicitud comercial y ya está disponible para seguimiento.",
+      eyebrow: academy ? "Academia" : "Nuevo lead",
+      title: academy ? "Un aviso más para la academia" : "Ha entrado un nuevo lead",
+      intro: academy
+        ? ACADEMY_NOTE
+        : "Se ha registrado una nueva solicitud comercial y ya está disponible para seguimiento.",
       bodyHtml: `
         ${storageWarningHtml}
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
@@ -253,8 +257,9 @@ function renderInternalLeadEmail(payload: LeadNotificationPayload) {
       `,
       ctaLabel: crmUrl ? "Abrir CRM" : null,
       ctaHref: crmUrl ? `${crmUrl}/admin/leads` : null,
-      footerHtml:
-        "Recomendación operativa: revisar el lead, asignar owner y programar el primer contacto cuanto antes.",
+      footerHtml: academy
+        ? null
+        : "Recomendación operativa: revisar el lead, asignar owner y programar el primer contacto cuanto antes.",
     }),
   };
 }
@@ -266,6 +271,26 @@ function renderCustomerLeadEmail(
   const supportEmail = getSupportEmail();
   const supportPhone = getSupportPhone();
   const siteUrl = absoluteUrl("/");
+  const copy = COPY[payload.source];
+  const intro = `Hola ${payload.name}, ${copy.intro}`;
+
+  if (payload.source === "academy") {
+    const use = "Solo usaremos tu correo para eso. Si cambias de idea, responde a este mensaje y borramos tus datos.";
+    return {
+      subject: copy.subject,
+      text: [intro, use, `Contacto: ${supportEmail} | ${supportPhone}`, `Web: ${siteUrl}`].join("\n"),
+      html: renderEmailShell({
+        eyebrow: "Academia",
+        title: copy.title,
+        intro,
+        bodyHtml: `<p style="margin:0;">${use}</p>`,
+        ctaLabel: "Ver el temario",
+        ctaHref: absoluteUrl("/academia"),
+        footerHtml: "Recibes este correo porque nos has pedido el aviso en qubelia.es.",
+      }),
+    };
+  }
+
   const attachmentLine =
     options?.attachment && payload.source === "free_audit"
       ? "<p style=\"margin:0 0 16px;\">Adjuntamos tu informe en PDF para que puedas revisarlo con calma.</p>"
@@ -287,9 +312,9 @@ function renderCustomerLeadEmail(
   `;
 
   return {
-    subject: customerSubject(payload.source),
+    subject: copy.subject,
     text: [
-      customerIntro(payload.source, payload.name),
+      intro,
       "Te respondemos en 24 horas laborables.",
       options?.attachment && payload.source === "free_audit"
         ? "Adjuntamos tu informe en PDF."
@@ -301,8 +326,8 @@ function renderCustomerLeadEmail(
       .join("\n"),
     html: renderEmailShell({
       eyebrow: "Solicitud recibida",
-      title: customerTitle(payload.source),
-      intro: customerIntro(payload.source, payload.name),
+      title: copy.title,
+      intro,
       bodyHtml,
       ctaLabel: "Visitar Qubelia",
       ctaHref: siteUrl,

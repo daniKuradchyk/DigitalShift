@@ -16,6 +16,7 @@ type Payload = {
   budget?: string;
   website?: string;
   privacyAccepted?: boolean;
+  topic?: string;
 };
 
 function isPhone(value: string) {
@@ -45,7 +46,8 @@ export async function POST(request: Request) {
   const name = data.name?.trim();
   const email = data.email?.trim().toLowerCase();
   const phone = data.phone?.trim() || null;
-  const objective = data.objective?.trim();
+  const academy = data.topic === "academy";
+  const objective = academy ? "Avisar cuando abra el curso de la academia." : data.objective?.trim();
   const company = data.company?.trim() || null;
   const budget = data.budget?.trim() || null;
   const privacyAccepted = data.privacyAccepted === true;
@@ -97,7 +99,7 @@ export async function POST(request: Request) {
   }
 
   const emailPayload = {
-    source: "contact" as const,
+    source: academy ? ("academy" as const) : ("contact" as const),
     name,
     email,
     phone,

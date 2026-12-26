@@ -1,10 +1,10 @@
 import { CONTACT } from "@/config/contact";
-import { HERO } from "@/content/home";
+import { TOPICS, type Topic } from "@/content/contact-topics";
 import ContactForm from "./ContactForm";
 import { CtaPanel, Fade, Magnetic, Rise, TrackedLink } from "./motion";
 
-/* Cierre de la portada y de la página de Sevilla: el panel azul, las vías de contacto y el formulario. */
-export default function ContactPanel({ title, lead }: { title: string; lead: string }) {
+/* Cierre de la portada, de la página de Sevilla y de la academia: el panel azul, las vías de contacto y el formulario. */
+export default function ContactPanel({ title, lead, topic = "project" }: { title: string; lead: string; topic?: Topic }) {
   return (
     <CtaPanel>
       <div className="xp-cta__pin" data-stage="cta">
@@ -15,7 +15,7 @@ export default function ContactPanel({ title, lead }: { title: string; lead: str
           </Fade>
           <Fade className="xp-cta__actions" delay={0.32}>
             <Magnetic href="#formulario" className="xp-btn xp-btn--invert" slot>
-              <span>{HERO.cta}</span>
+              <span>{TOPICS[topic].send}</span>
               <span className="xp-btn__arrow" aria-hidden>
                 ↗
               </span>
@@ -34,7 +34,7 @@ export default function ContactPanel({ title, lead }: { title: string; lead: str
           </Fade>
         </div>
       </div>
-      <ContactForm />
+      <ContactForm topic={topic} />
     </CtaPanel>
   );
 }

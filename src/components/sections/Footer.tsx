@@ -59,6 +59,7 @@ export default function Footer() {
           <Link href="/sobre-qubelia">Qué es Qubelia</Link>
           <Link href="/area/sevilla">Software a medida en Sevilla</Link>
           <Link href="/area">Resto de España</Link>
+          <Link href="/academia">Academia</Link>
           <Link href="/trabaja-con-nosotros">Trabaja con nosotros</Link>
         </nav>
 

@@ -55,6 +55,16 @@ Payload fields:
 
 - `page_path`
 
+### Academy waitlist success
+
+Triggered only after `/api/contact` returns a real success response for the academy waitlist. It is not a lead, so it never pushes `generate_lead`:
+
+- `academy_waitlist_success`
+
+Payload fields:
+
+- `page_path`
+
 ### Contact channel clicks
 
 Triggered on the current commercial links already wired in the UI:

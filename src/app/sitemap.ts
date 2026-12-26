@@ -19,6 +19,7 @@ const PAGES: Record<string, string> = {
   "/labs/roi-automatizacion": "2026-12-26",
   "/labs/calculadora-coste-software": "2026-12-26",
   "/herramientas/calculadora-irpf": "2026-12-26",
+  "/academia": "2026-12-26",
   "/trabaja-con-nosotros": "2026-12-26",
   "/legal/aviso-legal": "2026-12-26",
   "/legal/privacidad": "2026-12-26",

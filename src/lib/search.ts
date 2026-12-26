@@ -106,6 +106,13 @@ function buildIndex(): IndexEntry[] {
       keywords: "sobre nosotros quienes somos empresa sevilla contacto telefono",
     },
     {
+      title: "Academia: curso de agentes de IA",
+      href: "/academia",
+      excerpt: "Curso online en preparación para quien ya programa: 6 módulos y 18 clases para trabajar con agentes de IA.",
+      type: "Página",
+      keywords: "academia curso cursos formacion temario agentes ia codex claude code mcp skills certificado",
+    },
+    {
       title: "Trabaja con nosotros",
       href: "/trabaja-con-nosotros",
       excerpt: "Candidatura abierta: cómo se trabaja y cómo presentarte.",
