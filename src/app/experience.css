@@ -574,6 +574,8 @@ html[data-theme="dia"] .xp-names__row--ghost { font-style: italic; }
   font-variant-numeric: tabular-nums lining-nums;
 }
 .xp-terms__item dd > span { display: block; max-width: 20rem; margin-top: 1rem; font-size: 0.9375rem; color: var(--soft); }
+.xp-terms__more { margin-top: clamp(2.5rem, 7vh, 4.5rem); color: var(--soft); }
+.xp-terms__more .xp-link { color: var(--ink); }
 
 .xp-method__track { position: relative; margin-top: clamp(3.5rem, 10vh, 6.5rem); padding-top: 2.5rem; }
 .xp-method__track::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: 1px; background: var(--line); }
@@ -836,6 +838,8 @@ html[data-theme="noche"] .xp-sevilla .xp-hero__title { --h1: clamp(2.7rem, min(7
 .xp-fits { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: start; padding-top: 0; }
 .xp-fits .xp-h2 { font-size: clamp(1.9rem, 3.5vw, 3.6rem); }
 .xp-fits .xp-rows { margin-top: 0; }
+.xp-fits__lead { max-width: 38rem; color: var(--soft); text-wrap: pretty; }
+.xp-fits .xp-fits__lead + .xp-rows { margin-top: 1.75rem; }
 
 /* Lo que siempre y lo que nunca, frente a frente */
 .xp-vows { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 6vw, 6rem); padding-block: 13vh 18vh; }

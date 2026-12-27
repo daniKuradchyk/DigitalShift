@@ -41,6 +41,12 @@ const nextConfig = {
         destination: "/area/sevilla",
         permanent: true,
       },
+      // Las páginas de otras ciudades eran casi iguales: ahora hay una sola, «Dónde trabajamos»
+      {
+        source: "/area/:city(madrid|barcelona|valencia|malaga|bilbao|zaragoza|murcia|alicante|cordoba)",
+        destination: "/area",
+        permanent: true,
+      },
       // Blog slugs discovered by Google that no longer exist — redirect to relevant content
       { source: "/blog/ia-agentes-pymes-2026", destination: "/blog/agentes-ia-pymes-guia-automatizacion-2026", permanent: true },
       { source: "/blog/automatizacion-comercial-b2b", destination: "/blog/roi-automatizacion-procesos-b2b-guia-completa", permanent: true },

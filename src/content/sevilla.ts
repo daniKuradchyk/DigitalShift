@@ -37,6 +37,24 @@ export const SEVILLA_PRICES = {
   link: { label: "la calculadora de coste", href: "/labs/calculadora-coste-software" },
 } as const;
 
+export const SEVILLA_APPS = {
+  tag: "Aplicaciones",
+  title: "Aplicaciones a medida en Sevilla, para el ordenador y para el móvil.",
+  text: "Si buscas una app para tu empresa, suele bastar con una aplicación web. Se abre en el navegador del ordenador, la tableta o el móvil, cada persona entra con su usuario y no hay que instalar nada.",
+  rows: [
+    "Los partes de obra, con las horas y las fotos, desde el móvil.",
+    "La entrada de pedidos, sin copiarlos después en el programa de gestión.",
+    "Las revisiones de máquinas, con sus fotos, la fecha y el nombre del técnico.",
+    "Un portal donde tus clientes consultan su pedido o su expediente sin llamarte.",
+  ],
+  price: `Un primer módulo cuesta ${priceBetween("software-a-medida")} y la primera entrega llega en ${weeksRange("software-a-medida")}. Un proyecto completo, conectado con otros programas, parte de ${euros(FULL_PROJECT_FROM)}.`,
+  also: [
+    { label: "automatización de procesos en Sevilla", href: "/servicios/automatizacion-integraciones" },
+    { label: "CRM e intranet a medida", href: "/servicios/crm-intranet-a-medida" },
+    { label: "diseño y desarrollo web", href: "/servicios/web-a-medida" },
+  ],
+} as const;
+
 export const SEVILLA_METHOD = {
   tag: "Cómo empieza",
   title: "La primera reunión puede ser en tu empresa.",
@@ -118,7 +136,7 @@ export const SEVILLA_FAQS: FaqItem[] = [
   {
     id: "que-hacemos",
     category: "Servicios",
-    q: "¿Qué tipo de programas hace Qubelia?",
+    q: "¿Qué programas y aplicaciones a medida hace Qubelia?",
     a: "Aplicaciones internas, portales de clientes, CRM, intranets, conexiones entre programas y webs de empresa. Por ejemplo, una aplicación para los partes y las certificaciones de tus obras, un portal donde cada cliente ve cómo va lo suyo o una conexión que lleva los pedidos del correo al programa de gestión. Si ya hay un programa que lo resuelve, te lo diremos en la primera conversación.",
     link: { label: "Los cuatro servicios y sus precios", href: "/servicios" },
   },

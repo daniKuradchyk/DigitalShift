@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Container from "@/components/common/Container";
 import ServicePage from "@/components/experience/ServicePage";
 import FaqList from "@/components/marketing/FaqList";
@@ -48,6 +49,7 @@ export default function WebServicePage() {
     description: service.metaDescription,
     url: canonical(service.href),
     slug: service.slug,
+    areas: ["Sevilla", "España"],
   });
 
   return (
@@ -58,7 +60,7 @@ export default function WebServicePage() {
       <Header />
       <ServicePage
         slug={service.slug}
-        claim="Una web rápida, clara y fácil de ampliar."
+        claim="Qubelia diseña y programa webs de empresa rápidas, claras y fáciles de ampliar. Desde Sevilla, para toda España."
         text="Webs de empresa hechas desde cero: qué páginas hacen falta, qué dice cada una y cómo la lee Google. Cargan rápido y se pueden ampliar sin rehacerlas."
         honesty="Si solo necesitas una página temporal o salir del paso, te basta una plantilla. Te sale más barata y la tienes antes."
         facts={[
@@ -224,9 +226,37 @@ export default function WebServicePage() {
           />
         </EditorialSection>
 
+        {/* ── 10 · En Sevilla ── */}
+        <EditorialSection
+          marker="10"
+          eyebrow="En Sevilla"
+          title="Diseño y desarrollo web en Sevilla: primero miramos tu web contigo."
+          lead="En Sevilla y en la provincia, la primera reunión puede ser en tu empresa. Ten a mano la web que tienes hoy. Si aún no tienes, también vale."
+        >
+          <ProblemNarrative
+            items={[
+              {
+                title: "Qué no te gusta de tu web",
+                description: "Lo que te da vergüenza enseñar, lo que tus clientes no encuentran y lo que no puedes cambiar sin llamar a alguien.",
+              },
+              {
+                title: "Cómo te buscan",
+                description: "Qué escribe un cliente en Google cuando necesita lo que haces, y si hoy tienes una página que le conteste.",
+              },
+              {
+                title: "Qué se puede salvar",
+                description: "Los textos, las fotos y las direcciones de las páginas que Google ya conoce. A veces basta con arreglar lo que hay, y entonces te lo decimos.",
+              },
+            ]}
+          />
+          <Link href="/area/sevilla" className="xp-link mt-8">
+            Software a medida en Sevilla <span aria-hidden>→</span>
+          </Link>
+        </EditorialSection>
+
         {service.caseStudyIds.length > 0 && (
           <EditorialSection
-            marker="10"
+            marker="11"
             eyebrow="Proyectos"
             title="Qué había que resolver."
           >
@@ -236,7 +266,7 @@ export default function WebServicePage() {
 
         <EditorialSection
           id="faq"
-          marker={service.caseStudyIds.length > 0 ? "11" : "10"}
+          marker={service.caseStudyIds.length > 0 ? "12" : "11"}
           eyebrow="Preguntas frecuentes"
           title="Lo que conviene saber antes de firmar."
           variant="narrow"
@@ -266,7 +296,6 @@ export default function WebServicePage() {
               kicker="Antes de pedir presupuesto"
               title="Empieza por revisar tu web actual."
               body="Miramos juntos la estructura, el mensaje y la velocidad. Son 30 minutos, sin coste. Te decimos qué se puede arreglar sin rehacerla y cuándo compensa empezar de cero."
-              local="Si estás en Sevilla, la primera reunión puede ser en persona. Trae la web que tienes y lo que no te gusta de ella."
               secondaryHref="/servicios/software-a-medida"
               secondaryLabel="Ver software a medida"
             />

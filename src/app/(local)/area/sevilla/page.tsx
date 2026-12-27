@@ -33,7 +33,7 @@ export default function Page() {
           serviceJsonLd({
             name: "Software a medida en Sevilla",
             description,
-            areaName: "Sevilla",
+            areas: ["Sevilla"],
             url: canonical(path),
             slug: "software-a-medida",
           }),

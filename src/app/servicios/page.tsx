@@ -14,7 +14,7 @@ import {
   ServicesComparison,
   ServicesTriage,
 } from "@/components/marketing/services/ServicesHubBlocks";
-import { HERO } from "@/content/home";
+import { GRANTS, HERO } from "@/content/home";
 import { serviceHubFaqs, serviceHubFit, serviceHubMethod } from "@/content/services";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/jsonld";
 import { buildMetadata, canonical } from "@/lib/seo";
@@ -102,6 +102,15 @@ export default function ServicesPage() {
 
             <div className="mt-14">
               <ServicesComparison />
+            </div>
+
+            <div className="mt-10 flex flex-wrap gap-x-8 gap-y-4 text-ink">
+              <Link href={GRANTS.link.href} className="xp-link">
+                {GRANTS.link.label}
+              </Link>
+              <Link href="/area" className="xp-link">
+                Dónde trabajamos
+              </Link>
             </div>
           </Container>
         </section>

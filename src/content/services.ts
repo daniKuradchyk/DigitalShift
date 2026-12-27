@@ -157,6 +157,7 @@ export const services: Record<ServiceSlug, ServiceSummary> = {
       "software-medida-vs-saas-guia-pymes",
       "como-elegir-empresa-desarrollo-software-espana",
       "seguridad-zero-trust-desarrollo-software-medida",
+      "digitalizacion-pymes-espana-guia-2026",
     ],
     relatedLabs: ["calculadora-coste-software", "analisis-gratis"],
     caseStudyIds: [],
@@ -169,9 +170,9 @@ export const services: Record<ServiceSlug, ServiceSummary> = {
     intent: "Una web de empresa rápida, clara y preparada para los buscadores.",
     cardSummary:
       "Una web rápida que explica bien lo que haces y se puede ampliar sin rehacerla. Preparada para los buscadores desde el primer día.",
-    metaTitle: "Web a medida para empresas | Qubelia",
+    metaTitle: "Diseño y desarrollo web a medida en Sevilla | Qubelia",
     metaDescription:
-      "Diseño y desarrollo de webs a medida para empresas: estructura, velocidad, SEO técnico e integraciones. Precio, plazo y cuándo te basta con una plantilla.",
+      "Webs a medida para empresas de Sevilla y de toda España: estructura, velocidad y SEO técnico. Precio, plazo y cuándo te basta con una plantilla.",
     problems: [
       {
         title: "No se entiende qué hace la empresa",
@@ -268,9 +269,9 @@ export const services: Record<ServiceSlug, ServiceSummary> = {
     intent: "Conectamos los programas que ya usas y quitamos el trabajo repetido.",
     cardSummary:
       "Conectamos los programas que ya usas y construimos la pieza que falta. El mismo dato deja de copiarse a mano.",
-    metaTitle: "Automatización de procesos e integraciones | Qubelia",
+    metaTitle: "Automatización de procesos en Sevilla: ERP y CRM | Qubelia",
     metaDescription:
-      "Integra tu ERP con tu CRM y automatiza lo repetido. Precio, plazo, qué se mira antes y cuándo te basta con Make. Empresa con base en Sevilla.",
+      "Automatización de procesos e integración de ERP y CRM para empresas de Sevilla y de toda España. Precio, plazo y cuándo te basta con Make.",
     problems: [
       {
         title: "El mismo dato se escribe varias veces",
@@ -364,6 +365,7 @@ export const services: Record<ServiceSlug, ServiceSummary> = {
       "factura-electronica-verifactu-fechas",
       "agentes-ia-pymes-guia-automatizacion-2026",
       "roi-automatizacion-procesos-b2b-guia-completa",
+      "digitalizacion-pymes-espana-guia-2026",
     ],
     relatedLabs: ["roi-automatizacion", "analisis-gratis"],
     caseStudyIds: [],
@@ -376,9 +378,9 @@ export const services: Record<ServiceSlug, ServiceSummary> = {
     intent: "Un sistema interno propio, con tus fases, tus permisos y tus reglas.",
     cardSummary:
       "CRM, intranet o extranet propios para cuando el programa actual te obliga a trabajar por fuera. Con roles, permisos y trazabilidad.",
-    metaTitle: "CRM e intranet a medida para empresas | Qubelia",
+    metaTitle: "CRM e intranet a medida en Sevilla y toda España | Qubelia",
     metaDescription:
-      "CRM e intranet a medida para empresas: fases, permisos, aprobaciones y paneles propios. Precio, plazo y cuándo te basta con un CRM ya hecho.",
+      "CRM e intranet a medida para empresas de Sevilla y de toda España: fases, permisos y paneles propios. Precio, plazo y cuándo te basta con uno ya hecho.",
     problems: [
       {
         title: "El equipo trabaja fuera del CRM",

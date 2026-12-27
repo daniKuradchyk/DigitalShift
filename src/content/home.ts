@@ -118,6 +118,12 @@ export const TERMS = [
   },
 ] as const;
 
+/* Bajo las condiciones: quien mira el precio pregunta después por las ayudas. */
+export const GRANTS = {
+  text: "¿Buscas una subvención para tu proyecto?",
+  link: { label: "Ayudas para pymes de Sevilla", href: "/blog/digitalizacion-pymes-espana-guia-2026" },
+} as const;
+
 export const METHOD = [
   { title: "Estudio del proceso", text: "Cómo trabajas hoy, dónde se pierde el tiempo y qué merece construirse." },
   { title: "Alcance cerrado", text: "Módulos, integraciones y prioridades antes de escribir una línea." },

@@ -419,8 +419,8 @@ export function EditorialFinalCta({
   kicker: string;
   title: string;
   body: string;
-  /** Lo que cambia para una empresa de Sevilla. Detrás va el enlace a su página. */
-  local: string;
+  /** Lo que cambia para una empresa de Sevilla, con el enlace a su página. Solo donde no hay ya un apartado que lo cuente. */
+  local?: string;
   secondaryHref: string;
   secondaryLabel: string;
 }) {
@@ -435,12 +435,14 @@ export function EditorialFinalCta({
           {body}
         </p>
 
-        <div className="mt-8 max-w-2xl border-l border-line-strong pl-4 text-sm leading-relaxed text-mute">
-          <p>{local}</p>
-          <Link href="/area/sevilla" className="xp-link mt-2">
-            Software a medida en Sevilla
-          </Link>
-        </div>
+        {local && (
+          <div className="mt-8 max-w-2xl border-l border-line-strong pl-4 text-sm leading-relaxed text-mute">
+            <p>{local}</p>
+            <Link href="/area/sevilla" className="xp-link mt-2">
+              Software a medida en Sevilla
+            </Link>
+          </div>
+        )}
       </div>
 
       <div className="col-span-12 lg:col-span-5 lg:flex lg:items-end lg:justify-end">
