@@ -37,6 +37,31 @@ export default function Header() {
 
   useEffect(() => setOpen(false), [pathname]);
 
+  // Dentro de la misma página no navega Next: el 16.5, si cree que ya está en el sitio, no se mueve y deja el # pendiente para la página siguiente.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
+      if (!link || link.target || location.pathname !== pathname || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const here = location.href.split("#")[0];
+      const section = link.href.startsWith(`${here}#`);
+      // En /buscar, un enlace sin su ?q= sí cambia la página.
+      if (!section && link.href !== (pathname === "/buscar" ? here : here.split("?")[0])) return;
+      e.preventDefault();
+      // Next se entera por el historial: así «atrás» vuelve a la página que toca y, si había otra cargando, se queda en esta.
+      if (section) {
+        const state = history.state; // El salto lo borra, y sin él Next se iría a la que estaba cargando.
+        location.assign(link.href);
+        history.replaceState(state, "", link.href);
+        history.replaceState(null, "", link.href);
+      } else {
+        history[link.href === location.href ? "replaceState" : "pushState"](null, "", link.href);
+        scrollTo({ top: 0, behavior: "instant" });
+      }
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [pathname]);
+
   // Con el menú abierto la página de detrás no se desplaza y Escape lo cierra.
   useEffect(() => {
     if (!open) return;
