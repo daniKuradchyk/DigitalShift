@@ -1,12 +1,11 @@
 import { getServices } from "@/content/services";
-import { AREAS } from "@/lib/locations";
 import { posts } from "@/lib/posts";
 
 export type SearchResult = {
   title: string;
   href: string;
   excerpt: string;
-  type: "Servicio" | "Blog" | "Herramienta" | "Página" | "Zona";
+  type: "Servicio" | "Blog" | "Herramienta" | "Página";
 };
 
 type IndexEntry = SearchResult & {
@@ -132,20 +131,26 @@ function buildIndex(): IndexEntry[] {
       keywords:
         "empleo ofertas de empleo oferta de empleo bolsa de empleo ofertas de trabajo oferta de trabajo trabajar en qubelia candidatura curriculum cv vacantes equipo unirte",
     },
+    {
+      title: "Software a medida en Sevilla",
+      href: "/area/sevilla",
+      excerpt: "La primera reunión puede ser en tu empresa. Precios, plazos y datos de la provincia.",
+      type: "Página",
+      keywords:
+        "sevilla provincia app apps aplicaciones programas a medida construccion obras distribucion logistica asesorias despachos aeronautica agroindustria ingenieria presencial movil clientes partes portal pedidos excel trazabilidad erp",
+    },
+    {
+      title: "Dónde trabajamos: software a medida en toda España",
+      href: "/area",
+      excerpt: "Desde Sevilla, para empresas de toda España: en persona, por videollamada o en remoto con visitas.",
+      type: "Página",
+      keywords:
+        "zona zonas ciudad cobertura andalucia madrid barcelona valencia malaga bilbao bizkaia vizcaya zaragoza murcia alicante cordoba granada cadiz huelva jaen almeria remoto presencial visitas trabajais estais ubicacion",
+    },
   ];
   for (const tool of tools) {
     const { keywords, ...rest } = tool;
     entries.push({ ...rest, haystack: normalize([rest.title, rest.excerpt, keywords].join(" ")) });
-  }
-
-  for (const area of AREAS) {
-    entries.push({
-      title: `Software a medida en ${area.name}`,
-      href: `/area/${area.slug}`,
-      excerpt: truncate(area.intro),
-      type: "Zona",
-      haystack: normalize([area.name, area.province, area.intro, area.sectors.join(" "), area.scenarios.join(" ")].join(" ")),
-    });
   }
 
   return entries;

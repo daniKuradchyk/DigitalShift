@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CTA } from "@/content/home";
 import {
+  SEVILLA_APPS,
   SEVILLA_CAPTIONS,
   SEVILLA_FAQS,
   SEVILLA_FIT,
@@ -83,6 +84,33 @@ export default function SevillaExperience() {
                   {SEVILLA_PRICES.note} <Link href={SEVILLA_PRICES.link.href}>{SEVILLA_PRICES.link.label}</Link>.
                 </p>
               </div>
+            </div>
+          </section>
+
+          <section className="xp-fits xp-pad" data-stage="floor" aria-labelledby="xp-apps-title">
+            <div>
+              <p className="xp-tag">{SEVILLA_APPS.tag}</p>
+              <Rise as="h2" id="xp-apps-title" className="xp-h2 xp-d" text={SEVILLA_APPS.title} />
+            </div>
+            <div>
+              <p className="xp-fits__lead">{SEVILLA_APPS.text}</p>
+              <ul className="xp-rows">
+                {SEVILLA_APPS.rows.map((row, i) => (
+                  <Fade as="li" key={row} delay={i * 0.06}>
+                    {row}
+                  </Fade>
+                ))}
+              </ul>
+              <p className="xp-half__end">
+                {SEVILLA_APPS.price} También hacemos{" "}
+                {SEVILLA_APPS.also.map(({ label, href }, i) => (
+                  <span key={href}>
+                    {i > 0 && (i === SEVILLA_APPS.also.length - 1 ? " y " : ", ")}
+                    <Link href={href}>{label}</Link>
+                  </span>
+                ))}
+                .
+              </p>
             </div>
           </section>
 

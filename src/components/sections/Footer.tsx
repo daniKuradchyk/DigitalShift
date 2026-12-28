@@ -58,7 +58,7 @@ export default function Footer() {
           <p className="xp-foot__title">Qubelia</p>
           <Link href="/sobre-qubelia">Qué es Qubelia</Link>
           <Link href="/area/sevilla">Software a medida en Sevilla</Link>
-          <Link href="/area">Resto de España</Link>
+          <Link href="/area">Dónde trabajamos</Link>
           <Link href="/academia">Academia</Link>
           <Link href="/trabaja-con-nosotros">Trabaja con nosotros</Link>
         </nav>

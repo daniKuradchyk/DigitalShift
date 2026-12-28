@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Container from "@/components/common/Container";
 import ServicePage from "@/components/experience/ServicePage";
 import FaqList from "@/components/marketing/FaqList";
@@ -51,6 +52,7 @@ export default function CrmServicePage() {
     description: service.metaDescription,
     url: canonical(service.href),
     slug: service.slug,
+    areas: ["Sevilla", "España"],
   });
 
   return (
@@ -61,7 +63,7 @@ export default function CrmServicePage() {
       <Header />
       <ServicePage
         slug={service.slug}
-        claim="El CRM o la intranet con tus fases, tus permisos y tus reglas."
+        claim="Qubelia construye tu CRM o tu intranet con tus fases, tus permisos y tus reglas. Desde Sevilla, para toda España."
         text="Cuando el CRM te obliga a trabajar por fuera, construimos uno que sigue tu proceso. Cada persona ve lo suyo, cada cambio queda registrado y los paneles enseñan lo que necesitas para decidir."
         honesty="Si un HubSpot bien configurado cubre el 90 % de lo que necesitas, quédate con él. A veces lo que hace falta es quien lo configure bien."
         facts={[
@@ -201,9 +203,37 @@ export default function CrmServicePage() {
           />
         </EditorialSection>
 
+        {/* ── 11 · En Sevilla ── */}
+        <EditorialSection
+          marker="11"
+          eyebrow="En Sevilla"
+          title="CRM a medida en Sevilla: empezamos viendo cómo vendes."
+          lead="Un CRM se entiende con el equipo delante. En Sevilla y en la provincia, la primera reunión puede ser en tu oficina."
+        >
+          <ProblemNarrative
+            items={[
+              {
+                title: "Por dónde entra un cliente",
+                description: "La llamada, el formulario, la feria o el WhatsApp. Miramos quién lo recoge y cuánto tarda en contestar.",
+              },
+              {
+                title: "Dónde se apunta",
+                description: "El Excel, la libreta o el CRM que nadie rellena. Eso dice qué tiene que hacer el nuevo.",
+              },
+              {
+                title: "En qué momento se pierde",
+                description: "El presupuesto que nadie sigue o el aviso que no llega a administración. Por ahí conviene empezar.",
+              },
+            ]}
+          />
+          <Link href="/area/sevilla" className="xp-link mt-8">
+            Software a medida en Sevilla <span aria-hidden>→</span>
+          </Link>
+        </EditorialSection>
+
         {service.caseStudyIds.length > 0 && (
           <EditorialSection
-            marker="11"
+            marker="12"
             eyebrow="Proyectos"
             title="Qué había que resolver."
           >
@@ -213,7 +243,7 @@ export default function CrmServicePage() {
 
         <EditorialSection
           id="faq"
-          marker={service.caseStudyIds.length > 0 ? "12" : "11"}
+          marker={service.caseStudyIds.length > 0 ? "13" : "12"}
           eyebrow="Preguntas frecuentes"
           title="Lo que conviene saber antes de firmar."
           variant="narrow"
@@ -243,7 +273,6 @@ export default function CrmServicePage() {
               kicker="Antes de pedir presupuesto"
               title="Vemos si necesitas un sistema propio o te basta con un CRM ya hecho."
               body="Son 30 minutos, sin coste. Repasamos tu proceso contigo. Si hace falta construir, te decimos por qué fase empezar."
-              local="Un CRM se entiende viendo vender. En Sevilla, la primera reunión puede ser en tu oficina, con tu equipo delante."
               secondaryHref="/servicios/automatizacion-integraciones"
               secondaryLabel="Ver automatización"
             />

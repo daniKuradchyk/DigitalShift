@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BASE, CLIENTS, CTA, HERO, MANIFESTO, METHOD, TERMS, TOOLS, WORK } from "@/content/home";
+import { BASE, CLIENTS, CTA, GRANTS, HERO, MANIFESTO, METHOD, TERMS, TOOLS, WORK } from "@/content/home";
 import ContactPanel from "./ContactPanel";
 import HomeFaqs from "./HomeFaqs";
 import ServicesPin from "./ServicesPin";
@@ -129,6 +129,12 @@ export default function HomeExperience() {
                 </Fade>
               ))}
             </dl>
+            <p className="xp-terms__more">
+              {GRANTS.text}{" "}
+              <Link href={GRANTS.link.href} className="xp-link">
+                {GRANTS.link.label} <span aria-hidden>→</span>
+              </Link>
+            </p>
           </section>
 
           {/* ── Método ──────────────────────────────────────────────── */}

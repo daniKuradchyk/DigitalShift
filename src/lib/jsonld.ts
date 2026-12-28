@@ -119,14 +119,15 @@ export function serviceJsonLd({
   description,
   url,
   slug,
-  areaName,
+  areas = ["España"],
 }: {
   name: string;
   description: string;
   url: string;
   /** El servicio del que habla la página: pone su precio publicado. */
   slug?: ServiceSlug;
-  areaName?: string;
+  /** Dónde se presta: ciudades y, para todo el país, «España». */
+  areas?: readonly ("Sevilla" | "España")[];
 }) {
   return {
     "@context": "https://schema.org",
@@ -135,7 +136,7 @@ export function serviceJsonLd({
     name,
     description,
     url,
-    areaServed: areaName ? { "@type": "City", name: areaName } : { "@type": "Country", name: "España" },
+    areaServed: areas.map((name) => ({ "@type": name === "España" ? "Country" : "City", name })),
     provider: { "@id": ORGANIZATION_ID },
     ...(slug ? { offers: priceJsonLd(slug) } : {}),
   };

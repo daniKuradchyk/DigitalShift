@@ -56,6 +56,7 @@ export default function AutomationServicePage() {
     description: service.metaDescription,
     url: canonical(service.href),
     slug: service.slug,
+    areas: ["Sevilla", "España"],
   });
 
   return (
@@ -66,7 +67,7 @@ export default function AutomationServicePage() {
       <Header />
       <ServicePage
         slug={service.slug}
-        claim="Conectamos los programas que ya usas y construimos la pieza que falta."
+        claim="Qubelia conecta los programas que ya usas y construye la pieza que falta. Desde Sevilla, para toda España."
         heading="Conectar el programa que ya usas"
         text="Tu programa de gestión se queda. Hacemos que hable con los demás: el CRM, la tienda, el correo o ese Excel que nadie quiere soltar."
         honesty="Si es un solo flujo sencillo, te basta con Make, una herramienta que conecta programas sin programar. Sale más barato."
@@ -246,9 +247,37 @@ export default function AutomationServicePage() {
           />
         </EditorialSection>
 
+        {/* ── 12 · En Sevilla ── */}
+        <EditorialSection
+          marker="12"
+          eyebrow="En Sevilla"
+          title="Automatización de procesos en Sevilla: podemos empezar en tu oficina."
+          lead="Si tu empresa está en Sevilla o en la provincia, la primera reunión puede ser donde hoy se copian los datos. Son 30 minutos, sin coste."
+        >
+          <ProblemNarrative
+            items={[
+              {
+                title: "Quién lo hace hoy",
+                description: "Nos sentamos con la persona que pasa los datos de un programa a otro. Es quien sabe en qué punto se tuerce.",
+              },
+              {
+                title: "Qué nos apuntamos",
+                description: "Qué programas hay, qué dato va de uno a otro, cuántas veces al día y qué pasa cuando llega mal.",
+              },
+              {
+                title: "Qué te decimos",
+                description: "Qué conectaríamos primero, o si te basta con Make. Si seguimos adelante, el alcance, el plazo y el precio se cierran antes de construir.",
+              },
+            ]}
+          />
+          <Link href="/area/sevilla" className="xp-link mt-8">
+            Software a medida en Sevilla <span aria-hidden>→</span>
+          </Link>
+        </EditorialSection>
+
         {service.caseStudyIds.length > 0 && (
           <EditorialSection
-            marker="12"
+            marker="13"
             eyebrow="Proyectos"
             title="Qué había que resolver."
           >
@@ -258,7 +287,7 @@ export default function AutomationServicePage() {
 
         <EditorialSection
           id="faq"
-          marker={service.caseStudyIds.length > 0 ? "13" : "12"}
+          marker={service.caseStudyIds.length > 0 ? "14" : "13"}
           eyebrow="Preguntas frecuentes"
           title="Lo que se pregunta antes de empezar."
           variant="narrow"
@@ -288,7 +317,6 @@ export default function AutomationServicePage() {
               kicker="Antes de invertir"
               title="Vemos qué conectar primero."
               body="Son 30 minutos, sin coste. Nos dices qué programas usas y qué dato se copia a mano. Si no compensa conectarlos, te lo decimos."
-              local="En Sevilla podemos sentarnos con quien copia los datos hoy. Así vemos antes qué conectar."
               secondaryHref="/servicios/software-a-medida"
               secondaryLabel="Ver software a medida"
             />

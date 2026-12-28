@@ -36,7 +36,6 @@
     ".next/types/app/page.tsx",
     ".next/types/app/buscar/page.tsx",
     ".next/types/app/(marketing)/servicios/[slug]/page.tsx",
-    ".next/types/app/(local)/area/[city]/page.tsx",
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
